@@ -22,7 +22,7 @@ async function run(ask=d=>localAnalysis(d,localModel,fetch)){
 }
 function report(rows){
  const n=k=>rows.filter(r=>r[k]===r.expected).length,cell=s=>String(s).replaceAll('|','/').replace(/\s+/g,' ');
- const about={final:'Written after the AI was finished, labelled by two people who did not see its answers, and run once.',reworded:'Rewordings of the sample inspection. This checks consistency, not accuracy on new cases.'}[set]||'Used while building the tool.';
+ const about={final:'New notes that are not from the sample file, run once after the AI was finished.',reworded:'Rewordings of the sample inspection. This checks consistency, not accuracy on new cases.'}[set]||'Used while building the tool.';
  return `# AI test results\n\nModel: ${localModel}. ${rows.length} made-up notes, no photos. Expected labels were set before the run. ${about}\n\n- AI: ${n('ai')} of ${rows.length} correct\n- Simple text matching: ${n('backup')} of ${rows.length} correct\n\n| Item | Note | Expected | AI | Text matching | AI reason |\n|---|---|---|---|---|---|\n`+
  rows.map(r=>'| '+[r.item,r.note,r.expected,r.ai===r.expected?r.ai:'**'+r.ai+'**',r.backup,r.reason].map(cell).join(' | ')+' |').join('\n')+'\n';
 }
