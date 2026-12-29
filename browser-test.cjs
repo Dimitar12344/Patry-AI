@@ -53,7 +53,8 @@ const tests=async function(){
   check(button,'manager label button');button.click()
  }
  win.go(2);check(doc.querySelectorAll('[data-item]').length===26||doc.querySelectorAll('article').length===26,'report rows');check(!doc.body.innerText.includes('Draft'),'draft');
- check(doc.body.innerText.includes('Manager label · Maintenance'),'override');
+ win.showPart('rooms',0);check(doc.body.innerText.includes('Manager label · Maintenance'),'override');
+ check(!doc.body.innerText.includes('Towel bar'),'one room at a time');
  check(doc.documentElement.scrollWidth<=390,'report overflow');
  results.push('report, overrides, 3 pairs');
  const saved=JSON.parse(win.localStorage.getItem(storageKey));

@@ -11,15 +11,24 @@ function keep(){
  catch{$('saved').textContent='Storage full · unsaved';return false}return true
 }
 function save(){const ok=keep();if(ok)share();return ok}
+// One thing at a time: the open item in a room, the item under review, and the report section on screen.
+let openItem=null,current=null,stay=null,listOpen=false,part='summary',reportRoom=0;
+const toStart=el=>el?.scrollIntoView?.({block:'start'});
 function go(p,r=room,id){
- page=p;room=r;render();window.scrollTo(0,0);if(id)$('i'+id)?.scrollIntoView({block:'center'})
+ page=p;room=r;listOpen=false;stay=null;
+ if(p===0)openItem=id||null;
+ if(p===1&&id)current=id;
+ render();window.scrollTo(0,0);if(id)toStart($('i'+id))
 }
+function toggle(id){openItem=openItem===id?0:id;render();toStart($('i'+id))}
+function pick(id){current=id;stay=null;listOpen=false;render();toStart($('pane'))}
+function showPart(p,r=reportRoom){part=p;reportRoom=r;render();toStart($('tabs'))}
 function update(id,changes){
  invalidate(id);
  D[id]={a:null,note:'',...D[id],...changes,needsRating:false,decision:null,verified:false,why:''};
  save();render()
 }
-function decide(id,v){D[id].decision=v||null;save();render()}
+function decide(id,v){stay=id;D[id].decision=v||null;save();render()}
 function setWhy(id,v){D[id].why=v.slice(0,200);save()}
 function example(){
  for(const i of items)if(i.sample&&!D[i.id]&&!analyses[i.id]&&i.room!==rooms[room])D[i.id]={...i.sample};
@@ -112,12 +121,12 @@ function scale(b,a){
  return `<span class="scale" role="img" aria-label="${text}">${[1,2,3,4,5].map(n=>`<i class="${a&&b?n<=Math.min(a,b)?'f':n<=b?'lost':n<=a?'gain':'':n<=(b||0)?'f':''}"></i>`).join('')}</span>`
 }
 function editor(i){
- const id=i.id,d=D[id],t=combined(i,d);
- return `<article id="i${id}" class="edge ${d&&!d.needsRating?'rate'+(d.a||0):''}"><div class="row"><h3>${i.name}</h3><span class="tag ${tone(t)||(d?.needsRating?'warn':d?'soft':'')}">${say(t,d)}</span></div>
+ const id=i.id,d=D[id],t=combined(i,d),open=openItem===id,mates=group(room),after=mates[mates.indexOf(i)+1];
+ return `<article id="i${id}" class="item edge ${d&&!d.needsRating?'rate'+(d.a||0):''} ${open?'open':''}"><div class="itemhead" onclick="toggle(${id})"><button class="fold" aria-expanded="${open}" aria-controls="body${id}">${i.name}</button>${!open&&d&&!d.needsRating&&d.a?scale(i.b,d.a):''}<span class="tag ${tone(t)||(d?.needsRating?'warn':d?'soft':'')}">${say(t,d)}</span></div><div class="itembody" id="body${id}">
  <div class="baseline"><span>Move-in</span>${scale(i.b)}<b>${mark(i.b)}</b><small>${i.bn?i.bn+'. ':''}Age at move-in: ${i.age.toLowerCase()}</small></div>
  <div class="ask">How is it now?</div><div class="rating">${[1,2,3,4,5,null].map(v=>`<button class="r${v||0} ${d?.a===v&&!d?.needsRating?'on':''}" onclick="update(${id},{a:${v},note:$('note${id}').value})">${v?v+'<small>'+words[v]+'</small>':'–<small>Not rated</small>'}</button>`).join('')}</div>
  <textarea id="note${id}" aria-label="${i.name} move-out notes" rows="2" placeholder="What changed? For example: deep scratch by the door" oninput="writeNote(${id},this.value)">${esc(d?.note)}</textarea>
- <div class="photos">${photo(i,'b')}${photo(i,'a')}</div><div id="ai${id}">${controls(i)}</div><div id="hint${id}">${hint(i)}</div></article>`
+ <div class="photos">${photo(i,'b')}${photo(i,'a')}</div><div id="ai${id}">${controls(i)}</div><div id="hint${id}">${hint(i)}</div>${after?`<button class="wide" onclick="toggle(${after.id})">Next item: ${after.name}</button>`:''}</div></article>`
 }
 function writeNote(id,note){
  invalidate(id);
@@ -133,7 +142,7 @@ function hint(i){
  const d=D[i.id],t=combined(i,d);
  return !t.why&&!t.check?'':`<div class="line"><b>✧ ${t.label?'Suggested: '+t.label:t.status==='Worse'&&analyses[i.id]?'No clear suggestion':say(t,d)}</b>${confidenceBadge(t.confidence)}<p>${esc(t.why)}</p>${t.question&&!analyses[i.id]?`<p class="muted"><b>Follow-up</b> ${esc(t.question)}</p>`:''}${t.check&&!d.verified?`<button onclick="verify(${i.id})">Keep the ${mark(d.a)} rating</button>`:''}</div>`
 }
-function verify(id){D[id].verified=true;save();render()}
+function verify(id){stay=id;D[id].verified=true;save();render()}
 function summary(){
  const all=items.map(i=>({...combined(i,D[i.id]),i,d:D[i.id]}));
  return {all,issues:all.filter(x=>x.risk||x.check&&!x.d.verified||x.status==='Cannot compare'),pending:all.filter(x=>x.status==='Worse'&&!x.d.decision),pairs:items.filter(i=>P[i.id+'a']&&P[i.id+'b']).length}
@@ -215,7 +224,7 @@ function reviewCard(x){
  ${d.decision&&d.decision!==label?`<input class="why" maxlength="200" aria-label="Reason for your label" placeholder="Why? Shown in the report (optional)" value="${esc(d.why)}" oninput="setWhy(${id},this.value)">`:''}</div>`;
  else if(check)action=`<div class="line"><p>${d.verified?'Manager checked this and kept the rating.':esc(why)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
  else if(why)action=`<div class="line"><p>${esc(why)}</p></div>`;
- return `<article data-item="${id}" class="edge ${itemState(x)[0]}"><div class="row head"><div><small>${swatch(i.room)}${i.room}</small><h3>${i.name}</h3></div><div class="drop">${i.b&&d?.a?scale(i.b,d.a):''}<span class="tag ${tone(x)}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>
+ return `<article data-item="${id}" class="edge ${itemState(x)[0]} ${id===current?'cur':''}"><div class="row head"><div><small>${swatch(i.room)}${i.room}</small><h3>${i.name}</h3></div><div class="drop">${i.b&&d?.a?scale(i.b,d.a):''}<span class="tag ${tone(x)}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>
  ${!report&&x.flags?.length?'<p class="tag warn">'+x.flags.join(' · ')+'</p>':''}
  ${sides(x)}${action}${!report&&status==='Worse'&&check&&!d.verified?`<button onclick="verify(${id})">Keep ${mark(d.a)} rating</button>`:''}${report?'':`<button class="link" onclick="${edit}">Edit inspection</button>`}</article>`
 }
@@ -242,10 +251,10 @@ function itemState(x){
  if(x.check&&!x.d.verified)return ['q','needs your check'];
  return ['s',x.status==='Improved'?'got better':'no change']
 }
-function floorPlan(all){
+function floorPlan(all,inReport){
  return `<div class="plan">${rooms.map((r,j)=>{
   const xs=all.filter(x=>x.i.room===r),done=count(group(j));
-  return `<button class="${floor(r)}" style="grid-area:${planArea[r]||'auto'}" onclick="go(0,${j})"><b>${r}</b><small>${done===xs.length?'All '+xs.length+' checked':done+' of '+xs.length+' checked'}</small><span class="marks">${xs.map(x=>{const [c,t]=itemState(x);return `<i class="${c}" title="${x.i.name}: ${t}"></i>`}).join('')}</span></button>`}).join('')}</div>
+  return `<button class="${floor(r)}" style="grid-area:${planArea[r]||'auto'}" onclick="${inReport?`showPart('rooms',${j})`:`go(0,${j})`}"><b>${r}</b><small>${done===xs.length?'All '+xs.length+' checked':done+' of '+xs.length+' checked'}</small><span class="marks">${xs.map(x=>{const [c,t]=itemState(x);return `<i class="${c}" title="${x.i.name}: ${t}"></i>`}).join('')}</span></button>`}).join('')}</div>
  <p class="legend">${[['p','Not checked'],['s','No change or better'],['q','Needs you'],['wear','Normal wear'],['dmg','Damage'],['mnt','Maintenance'],['x','Can’t compare']].map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</p>`
 }
 function overview(){
@@ -262,7 +271,9 @@ function render(){
  progress();$('nav').innerHTML=pages.map(([p,t])=>`<button class="${page===p?'on':''}" onclick="go(${p})">${t}</button>`).join('');
  if(page===3){$('app').innerHTML=overview();return}
  if(!page){
- const last=room===rooms.length-1;
+ const last=room===rooms.length-1,here=group(room);
+ // Open the first item that still needs a rating.
+ if(openItem!==0&&!here.some(i=>i.id===openItem))openItem=(here.find(i=>!D[i.id]||D[i.id].needsRating)||here[0]).id;
  $('app').innerHTML=`<div class="grid"><div class="rooms" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="roomhead ${floor(rooms[room])}"><h2>${rooms[room]}</h2><small>Room ${room+1} of ${rooms.length}</small></div>
  <button class="wide dictate" onclick="openVoice()">Dictate or paste room notes</button>
  ${group(room).map(editor).join('')}<div class="row steps"><button ${room?'':'disabled'} onclick="go(0,${room-1})">Previous</button><button class="primary" onclick="${last?'go(1)':'go(0,'+(room+1)+')'}">${last?'Review changes':'Next: '+rooms[room+1]}</button></div></section>
@@ -272,16 +283,37 @@ function render(){
  const missing=[left&&left+' items not checked',pending.length&&pending.length+' labels to choose',conflicts&&conflicts+' rating to confirm',pairs<3&&(3-pairs)+' more photo pairs needed'].filter(Boolean);
  const checking=report?0:checkReviewPhotos(all);
  const flagged=report?[]:all.map(x=>({...x,flags:attentionReasons(x)})).filter(x=>x.flags.length);
- const list=sections(!report&&only?flagged:all),whole=sections(all),n=s=>whole.find(x=>x[0]===s)?.[1].length||0,labelled=l=>all.filter(x=>x.status==='Worse'&&x.d.decision===l).length;
- $('app').innerHTML=`<section class="review"><div class="row top"><h2>${report?(missing.length?'Draft · ':'')+'Inspection report':'Review changes'}</h2><button class="primary" onclick="${report?'window.print()':'go(2)'}">${report?'Print / Save PDF':'View report'}</button></div>
- <div class="summary"><p class="big">${n('Got worse')} of ${items.length} items got worse${n('Got better')||n('Can’t be compared')?`, ${n('Got better')} got better and ${n('Can’t be compared')} can’t be compared`:''}.</p>
- ${report?`<div class="tally">${labels.map(l=>`<span class="${tint[l]}"><b>${labelled(l)}</b> ${l}</span>`).join('')}</div>`:'<p class="muted">Suggestions are only a starting point. Your labels are the ones that appear in the report.</p>'+analyzePanel()}
- ${missing.length?`<p class="tag warn">${report?'Before this is final':'Still to do'}: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}</div>
- ${report?'':`<div class="filter" style="flex-wrap:wrap"><button aria-pressed="${!only}" class="${only?'':'on'}" onclick="only=false;render()">All changes</button><button aria-pressed="${only}" class="${only?'on':''}" onclick="only=true;render()">Needs attention (${flagged.length})</button></div>
- ${checking?'<p role="status">Checking photo pairs…</p>':only&&!flagged.length?'<p role="status" class="ok">No items match this filter.</p>':''}`}
- ${report?workList(all,true)+'<div class="where"><h3>Where the changes are</h3>'+floorPlan(all)+'</div>':''}
- ${list.map(([title,xs,plain])=>`<h2 class="group">${title} <small>${xs.length}</small></h2>${plain&&!(only&&!report)?xs.filter(hasPhoto).map(reviewCard).join('')+(xs.every(hasPhoto)?'':'<div class="panel">'+xs.filter(x=>!hasPhoto(x)).map(plainRow).join('')+'</div>'):xs.map(reviewCard).join('')}`).join('')}
- ${Object.keys(state.practice||{}).length?practiceCredits():''}
- ${report?'<p class="muted">Labels were chosen by the property manager. This report doesn’t decide who pays.</p>':''}</section>`
+ const whole=sections(all),n=s=>whole.find(x=>x[0]===s)?.[1].length||0,labelled=l=>all.filter(x=>x.status==='Worse'&&x.d.decision===l).length;
+ const headline=`${n('Got worse')} of ${items.length} items got worse${n('Got better')||n('Can’t be compared')?`, ${n('Got better')} got better and ${n('Can’t be compared')} can’t be compared`:''}.`;
+ const credits=Object.keys(state.practice||{}).length?practiceCredits():'';
+ if(report){
+  const tab=(k,t)=>`<button role="tab" aria-selected="${part===k}" class="${part===k?'on':''}" onclick="showPart('${k}')">${t}</button>`,sheet=(k,html)=>`<div class="part ${part===k?'cur':''}">${html}</div>`,jobs=departurePlan(all,P).tasks.length;
+  $('app').innerHTML=`<section class="review report"><div class="row top"><h2>${missing.length?'Draft · ':''}Inspection report</h2><button class="primary" onclick="window.print()">Print / Save PDF</button></div>
+  <div class="tabs" id="tabs" role="tablist">${tab('summary','Summary')}${tab('repairs','Repairs ('+jobs+')')}${tab('rooms','Room by room')}</div>
+  ${sheet('summary',`<div class="summary"><p class="big">${headline}</p>
+   <div class="tally">${labels.map(l=>`<span class="${tint[l]}"><b>${labelled(l)}</b> ${l}</span>`).join('')}</div>
+   ${missing.length?`<p class="tag warn">Before this is final: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}</div>
+   <div class="where"><h3>Where the changes are</h3>${floorPlan(all,true)}</div>`)}
+  ${sheet('repairs',workList(all,true)||'<p class="muted">No repairs or safety issues.</p>')}
+  ${sheet('rooms',`<div class="chips always">${rooms.map((r,j)=>`<button class="${reportRoom===j?'on':''}" onclick="showPart('rooms',${j})">${swatch(r)}${r}</button>`).join('')}</div>
+   ${rooms.map((r,j)=>{
+    const xs=all.filter(x=>x.i.room===r),plain=xs.filter(x=>!hasPhoto(x)&&(x.status==='Pending'||x.status==='Same rating'&&!x.check)),cards=xs.filter(x=>!plain.includes(x)),k=xs.filter(x=>x.status==='Worse').length;
+    return `<div class="sheetroom ${reportRoom===j?'cur':''}"><div class="roomhead ${floor(r)}"><h2>${r}</h2><small>${k?k+' of '+xs.length+' got worse':'Nothing got worse'}</small></div>${cards.map(reviewCard).join('')}${plain.length?'<div class="panel">'+plain.map(plainRow).join('')+'</div>':''}</div>`}).join('')}${credits}
+   <p class="muted">Labels were chosen by the property manager. This report doesn’t decide who pays.</p>`)}</section>`;return
+ }
+ // Keep the item on screen after a decision, so a reason can still be added.
+ const list=sections(only?all.filter(x=>x.i.id===stay||flagged.some(f=>f.i.id===x.i.id)).map(x=>flagged.find(f=>f.i.id===x.i.id)||x):all),order=list.flatMap(s=>s[1]);
+ if(!order.some(x=>x.i.id===current))current=(order.find(x=>flagged.some(f=>f.i.id===x.i.id))||order[0])?.i.id??null;
+ const at=order.findIndex(x=>x.i.id===current),now=order[at],before=order[at-1],next=order[at+1];
+ $('app').innerHTML=`<section class="review inbox"><div class="row top"><h2>Review changes</h2><button class="primary" onclick="go(2)">View report</button></div>
+ <div class="summary"><p class="big">${headline}</p>${analyzePanel()}
+ ${missing.length?`<p class="tag warn">Still to do: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}</div>
+ <div class="filter"><button aria-pressed="${!only}" class="${only?'':'on'}" onclick="only=false;render()">All items</button><button aria-pressed="${only}" class="${only?'on':''}" onclick="only=true;stay=null;render()">Needs attention (${flagged.length})</button></div>
+ ${checking?'<p role="status">Checking photo pairs…</p>':only&&!order.length?'<p role="status" class="ok">No items match this filter.</p>':''}
+ ${now?`<div class="split"><button class="listbutton" aria-expanded="${listOpen}" onclick="listOpen=!listOpen;render()">Item ${at+1} of ${order.length}: ${now.i.name}, ${now.i.room.toLowerCase()} <small>${listOpen?'Hide list':'Show list'}</small></button>
+ <nav class="list ${listOpen?'open':''}" aria-label="Items to review">${list.map(([title,xs])=>`<h3>${title} <small>${xs.length}</small></h3>${xs.map(x=>{const [c,t]=itemState(x);return `<button class="${x.i.id===current?'on':''}" ${x.i.id===current?'aria-current="true"':''} onclick="pick(${x.i.id})"><i class="${c}" title="${t}"></i><span>${x.i.name}<small>${x.i.room}</small></span></button>`}).join('')}`).join('')}</nav>
+ <div class="pane" id="pane">${order.map(reviewCard).join('')}
+ <div class="row steps"><button ${before?`onclick="pick(${before.i.id})"`:'disabled'}>Previous</button><small>${at+1} of ${order.length}</small><button class="primary" onclick="${next?'pick('+next.i.id+')':'go(2)'}">${next?'Next: '+next.i.name:'View report'}</button></div></div></div>`:''}
+ ${credits}</section>`
 }
 render();connect();startLink();
