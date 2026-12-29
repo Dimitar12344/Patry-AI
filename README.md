@@ -21,7 +21,7 @@ In Bathroom, check the new chip against the unchanged rating. Confirm the rating
 ## Development
 Edit index.html, app.js, model.js or data.js. Run node build.cjs then node test.cjs and node ai-test.cjs (mock provider, no live API cost). Tests use simulated storage and image references. No package installation.
 The text matcher uses hand-written examples and compares word overlap. It never sets a label. It only double-checks the AI. Suggestions need human review.
-Built with ChatGPT, Codex and Claude assistance. Attribute photo sources separately when preparing the submission.
+Built with ChatGPT, Codex and Claude assistance. The typeface is [Archivo](https://github.com/Omnibus-Type/Archivo) by Omnibus-Type (SIL Open Font License 1.1, see fonts/ARCHIVO-FONT-LICENSE.txt, which covers only the font). The floor plan layout is illustrative. Attribute photo sources separately when preparing the submission.
 ## Room dictation
 In Inspect, select Bathroom and choose **Dictate or paste room notes**. Try saying or pasting the following.
 

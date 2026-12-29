@@ -16,4 +16,4 @@ function inline(file){
  return '<script>\n'+src+'\n</script>';
 }
 const html=fs.readFileSync('index.html','utf8').replace(/<script src="(\w+.js)"><\/script>/g,(_,file)=>inline(file));
-fs.writeFileSync('UnitLens.html',html);
+fs.writeFileSync('UnitLens.html',html.replace(/url\((fonts\/[\w.-]+)\)/g,(_,f)=>'url(data:font/woff2;base64,'+fs.readFileSync(f,'base64')+')'));
