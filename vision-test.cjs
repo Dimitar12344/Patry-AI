@@ -13,4 +13,9 @@ const [x,y,w,h]=result.box;
 assert.ok(x<24&&x+w>24&&y<46&&y+h>46);
 assert.match(visualCheck(1),/No move-in/);assert.equal(visualCheck(2),'');
 assert.throws(()=>comparePixels([],[]));
+// A thin, sloping crack deserves a close-up. Check the coordinate sign
+// against a scene that has also moved relative to the first frame.
+const crack=comparePixels(before,grid((x,y)=>x>=30&&x<65&&y>=x+8&&y<=x+9?15:view(x+3,y-2)));
+assert.equal(crack.kind,'check');
+assert.deepEqual(Array.from(crack.shift),[3/128,-2/128]);
 console.log('Local vision checks passed: unchanged, exposure, shift, mismatch, position and missing photos.');
