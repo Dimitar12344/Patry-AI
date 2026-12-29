@@ -13,7 +13,7 @@
 .chips{display:flex;gap:7px;overflow-x:auto;position:relative;margin:0 -13px 12px;padding:2px 13px;scrollbar-width:none}.chips button{flex:none;border-radius:20px;padding:9px 13px}.chips .on{background:#116958;color:white}.chips .on small{color:#d5ebe2}
 .rating button,.rating button:last-child{min-height:56px}.rating small{font-size:10px;letter-spacing:-.2px}.steps{position:sticky;bottom:0;z-index:4;flex-wrap:nowrap;background:#f5f6f2f2;padding:10px 0;margin-bottom:12px}.steps button{min-height:48px}.steps .primary{flex:1}article{scroll-margin-top:110px}.review img{height:170px}textarea{font-size:16px}.stats div{padding:9px}.row>.tag{margin-left:auto}}
 @page{margin:12mm}
-@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.review{max-width:none}.review .panel{box-shadow:none;padding:12px;break-inside:avoid}.group{margin:14px 0 8px;break-after:avoid}.review img{height:190px}article{margin-bottom:10px}.plain{padding:4px 0}}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.review{max-width:none}.review .panel{box-shadow:none;padding:12px;break-inside:avoid}.group{margin:14px 0 8px;break-after:avoid}.review img{height:190px}article{margin-bottom:8px;padding:9px 12px}.plain{padding:4px 0}.hero{overflow:visible;border-radius:0}main,.review{margin:0}.review .panel{break-inside:auto;margin-bottom:10px}.line{break-inside:avoid;margin-top:7px;padding-top:6px}.line p,.panel p{margin:3px 0}.sides{margin:6px 0}.sides>div{padding:6px 10px}.stats{margin-bottom:4px}.worklist .line>p{display:inline;margin-right:6px}}
 button:disabled{opacity:.52;cursor:default}.line p{overflow-wrap:anywhere}</style>
 <header><div><div class="brand flex"><svg width="31" height="34" viewBox="0 0 32 34" fill="none" stroke="#a8e3bc" stroke-width="2.5"><path d="M3 25V11L16 3l13 8v14l-13 7zM3 11l13 8 13-8M16 19v13M10 7l13 8"/></svg>UnitLens</div><nav id="nav"></nav><small id="saved">● Local workspace</small></div></header>
 <main><div class="hero"><div><div class="kicker">Move-out inspection</div><h1>Maple Court · 210</h1><div class="muted">Sep 1, 2024 &nbsp; → &nbsp; Dec 15, 2026</div></div>
@@ -661,8 +661,8 @@ function checklist(all){
 function workList(all,report){
  const {tasks}=departurePlan(all,P);
  if(!tasks.length)return '';
- return `<section class="panel"><h3>Safety and maintenance · ${tasks.length}</h3>
- <p class="muted">Unsafe ratings appear here even before a label is chosen. Other tasks require a manager’s maintenance label.</p>
+ return `<section class="panel worklist"><h3>Safety and maintenance · ${tasks.length}</h3>
+ <p class="muted">${report?'Unsafe items and items labelled Maintenance, most urgent first.':'Unsafe ratings appear here even before a label is chosen. Other tasks require a manager’s maintenance label.'}</p>
  ${tasks.map(({i,rank,action,source})=>`<div class="line"><div class="row"><b>${i.room} · ${i.name}</b>
  <span class="tag ${['danger','warn','soft'][rank]}">${['Urgent','Priority','Routine'][rank]}</span></div>
  <p>${action}</p><small>${source} · ${esc(D[i.id].note||'No note')}</small>
@@ -955,7 +955,7 @@ function refreshCounts(){
  const on=chips.querySelector?.('.on');if(on)chips.scrollLeft=on.offsetLeft-60
 }
 function sides({i,d}){
- return `<div class="sides"><div><small>Move-in</small><p><b>${mark(i.b)}</b> ${i.bn||'No note'}</p></div><div><small>Move-out</small><p class="note"><b>${d&&!d.needsRating?mark(d.a):'Not rated yet'}</b> ${esc(d?.note)||'No note'}</p></div></div>
+ return `<div class="sides"><div><small>Move-in · Sep 1, 2024</small><p><b>${mark(i.b)}</b> ${i.bn||'No note'}</p></div><div><small>Move-out · Dec 15, 2026</small><p class="note"><b>${d&&!d.needsRating?mark(d.a):'Not rated yet'}</b> ${esc(d?.note)||'No note'}</p></div></div>
  ${P[i.id+'b']||P[i.id+'a']?`<div class="photos">${['b','a'].map(s=>P[i.id+s]?`<img alt="${s==='b'?'Move-in':'Move-out'} photo of ${i.name}" src="${esc(P[i.id+s])}">`:`<p class="nophoto">No ${s==='b'?'move-in':'move-out'} photo</p>`).join('')}</div>`:''}`
 }
 function reviewCard(x){

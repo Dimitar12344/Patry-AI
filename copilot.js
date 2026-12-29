@@ -121,8 +121,8 @@ function checklist(all){
 function workList(all,report){
  const {tasks}=departurePlan(all,P);
  if(!tasks.length)return '';
- return `<section class="panel"><h3>Safety and maintenance · ${tasks.length}</h3>
- <p class="muted">Unsafe ratings appear here even before a label is chosen. Other tasks require a manager’s maintenance label.</p>
+ return `<section class="panel worklist"><h3>Safety and maintenance · ${tasks.length}</h3>
+ <p class="muted">${report?'Unsafe items and items labelled Maintenance, most urgent first.':'Unsafe ratings appear here even before a label is chosen. Other tasks require a manager’s maintenance label.'}</p>
  ${tasks.map(({i,rank,action,source})=>`<div class="line"><div class="row"><b>${i.room} · ${i.name}</b>
  <span class="tag ${['danger','warn','soft'][rank]}">${['Urgent','Priority','Routine'][rank]}</span></div>
  <p>${action}</p><small>${source} · ${esc(D[i.id].note||'No note')}</small>

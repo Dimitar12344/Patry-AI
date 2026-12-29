@@ -147,7 +147,7 @@ function refreshCounts(){
  const on=chips.querySelector?.('.on');if(on)chips.scrollLeft=on.offsetLeft-60
 }
 function sides({i,d}){
- return `<div class="sides"><div><small>Move-in</small><p><b>${mark(i.b)}</b> ${i.bn||'No note'}</p></div><div><small>Move-out</small><p class="note"><b>${d&&!d.needsRating?mark(d.a):'Not rated yet'}</b> ${esc(d?.note)||'No note'}</p></div></div>
+ return `<div class="sides"><div><small>Move-in · Sep 1, 2024</small><p><b>${mark(i.b)}</b> ${i.bn||'No note'}</p></div><div><small>Move-out · Dec 15, 2026</small><p class="note"><b>${d&&!d.needsRating?mark(d.a):'Not rated yet'}</b> ${esc(d?.note)||'No note'}</p></div></div>
  ${P[i.id+'b']||P[i.id+'a']?`<div class="photos">${['b','a'].map(s=>P[i.id+s]?`<img alt="${s==='b'?'Move-in':'Move-out'} photo of ${i.name}" src="${esc(P[i.id+s])}">`:`<p class="nophoto">No ${s==='b'?'move-in':'move-out'} photo</p>`).join('')}</div>`:''}`
 }
 function reviewCard(x){
