@@ -15,4 +15,4 @@ In Bathroom, check the new chip against the unchanged rating. Confirm the rating
 ## Development
 Edit index.html, app.js, model.js or data.js. Run node build.cjs then node test.cjs and node ai-test.cjs (mock provider, no live API cost). Tests use simulated storage and image references. No package installation.
 The standalone fallback uses a local nearest-neighbour text classifier with hand-written examples based on the practice scenarios. It compares word overlap using cosine similarity. It does not interpret photos, determine responsibility or infer missing ratings. Suggestions need human review and may miss unfamiliar phrasing. The model has not been validated on independent data. Browser storage limits apply.
-Built with ChatGPT and Codex assistance. Attribute photo sources separately when preparing the submission.
+Built with ChatGPT, Codex and Claude assistance. Attribute photo sources separately when preparing the submission.

@@ -17,11 +17,18 @@ for(const id of [22,26])assert.equal(assess(items[id-1],D[id]).status,'Cannot co
 verify(16);assert.equal(summary().issues.length,4);
 go(1);decide(2,'Maintenance');go(2);
 assert.ok($('app').innerHTML.includes('Manager label · Maintenance'));
-assert.equal($('app').innerHTML.split('<article>').length-1,26);
+assert.equal($('app').innerHTML.split('data-item=').length-1,items.length);
 assert.ok($('app').innerHTML.includes('Draft'));
 for(let j of [1,2,3])P[j+'a']=P[j+'b']='data:image/jpeg;base64,AA';
 render();assert.equal(summary().pairs,3);assert.ok(!$('app').innerHTML.includes('Draft'));
 assert.equal($('app').innerHTML.split('<img ').length-1,6);
 update(2,{note:'<script>test'});assert.equal(D[2].decision,null);assert.ok($('app').innerHTML.includes('&lt;script&gt;'));
 `,context);
+// A new item can be added to any room by appending to data.js.
+vm.runInNewContext(src.replace('const labels=',"items.push({id:27,room:'Kitchen',name:'Range hood',age:'1 year',b:5,bn:'',sample:{a:2,note:'Fan stopped working'}});\nconst labels=")+`
+assert.equal(rooms.length,7);assert.equal(group(2).length,7);
+update(27,{a:2,note:'Fan stopped working'});assert.ok($('progress').innerHTML.includes('1 / 27'));
+go(2);assert.equal($('app').innerHTML.split('data-item=').length-1,27);
+decide(27,'Damage');assert.ok($('app').innerHTML.includes('Manager label · Damage'));
+`,{...context,localStorage:{setItem(){},getItem(){}}});
 console.log('All workflow assertions passed with simulated browser storage and image references.');
