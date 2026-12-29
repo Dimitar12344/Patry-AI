@@ -60,7 +60,7 @@ const checklists=[
  [/alarm|bar|railing/i,'broken or absent parts, exposed mounts or corrosion']
 ];
 function validDetail(d){
- return d && /^(upper |lower |middle )?(left|centre|right)$/.test(d.zone) &&
+ return d && (d.zone==='overlap'||/^(upper |lower |middle )?(left|centre|right)$/.test(d.zone)) &&
   [d.before,d.after].every(s=>typeof s==='string' && s.length<=500000 &&
    /^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]*={0,2}$/.test(s));
 }
@@ -90,7 +90,7 @@ async function inspectPair(ask,item,photos,detail,comparable){
  const images=close?[detail.before,detail.after]:photos.map(([,url])=>url);
  const comparison=await ask(system,
    'Item: '+item.name+'. First image is move-in, second is move-out. '+
-   (close?'These are aligned close-ups of the '+detail.zone+' of the original views. ':'These are full views. No area was singled out for a close-up. Look for the same mark on both dates, including faint marks. If only the overall shade changes, choose unchanged. ')+
+   (close&&detail.zone==='overlap'?'These are perspective-aligned views of the shared area. Ignore interpolation and edge artifacts. ':close?'These are aligned close-ups of the '+detail.zone+' of the original views. ':'These are full views. No area was singled out for a close-up. Look for the same mark on both dates, including faint marks. If only the overall shade changes, choose unchanged. ')+
    'Compare the same physical area. Use new only for a clear physical defect visible in image 2 and clearly absent in image 1. Use existing for the same defect on both dates. Ignore shadows, reflections, exposure, texture and framing differences. Use unclear for blocked views, different objects or ambiguous marks. '+(close?'':'First compare what is visible at the same location on both dates in comparison, then choose status. ')+'Describe only a new defect and its location in finding, otherwise leave finding empty. Independent observations may be wrong: '+JSON.stringify(findings),
    close?{status:{type:'string',enum:['unchanged','existing','unclear','new']},finding:text}:
      {comparison:text,status:{type:'string',enum:['unchanged','existing','unclear','new']},finding:text},images.map(image));
@@ -102,7 +102,7 @@ async function inspectPair(ask,item,photos,detail,comparable){
     (!close&&findings[1].condition!=='visible defect')||
     (close&&detail.before===detail.after)))status='unclear';
  if(status==='unchanged'&&(findings.some(v=>v.condition==='unclear')||findings[1].condition==='visible defect'&&findings[0].condition!==findings[1].condition))status='unclear';
- return {observation:shown(status),captions,status,change:status==='new'?(close?detail.zone+' · ':'')+finding:''};
+ return {observation:shown(status),captions,status,change:status==='new'?(close&&detail.zone!=='overlap'?detail.zone+' · ':'')+finding:''};
 }
 async function localAnalysis(data, name, send) {
   const item = items.find(i => i.id === data.id);

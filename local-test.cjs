@@ -67,6 +67,9 @@ async function test(){
     body:JSON.stringify({provider:'ollama',id:8,a:3,note:'',before:'data:image/jpeg;base64,/9j/AAAA',after:'data:image/jpeg;base64,/9j/BBBB',comparable:true,detail})});
   expectedImages=['/9j/CCCC','/9j/DDDD'];
   assert.match((await (await inspect(detail)).json()).observation,/upper left · Chip/);
+  const overlap=await (await inspect({...detail,zone:'overlap'})).json();
+  assert.match(overlap.observation,/Check in person · Chip/);
+  assert.equal((await inspect({...detail,zone:'arbitrary'})).status,400);
   for(verdict of ['existing','unclear','unchanged']){
     const result=await (await inspect(detail)).json();
     assert.equal(result.conflict,false);
