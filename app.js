@@ -56,7 +56,7 @@ function writeNote(id,note){
 }
 function hint(i){
  const d=D[i.id],t=combined(i,d);
- return !t.why&&!t.check?'':`<div class="line"><b>✧ ${t.label||t.status}</b>${t.uncertain?' · Check evidence':''}<p>${esc(t.why)}</p>${t.check&&!d.verified?`<button onclick="verify(${i.id})">Confirm recorded rating</button>`:''}</div>`
+ return !t.why&&!t.check?'':`<div class="line"><b>✧ ${t.label||t.status}</b>${t.uncertain?' · Check evidence':''}<p>${esc(t.why)}</p>${t.question&&!analyses[i.id]?`<p class="muted">Follow-up · ${esc(t.question)}</p>`:''}${t.check&&!d.verified?`<button onclick="verify(${i.id})">Confirm recorded rating</button>`:''}</div>`
 }
 function verify(id){D[id].verified=true;save();render()}
 function summary(){
@@ -64,11 +64,11 @@ function summary(){
  return {all,issues:all.filter(x=>x.risk||x.check&&!x.d.verified||x.status==='Cannot compare'),pending:all.filter(x=>x.status==='Worse'&&!x.d.decision),pairs:items.filter(i=>P[i.id+'a']&&P[i.id+'b']).length}
 }
 function audit(){
- const {issues,pending,pairs}=summary();
+ const {all,pending,pairs}=summary();
  return `<div class="flex"><span class="star">✧</span><h3>Inspection copilot</h3></div>
  <p class="muted">${esc(aiState.message)}</p>
- <div class="line"><b>Before you leave</b><p>${pending.length} labels to review</p><p>${pairs} of 3 photo pairs required</p>
- ${issues.map(({i,risk,check})=>`<button class="flag ${risk?'danger':'warn'}" onclick="go(0,${rooms.indexOf(i.room)},${i.id})">${i.name}<br>${risk?'Unsafe rating':check?'Check notes':'Cannot compare'} ↗</button>`).join('')||'<p class="muted">I’ll flag unsafe ratings, missing comparisons and possible contradictions here.</p>'}</div>
+ <div class="line"><b>Before you leave</b><p>${pending.length} labels to review</p><p>${pairs} photo pairs · Minimum 3</p>
+ ${checklist(all)}</div>
  <button class="wide primary" onclick="go(1)">Review changes →</button>`
 }
 function progress(){
@@ -87,7 +87,7 @@ function reviewCard({i,d,status,why,risk,label,check,uncertain}){
  ${!report&&status==='Worse'?`<small>${esc(analyses[id]?.model||'Local text match')}</small>`:''}
  ${!report&&check&&!d?.verified?'<p class="warn">Review the evidence in Inspect.</p>':''}
  ${status==='Worse'?`<div class="line">${report?`<b>Manager label · ${d.decision||'Awaiting review'}</b>`:`<b>✧ ${label||'Insufficient evidence'}</b> ${uncertain?'· Verify evidence':''}<p>${esc(why)}</p>
- <div class="flex wrap">${label?`<button class="primary" onclick="decide(${id},'${label}')">Accept</button>`:''}<select aria-label="Manager label for ${i.name}" onchange="decide(${id},this.value)"><option value="">Choose label…</option>${labels.map(l=>`<option ${d.decision===l?'selected':''}>${l}</option>`).join('')}</select>${d.decision?'✓ Saved':''}</div>`}</div>`:why?`<p>${d.verified?'Manager confirmed the recorded rating.':why}</p>`:''}
+ <div class="flex wrap">${label?`<button class="primary" onclick="decide(${id},'${label}')">Accept</button>`:''}<select aria-label="Manager label for ${i.name}" onchange="decide(${id},this.value)"><option value="">Choose label…</option>${labels.map(l=>`<option ${d.decision===l?'selected':''}>${l}</option>`).join('')}</select>${d.decision?'✓ Saved':''}</div>`}</div>`:why?`<p>${d.verified?'Manager confirmed the recorded rating.':esc(why)}</p>`:''}
  ${report?'':`<button class="wide" onclick="go(0,${rooms.indexOf(i.room)},${id})">Edit inspection</button>`}</article>`
 }
 function render(){
@@ -103,7 +103,7 @@ function render(){
  <p>${pending.length} labels outstanding · ${pairs} photo pairs · ${issues.filter(x=>x.check&&!x.d.verified).length} rating conflicts</p>
  ${issues.some(x=>x.risk)?'<p class="tag danger">Unsafe rating · '+issues.filter(x=>x.risk).map(x=>x.i.name).join(', ')+'</p>':''}
  ${report?'':'<p class="muted">Accept a suggestion or choose a different label. Only your decisions appear in the report.</p>'}</div>
- ${all.map(reviewCard).join('')}</section>`
+ ${workList(all,report)}${all.map(reviewCard).join('')}</section>`
 }
 render();connect();
 
