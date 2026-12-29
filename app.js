@@ -23,21 +23,69 @@ function example(){
  for(const i of items)if(i.sample&&!D[i.id]&&!analyses[i.id]&&i.room!==rooms[room])D[i.id]={...i.sample};
  save();render()
 }
+const practiceImages={};
+const practiceItems={8:'08-countertop',10:'10-fridge-stove',12:'12-dishwasher'};
+function practiceCredits(){
+ return '<div class="panel" style="overflow-wrap:anywhere"><b>Illustrative photos</b><p>Same-day kitchen views and two unrelated dishwasher models illustrate fictional records. Previews resized and converted to JPEG.</p><!--photo-links--></div>'
+}
+async function loadPracticePhotos(){
+ const additions={};
+ try{
+  for(const [id,stem] of Object.entries(practiceItems)){
+   if(P[id+'b']||P[id+'a'])continue;
+   for(const [side,date] of [['b','in'],['a','out']]){
+    const file=stem+'-move-'+date+'.png';
+    const image=new Image();
+    image.src=practiceImages[file]||'photos/'+file;
+    await image.decode();
+    additions[id+side]=await photoJPEG(image);
+   }
+  }
+ }catch{alert('Could not load practice photos. Open the built UnitLens.html file.');return}
+ const ids=Object.keys(practiceItems).filter(id=>additions[id+'b']&&!P[id+'b']&&!P[id+'a']);
+ if(!ids.length){alert('Each practice item already has photos. Remove both photos from an item to reload its pair.');return}
+ const previous=JSON.stringify(state);
+ state.practice??={};
+ for(const id of ids){
+  invalidate(+id);
+  for(const side of ['b','a']){
+   const k=id+side;
+   P[k]=additions[k];state.practice[k]=true;
+  }
+ }
+ if(!save()){
+  const old=JSON.parse(previous);
+  for(const id of ids){
+   for(const side of ['b','a'])delete P[id+side];
+   if(old.analyses[id])analyses[id]=old.analyses[id];
+   if(D[id])D[id].verified=old.records[id].verified;
+  }
+  state.practice=old.practice;
+  alert('Storage full. No practice photos were added.');return
+ }
+ go(0,rooms.indexOf('Kitchen'),+ids[0])
+}
+
+async function photoJPEG(file){
+ const bitmap=await createImageBitmap(file),s=Math.min(1,1100/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');
+ canvas.width=bitmap.width*s;canvas.height=bitmap.height*s;canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+ return canvas.toDataURL('image/jpeg',.76)
+}
 function photo(i,side){
  const k=i.id+side,v=P[k],name=side==='b'?'Move-in':'Move-out',input='<input type="file" accept="image/*" aria-label="'+name+' photo of '+i.name+'" onchange="upload(this,\''+k+'\')">';
- return v?'<div><small>'+name+'</small><img alt="'+name+' photo" src="'+esc(v)+'"><div class="flex"><label class="btn">Replace'+input+'</label><button class="btn" onclick="removePhoto(\''+k+'\')">Remove</button></div></div>'
+ return v?'<div><small>'+name+(state.practice?.[k]?' · Practice photo':'')+'</small><img alt="'+name+' photo" src="'+esc(v)+'"><div class="flex"><label class="btn">Replace'+input+'</label><button class="btn" onclick="removePhoto(\''+k+'\')">Remove</button></div></div>'
  :'<label class="add"><b>＋ '+name+'</b><small>Add photo</small>'+input+'</label>'
 }
-function removePhoto(k){invalidate(parseInt(k));delete P[k];save();render()}
+function removePhoto(k){invalidate(parseInt(k));delete P[k];if(state.practice)delete state.practice[k];save();render()}
 async function upload(el,k){
  const file=el.files[0];if(!file)return;
  try{
- const bitmap=await createImageBitmap(file),s=Math.min(1,1100/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');
- canvas.width=bitmap.width*s;canvas.height=bitmap.height*s;canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
  const id=parseInt(k),old=P[k],analysis=analyses[id],verified=D[id]?.verified;
- const jpeg=canvas.toDataURL('image/jpeg',.76);
+ const jpeg=await photoJPEG(file);
+ const practice=state.practice?.[k];if(practice)delete state.practice[k];
  invalidate(id);P[k]=jpeg;
  if(!save()){
+   if(practice)state.practice[k]=true;
    if(old)P[k]=old;else delete P[k];
    if(analysis)analyses[id]=analysis;
    if(D[id])D[id].verified=verified;
@@ -136,7 +184,7 @@ function render(){
  $('app').innerHTML=`<div class="grid"><div class="rooms panel" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="row top"><h2>${rooms[room]}</h2><small>Room ${room+1} of ${rooms.length}</small></div>
  <button class="wide dictate" onclick="openVoice()">Dictate or paste room notes</button>
  ${group(room).map(editor).join('')}<div class="row steps"><button ${room?'':'disabled'} onclick="go(0,${room-1})">← Previous</button><button class="primary" onclick="${last?'go(1)':'go(0,'+(room+1)+')'}">${last?'Review changes':'Next: '+rooms[room+1]} →</button></div></section>
- <aside><div class="panel copilot" id="audit">${audit()}</div><div class="panel"><h3>Practice mode</h3><p class="muted">Fill untouched items outside this room from the sample Move-out sheet. Your entries stay intact.</p><button class="wide" onclick="example()">Fill other rooms</button></div></aside></div>`;refreshCounts();return
+ <aside><div class="panel copilot" id="audit">${audit()}</div><div class="panel"><h3>Practice mode</h3><p class="muted">Fill untouched items outside this room from the sample Move-out sheet. Your entries stay intact.</p><button class="wide" onclick="example()">Fill other rooms</button><p>Load illustrative pairs for the countertop, fridge and stove, and dishwasher. Items with photos are skipped.</p><button class="wide" onclick="loadPracticePhotos()">Load kitchen photos</button><details><summary>Photo credits</summary>${practiceCredits()}</details></div></aside></div>`;refreshCounts();return
  }
  const {all,issues,pending,pairs}=summary(),report=page===2,left=items.length-count(items),conflicts=issues.filter(x=>x.check&&!x.d.verified).length;
  const missing=[left&&left+' items not checked',pending.length&&pending.length+' labels to choose',conflicts&&conflicts+' rating to confirm',pairs<3&&(3-pairs)+' more photo pairs needed'].filter(Boolean);
@@ -148,6 +196,7 @@ function render(){
  ${missing.length?`<p class="tag warn">${report?'Before this is final':'Still to do'}: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}</div>
  ${report?workList(all,true):''}
  ${list.map(([title,xs,plain])=>`<h2 class="group">${title} <small>${xs.length}</small></h2>${plain?xs.filter(hasPhoto).map(reviewCard).join('')+(xs.every(hasPhoto)?'':'<div class="panel">'+xs.filter(x=>!hasPhoto(x)).map(plainRow).join('')+'</div>'):xs.map(reviewCard).join('')}`).join('')}
+ ${Object.keys(state.practice||{}).length?practiceCredits():''}
  ${report?'<p class="muted">Labels were chosen by the property manager. This report doesn’t decide who pays.</p>':''}</section>`
 }
 render();connect();

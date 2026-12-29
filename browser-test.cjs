@@ -57,6 +57,19 @@ const tests=async function(){
  check(saved.records[2].decision==='Maintenance'&&Object.keys(saved.photos).length===6,'saved state');
  results.push('stored photos and decision');
  win.go(0,0);
+ await win.loadPracticePhotos();
+ check(win.summary().pairs===6,'three extra practice pairs');
+ const loaded=JSON.parse(win.localStorage.getItem(storageKey));
+ for(const id of [8,10,12]){
+  check(doc.querySelectorAll('#i'+id+' .photos img').length===2,'kitchen item '+id);
+  for(const side of ['b','a'])check(loaded.photos[id+side].startsWith('data:image/jpeg;base64,/9j/'),'JPEG '+id);
+ }
+ win.go(2);
+ check(doc.querySelectorAll('a[href*="commons.wikimedia.org"]').length===6,'report credits');
+ win.removePhoto('8a');win.removePhoto('10a');win.removePhoto('10b');
+ await win.loadPracticePhotos();
+ check(win.summary().pairs===5,'skip partial pair');
+ results.push('Kitchen photos, JPEGs, report credits and partial pair protection');
  document.title='PASS UnitLens QA';
  }catch(e){results.push('FAIL '+e.message);document.title='FAIL '+e.message}
  try{localStorage.removeItem(storageKey)}catch{}
