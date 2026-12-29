@@ -16,3 +16,13 @@ In Bathroom, check the new chip against the unchanged rating. Confirm the rating
 Edit index.html, app.js, model.js or data.js. Run node build.cjs then node test.cjs and node ai-test.cjs (mock provider, no live API cost). Tests use simulated storage and image references. No package installation.
 The standalone fallback uses a local nearest-neighbour text classifier with hand-written examples based on the practice scenarios. It compares word overlap using cosine similarity. It does not interpret photos, determine responsibility or infer missing ratings. Suggestions need human review and may miss unfamiliar phrasing. The model has not been validated on independent data. Browser storage limits apply.
 Built with ChatGPT and Codex assistance. Attribute photo sources separately when preparing the submission.
+## Room dictation
+In Inspect, select Bathroom and choose **Dictate or paste room notes**. Try saying or pasting the following.
+
+> Ceiling has a water stain, two out of five. Exhaust fan barely turns, rating two. Towel bar pulled out with two large holes, two out of five.
+
+Stop dictation, check the transcript, then choose Review entries. The local parser looks for item names within the selected room and explicit scores like "rating two" or "two out of five". Use one observation per item, naming the item first. Review the proposed splits carefully, particularly when one observation mentions another item. Edit scores or notes, select the items to apply and save. A missing or ambiguous score needs confirmation. Select Unrated if no score is available.
+
+Existing records start unchecked. Replacing an item clears old labels and suggestions while retaining its photos. Browser dictation may use an external speech service and depends on microphone permission and browser support. Use fictional observations only. Typing and pasting work without dictation. No OpenAI key is needed for this step.
+
+Run node voice-test.cjs for simulated speech and entry tests, and node audit-test.cjs for pre-departure checks.

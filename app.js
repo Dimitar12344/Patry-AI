@@ -94,6 +94,7 @@ function render(){
  progress();$('nav').innerHTML=pages.map((p,j)=>`<button class="${page===j?'on':''}" onclick="go(${j})">${p}</button>`).join('');
  if(!page){
  $('app').innerHTML=`<div class="grid"><div class="rooms panel" id="rooms"></div><section><select class="mobile" id="mobile" aria-label="Room" onchange="go(0,+this.value)"></select><div class="row top"><h2>${rooms[room]}</h2><small>Room ${room+1} of 7</small></div>
+ <div class="top"><button onclick="openVoice()" class="primary wide">Dictate or paste room notes</button></div>
  ${group(room).map(editor).join('')}<div class="row"><button onclick="go(0,${Math.max(0,room-1)})">← Previous</button><button class="primary" onclick="${room===6?'go(1)':'go(0,'+(room+1)+')'}">${room===6?'Review':'Next room'} →</button></div></section>
  <aside><div class="panel copilot" id="audit">${audit()}</div><div class="panel"><h3>Practice mode</h3><p class="muted">Fill untouched items outside this room from the sample Move-out sheet. Your entries stay intact.</p><button class="wide" onclick="example()">Fill other rooms</button></div></aside></div>`;refreshCounts();return
  }
