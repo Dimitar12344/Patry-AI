@@ -486,7 +486,9 @@ function comparePixels(before,after){
      }
    }
    const width=right-left+1,height=down-up+1;
-   if(queue.length<12||Math.min(width,height)<3||Math.max(width,height)>72||queue.length/(width*height)<.1)continue;
+   // Long diagonal cracks can fill very little of their bounding rectangle.
+   const minDensity=queue.length>=24 ? .04 : .1;
+   if(queue.length<12||Math.min(width,height)<3||Math.max(width,height)>72||queue.length/(width*height)<minDensity)continue;
    // Components cut by the overlap boundary often come from camera movement.
    if(left===8||up===8||right===n-9||down===n-9)continue;
    if(weight>top){top=weight;region={left,up,right,down}}
@@ -495,8 +497,32 @@ function comparePixels(before,after){
  const {left,up,right,down}=region;
  const col=Math.floor(1.5*(left+right)/n),row=Math.floor(1.5*(up+down)/n);
  const zone=['upper left','upper centre','upper right','middle left','centre','middle right','lower left','lower centre','lower right'][3*row+col];
- return {kind:'check',zone,box:[left-4,up-4,right-left+9,down-up+9].map(x=>x*100/n),
+ const dy=Math.round(offset/n),dx=offset-dy*n;
+ return {kind:'check',zone,shift:[dx/n,dy/n],box:[left-4,up-4,right-left+9,down-up+9].map(x=>x*100/n),
    text:'Check the '+zone+' of the move-out photo. Is the difference a physical change, shadow or reflection?'};
+}
+// Keep context around the strongest difference. Match the overlap on both dates
+// using the same translation as the grid, without drawing on the inspection originals.
+async function detailPair(before,after,check){
+ if(check.kind!=='check')return;
+ const [x,y,w,h]=check.box.map(v=>v/100),[dx,dy]=check.shift;
+ function axis(start,size,shift){
+   const lo=Math.max(0,-shift),hi=Math.min(1,1-shift);
+   const span=Math.min(hi-lo,Math.max(.35,size*1.8));
+   return [Math.max(lo,Math.min(hi-span,start+(size-span)/2)),span];
+ }
+ const [left,width]=axis(x,w,dx),[top,height]=axis(y,h,dy);
+ async function crop(url,u,v){
+   const img=new Image(); img.src=url; await img.decode();
+   const W=img.naturalWidth,H=img.naturalHeight;
+   const scale=Math.min(1,512/Math.max(width*W,height*H));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(width*W*scale));
+   canvas.height=Math.max(1,Math.round(height*H*scale));
+   canvas.getContext('2d').drawImage(img,u*W,v*H,width*W,height*H,0,0,canvas.width,canvas.height);
+   return canvas.toDataURL('image/jpeg',.91);
+ }
+ return {before:await crop(before,left+dx,top+dy),after:await crop(after,left,top),zone:check.zone};
 }
 async function photoGrid(url){
  const img=new Image();img.src=url;await img.decode();
@@ -552,7 +578,6 @@ function showDifference(result,url){
  return `<div class="line"><span class="tag ${result.kind==='quiet'?'':'warn'}">Local photo comparison</span><p>${esc(result.text)}</p>${detail}<small>Visual check only · No rating or label applied.</small></div>`;
 }
 
-
 </script><script>
 const aiState={ready:false,busy:null,message:'AI is off. Run Start-UnitLens to get suggested labels. You can still choose labels yourself.'};
 
@@ -600,6 +625,11 @@ async function analyze(id){
      await comparison.pending;
      if(ticket!==generation)return;
      record.comparable=['check','quiet'].includes(comparison.result?.kind);
+     if(comparison.result?.kind==='check'){
+       try{record.detail=await detailPair(record.before,record.after,comparison.result)}
+       catch{ /* Originals still available for comparison. */ }
+       if(ticket!==generation)return;
+     }
    }
    const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(record)});
    const v=await response.json();

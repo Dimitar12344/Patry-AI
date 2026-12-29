@@ -12,12 +12,17 @@ async function main(){
  const photos={before:'data:image/jpeg;base64,/9j/AAAA',after:'data:image/jpeg;base64,/9j/BBBB',comparable:true};
  const look=async change=>localAnalysis({id:3,a:1,note:'Alarm is gone',...photos},'qwen3.5:4b',async(url,o)=>{
   const b=JSON.parse(o.body),need=b.format.required;
-  if(need[0]==='change'){assert.ok(!o.body.includes('Alarm is gone'));assert.equal(b.messages[1].images,undefined)}
-  const v=need.includes('label')?answer:need[0]==='change'?{change}:{moveIn:'White smoke alarm',moveOut:'Mounting plate',possibleChange:''};
+  if(!need.includes('label'))assert.ok(!o.body.includes('Alarm is gone'));
+  const images=b.messages[1].images;
+  if(need.includes('status'))assert.equal(images.length,2);
+  const v=need.includes('label')?answer:need.includes('status')?{comparison:'Alarm then plate',status:'new',finding:change}:
+    images[0]==='/9j/AAAA'?{condition:'no obvious defect',description:'White smoke alarm'}:
+    {condition:'visible defect',description:'Mounting plate'};
   return Response.json({done:true,message:{content:JSON.stringify(v)}})});
  assert.match((await look('Alarm missing, only plate remains')).observation,/Check in person · Alarm missing/);
  assert.doesNotMatch((await look('No physical change')).observation,/Check in person/);
  assert.doesNotMatch((await look('')).observation,/Check in person/);
+ assert.doesNotMatch((await look('Crack present in both images, not a new defect')).observation,/Check in person/);
  const el={},src=fs.readFileSync('UnitLens.html','utf8').match(/<script>([\s\S]*?)<\/script>/g).map(x=>x.slice(8,-9)).join('\n');
  await vm.runInNewContext(src+`
  (async()=>{
