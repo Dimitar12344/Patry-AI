@@ -44,9 +44,9 @@ async function analyze(id){
      await comparison.pending;
      if(ticket!==generation)return;
      record.comparable=['check','quiet'].includes(comparison.result?.kind);
-     if(comparison.result?.kind==='check'){
+     if(comparison.result?.kind==='check'||comparison.result?.plane){
        try{record.detail=await detailPair(record.before,record.after,comparison.result)}
-       catch{ /* Originals still available for comparison. */ }
+       catch{ if(comparison.result.plane)record.comparable=false }
        if(ticket!==generation)return;
      }
    }

@@ -52,7 +52,7 @@ async function run(){
   }
   const before=photo(false),after=photo(true);
   const check=await vision.comparePhotos(before,after);
-  const detail=check.kind==='check'&&vision.crop?await vision.crop(before,after,check):undefined;
+  const detail=(check.kind==='check'||check.plane)&&vision.crop?await vision.crop(before,after,check):undefined;
   const start=Date.now();
   const result=await localAnalysis({id,a:4,note:'',before,after,comparable:check.kind!=='retake',detail},defaultLocalModel,fetch);
   console.log(JSON.stringify({i,group,screen:check.kind,crop:!!detail,ms:Date.now()-start,
