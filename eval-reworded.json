@@ -1,0 +1,15 @@
+[
+ {"id": 2, "a": 4, "note": "Multiple scuff marks and rubbed spots clustered around the entryway coat hooks, noticeably dulling the fresh paint from move-in.", "expected": "Normal wear"},
+ {"id": 13, "a": 3, "note": "A distinct, wide dull patch directly in front of the stove where the sheen has completely rubbed away from foot traffic and cooking.", "expected": "Normal wear"},
+ {"id": 14, "a": 3, "note": "Grout lines throughout the shower surround look faded, washed out, and uneven in color compared to the rest of the bathroom.", "expected": "Normal wear"},
+ {"id": 19, "a": 2, "note": "Heavily flattened and worn-thin carpet path running straight from the bedroom door to the closet; already noted as older and faded at move-in", "expected": "Normal wear"},
+ {"id": 4, "a": 2, "note": "Just a single mark in the middle of the room, but it is a 10 cm deep burn that charred straight through the top layer of the relatively new floor.", "expected": "Damage"},
+ {"id": 6, "a": 2, "note": "Blinds look fine when pulled up, but three individual slats are snapped clean off near the bottom edge.", "expected": "Damage"},
+ {"id": 9, "a": 2, "note": "Only one cabinet front is affected, but the entire door was torn off its hinge and is completely missing from the unit.", "expected": "Damage"},
+ {"id": 17, "a": 2, "note": "At a quick glance it just looks unmounted, but the bar was ripped straight out of the drywall, leaving two large torn holes behind.", "expected": "Damage"},
+ {"id": 15, "a": 2, "note": "Large water stain spreading across the ceiling directly beneath the unit 310 plumbing leak reported earlier in the tenancy.", "expected": "Maintenance"},
+ {"id": 7, "a": 2, "note": "Unit powers on and heats briefly, then shuts itself off after a few minutes; no visible dents or external tampering on the casing.", "expected": "Maintenance"},
+ {"id": 11, "a": 2, "note": "Steady slow drip from the spout even when turned firmly off, consistent with a worn internal washer rather than handle damage.", "expected": "Maintenance"},
+ {"id": 20, "a": 2, "note": "Hollow-core door has a fist-sized impact hole punched through the center panel; hinges and frame remain intact.", "expected": "Damage"},
+ {"id": 3, "a": 1, "note": "Alarm unit is completely gone with only the mounting bracket left on the ceiling; unclear whether it was removed due to nuisance chirping, battery issues, or maintenance.", "expected": "Not sure"}
+]

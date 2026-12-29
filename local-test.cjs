@@ -56,7 +56,7 @@ async function test(){
   assert.equal(result.model,'Ollama '+model);
   assert.equal(result.uncertain,true);
   assert.equal(result.conflict,false);
-  assert.match(result.observation,/Move-in · Dark surface/);
+  assert.match(result.observation,/Move-in · No obvious defect/);assert.doesNotMatch(result.observation,/Dark surface/);
   assert.doesNotMatch(result.observation,/Chip/);
   const matched=await (await post('ollama',true)).json();
   assert.match(matched.observation,/Chip/);
