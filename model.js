@@ -1,5 +1,5 @@
 const labels=['Normal wear','Damage','Maintenance'];
-// Small nearest-neighbour text model trained on illustrative descriptions.
+// Small text matcher. It never labels an item: it only double-checks the AI's label (see combined in copilot.js).
 const examples=[
  ['minor scuffs around hooks','tiny nail holes from hanging pictures','light scratches on surface','faded grout and discolouration','dull patch from repeated use','worn thin in high traffic walkway','ordinary fading from age','small marks and scuffs'],
  ['burn mark','scorched melted surface','snapped slats broken off','door torn off missing hardware','impact dents or deep gouges','punched hole fist sized hole','pulled out leaving large holes','chipped edge after impact','missing alarm removed bracket left behind','shattered glass cracked from impact'],
@@ -19,7 +19,7 @@ function assess(i,d){
  const check=possibleChange(i.bn,n);
  return {status:'Same rating',risk,check,why:check?'The notes suggest a new issue despite the same score. Verify the condition and record your decision.':''}
  }
- return {...localAdvice(i,n),status:'Worse',risk};
+ return {status:'Worse',risk};
 }
 
 function possibleChange(before,now){

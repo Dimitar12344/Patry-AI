@@ -1,0 +1,31 @@
+// Batch labels, second check, retry and accuracy report, with a simulated model.
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {localAnalysis}=require('./server.cjs'),{report,cases}=require('./ai-eval.cjs');
+const answer={label:'Damage',reason:'Localized burn',question:'How deep is it?'};
+async function main(){
+ let calls=0;
+ const send=async()=>{calls++;return Response.json({done:true,message:{content:calls===1?'not json':'Sure:\n```json\n'+JSON.stringify(answer)+'\n```'}})};
+ const v=await localAnalysis({id:4,a:2,note:'Deep burn'},'qwen3.5:4b',send);
+ assert.equal(calls,2);assert.equal(v.label,'Damage');assert.equal(v.uncertain,false);
+ await assert.rejects(localAnalysis({id:4,a:2,note:'Deep burn'},'qwen3.5:4b',async()=>Response.json({done:true,message:{content:JSON.stringify({...answer,label:'Tenant pays'})}})));
+ const el={},src=fs.readFileSync('UnitLens.html','utf8').match(/<script>([\s\S]*?)<\/script>/g).map(x=>x.slice(8,-9)).join('\n');
+ await vm.runInNewContext(src+`
+ (async()=>{
+  for(const i of items)D[i.id]={...i.sample};
+  go(1);assert.ok($('app').innerHTML.includes('No AI suggestion yet'));
+  aiState.ready=true;aiState.model='test-ai';aiState.provider='ollama';render();
+  assert.ok($('app').innerHTML.includes('Get AI labels for 18 changed items'));
+  await analyzeAll();
+  assert.equal(waiting().length,0);assert.equal(Object.keys(analyses).length,18);
+  assert.equal(summary().pending.length,18);
+  assert.equal(combined(items[3],D[4]).other,null);
+  assert.equal(combined(items[1],D[2]).other,'Normal wear');assert.equal(combined(items[1],D[2]).uncertain,true);
+  assert.ok($('app').innerHTML.includes('Second check says Normal wear'));
+  assert.ok($('app').innerHTML.includes('Source: test-ai'));
+ })()`,{assert,document:{getElementById:id=>el[id]??={}},window:{scrollTo(){}},localStorage:{getItem(){},setItem(){}},
+  fetch:async()=>({ok:true,json:async()=>({...answer,model:'test-ai',observation:'',uncertain:false,conflict:false})})});
+ assert.ok(report([{item:'x',note:'a|b',expected:'Damage',ai:'Damage',backup:'none',reason:'r'}]).includes('AI: 1 of 1'));
+ assert.equal(cases.length,12);
+ console.log('Batch labels, second check, retry and accuracy report passed with a simulated model.');
+}
+main().catch(e=>{console.error(e);process.exitCode=1});

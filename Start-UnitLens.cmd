@@ -1,4 +1,11 @@
 @echo off
 cd /d "%~dp0"
-powershell.exe -NoProfile -Command "if (-not $env:OPENAI_API_KEY) { $secret = Read-Host 'OpenAI API key (hidden, Enter for local mode)' -AsSecureString; if ($secret.Length) { $env:OPENAI_API_KEY = [System.Net.NetworkCredential]::new('', $secret).Password } }; node server.cjs"
+where node >nul 2>nul
+if errorlevel 1 (
+  echo Node.js is missing. Install it from https://nodejs.org and try again.
+  pause
+  exit /b 1
+)
+start "" /min cmd /c "ping -n 3 127.0.0.1 >nul & start http://127.0.0.1:4178"
+node local.cjs
 pause

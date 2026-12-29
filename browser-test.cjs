@@ -42,7 +42,10 @@ const tests=async function(){
  check(!find('#use15').checked,'existing record');
  find('#dismissVoice').click();results.push('transcript review');
  win.verify(16);win.go(1);
- for(const x of win.summary().pending)win.decide(x.i.id,x.label);
+ for(const x of win.summary().pending){
+   check(!x.label,'suggestion before analysis');
+   win.decide(x.i.id,'Normal wear');
+ }
  const select=find('article select');
  if(select){select.value='Maintenance';select.dispatchEvent(new win.Event('change'))}
  else{

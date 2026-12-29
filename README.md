@@ -1,11 +1,17 @@
 # UnitLens
-## Run the copilot
-Use Node.js 22 or newer. No dependency installation is necessary. On Windows, run Start-UnitLens.cmd, enter your OpenAI API key at the hidden prompt and open http://127.0.0.1:4178 in the same computer's browser. Keep the terminal open. Press Ctrl+C to stop. The launcher only sets the key for this session. Do not add keys to source files or share them. If OPENAI_API_KEY is already set, run node server.cjs directly. OPENAI_MODEL optionally selects another compatible model before launch.
+## Start with the free AI
+1. Install [Node.js](https://nodejs.org) 22 or newer and [Ollama](https://ollama.com).
+2. Download the model once: `ollama pull qwen3.5:4b` (about 4 GB).
+3. On Windows, double-click Start-UnitLens.cmd. On a Mac or Linux, run `node local.cjs` and open http://127.0.0.1:4178 in Chrome. Keep the window open.
 
-Select a move-out photo and choose Analyze with photos before scoring to get observations. Add both dates for comparison. Enter a rating and notes, then analyze again to get a classification. Editing evidence clears stale suggestions. The manager chooses the report label. Each Analyze click sends this item's original and current records plus its attached photos to the OpenAI Responses API using gpt-5.4-mini by default. Only use permitted fictional data and photos with no identifiable people. API usage can incur charges. Review suggestions carefully. If analysis fails, the local classifier remains available.
+The model runs on this computer, so there is no API key, no cost, and notes and photos stay local. For a weaker computer, run `ollama pull qwen3.5:2b`, then `node local.cjs 2b`. A paid OpenAI option also exists: set OPENAI_API_KEY and run `node server.cjs` (OPENAI_MODEL picks the model). It sends notes and photos to OpenAI.
 
-## Local mode
-Open UnitLens.html directly in Chrome or Edge for text matching without an API key. The server and file versions use separate browser storage. The browser stores the inspection locally. Keep using the same file and browser. Only use fictional records and authorized photos without people.
+**How it checks the AI.** The model first describes the photos without seeing the notes or ratings. If the browser finds the two views too different, the photos cannot be used as proof of new damage. Then it reads the notes and suggests a label. On Review, choose Get AI labels to do every changed item. The answer must fit a fixed format, labels are only accepted for items whose rating dropped, and a separate text matcher labels the same note. If the two disagree, the item is marked for a closer look. The manager always makes the final choice, and only that choice appears in the report. Editing a note, rating or photo clears the old suggestion.
+
+**Measure it.** `node ai-eval.cjs` runs the AI on the made-up notes in eval-cases.json, compares it with the expected labels and the text matcher (add a model name to test another one), and writes ai-eval-results.md.
+
+## Without the AI
+Opening UnitLens.html directly works without the server. Photo comparison still runs, and you choose the labels yourself. The server and file versions use separate browser storage, so enter the final inspection in one of them. Only use fictional records and authorized photos without people.
 
 ## Try the sample
 The app loads the Move-in tab for Maple Court 210 from data.js, a transcription of the supplied workbook. Start at Entrance. Use Fill other rooms to populate untouched rooms from the Move-out sample for practice. Enter Door and lock 5, Walls 4 (a few small scuffs near the hooks), Smoke alarm 1 (alarm gone, bracket left). Choose **Load kitchen photos** in Practice mode to add three illustrative pairs (8, 10, 12). Items with either photo already attached are skipped. The kitchen angles and dishwasher models differ, so a retake prompt is expected. See [photo credits](photos/PHOTO-CREDITS.md) for sources and terms. Include the credits with the submission.
@@ -14,7 +20,7 @@ In Bathroom, check the new chip against the unchanged rating. Confirm the rating
 
 ## Development
 Edit index.html, app.js, model.js or data.js. Run node build.cjs then node test.cjs and node ai-test.cjs (mock provider, no live API cost). Tests use simulated storage and image references. No package installation.
-The standalone fallback uses a local nearest-neighbour text classifier with hand-written examples based on the practice scenarios. It compares word overlap using cosine similarity. It does not interpret photos, determine responsibility or infer missing ratings. Suggestions need human review and may miss unfamiliar phrasing. The model has not been validated on independent data. Browser storage limits apply.
+The text matcher uses hand-written examples and compares word overlap. It never sets a label. It only double-checks the AI. Suggestions need human review.
 Built with ChatGPT, Codex and Claude assistance. Attribute photo sources separately when preparing the submission.
 ## Room dictation
 In Inspect, select Bathroom and choose **Dictate or paste room notes**. Try saying or pasting the following.

@@ -1,4 +1,4 @@
-const aiState={ready:false,busy:null,message:'Local mode · Photo comparisons run here. Start the server for GPT suggestions.'};
+const aiState={ready:false,busy:null,message:'AI is off. Run Start-UnitLens to get suggested labels. You can still choose labels yourself.'};
 
 let generation=0;
 function invalidate(id){
@@ -10,7 +10,11 @@ function invalidate(id){
 function combined(i,d){
  const t=assess(i,d),v=analyses[i.id];
  if(!v||!d||d.needsRating)return t;
- if(t.status==='Worse')Object.assign(t,{label:v.label,why:v.reason,uncertain:v.uncertain});
+ if(t.status==='Worse'){
+  // Second check: a separate text matcher reads the note. Disagreement asks the manager to look closer.
+  const match=localAdvice(i,d.note).label,other=match&&v.label&&match!==v.label?match:null;
+  Object.assign(t,{label:v.label,why:v.reason,uncertain:v.uncertain||!!other,other})
+ }
  if(v.conflict&&t.status!=='Cannot compare')t.check=true;
  return t;
 }
@@ -25,15 +29,22 @@ function controls(i){
  ${v.conflict?'<span class="tag warn">Check evidence against rating</span>':''}
  ${v.question?'<p class="note"><b>Follow-up</b> '+esc(v.question)+'</p>':''}`:''}
  ${aiState.errorId===id?'<p class="danger">'+esc(aiState.error)+'</p>':''}
- ${aiState.ready?`<small>Sends this item’s notes, ratings and attached photos to OpenAI. API charges may apply.</small>
+ ${aiState.ready?`<small>${aiState.provider==='openai'?'Sends this item’s notes, ratings and attached photos to OpenAI. API charges may apply.':(aiState.busy===id?'Reading the photos and notes. The first one can take a few minutes while the model loads.':'Runs on this computer. Your notes and photos stay here.')}</small>
  <button class="wide primary" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Analyzing…':v?'Analyze again':P[id+'a']?'Analyze with photos':'Analyze condition'}</button>`:''}</div>`
 }
 async function analyze(id){
  if(!aiState.ready||aiState.busy)return;
  const ticket=++generation;
- const record={id,a:D[id]?.a??null,note:D[id]?.note||'',before:P[id+'b'],after:P[id+'a']};
+ const record={id,provider:aiState.provider,a:D[id]?.a??null,note:D[id]?.note||'',before:P[id+'b'],after:P[id+'a']};
  aiState.busy=id;aiState.errorId=null;render();
  try{
+   visualCheck(id); // make sure the photo comparison has started, even from Review
+   const comparison=localChecks.get(id);
+   if(record.provider==='ollama'&&comparison&&comparison.before===record.before&&comparison.after===record.after){
+     await comparison.pending;
+     if(ticket!==generation)return;
+     record.comparable=['check','quiet'].includes(comparison.result?.kind);
+   }
    const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(record)});
    const v=await response.json();
    if(ticket!==generation)return;
@@ -45,14 +56,32 @@ async function analyze(id){
    if(ticket===generation){aiState.errorId=id;aiState.error=e.message+' No new findings applied.'}
  }finally{aiState.busy=null;render()}
 }
+// Label every changed item in one go. Stops if the manager leaves Review or an analysis fails.
+const waiting=()=>summary().all.filter(x=>x.status==='Worse'&&!analyses[x.i.id]).map(x=>x.i.id);
+async function analyzeAll(){
+ if(!aiState.ready||aiState.busy)return;
+ aiState.stop=false;aiState.errorId=null;
+ for(const id of waiting()){
+   if(aiState.stop||page!==1)break;
+   await analyze(id);
+   if(aiState.errorId)break;
+ }
+}
+function analyzePanel(){
+ if(!aiState.ready)return `<p class="tag warn">${esc(aiState.message)}</p>`;
+ const left=waiting().length;
+ if(aiState.busy)return `<p><b>✧ ${esc(aiState.model)} is reading ${esc(itemOf(aiState.busy).name)}…</b> ${left} left</p><button onclick="aiState.stop=true;this.disabled=true;this.textContent='Stopping…'">Stop</button>`;
+ return (aiState.errorId?'<p class="danger">'+esc(aiState.error)+'</p>':'')+(left?`<button class="primary" onclick="analyzeAll()">✧ Get AI labels for ${left} changed item${left>1?'s':''}</button>${aiState.provider==='openai'?'<p class="muted">Sends notes and photos to OpenAI. API charges may apply.</p>':''}`:`<p class="ok">✓ Labels suggested by ${esc(aiState.model)}</p>`)
+}
 async function connect(){
  if(typeof location==='undefined'||location.protocol!=='http:')return;
  try{
    const r=await fetch('/api/status');if(!r.ok)return;
    const cfg=await r.json();
    aiState.ready=cfg.ready===true;
-   aiState.message=aiState.ready?cfg.model+' configured · Choose Analyze on an item.':'Local photo comparison · GPT not configured.';
-   if(!page){$('audit').innerHTML=audit();for(const i of group(room))$('ai'+i.id).innerHTML=controls(i)}
+   aiState.model=cfg.model;aiState.provider=cfg.provider;
+   aiState.message=aiState.ready?cfg.model+(cfg.provider==='openai'?' · OpenAI':' · Free, runs on this computer'):'AI is off. '+(cfg.help||'AI not configured.');
+   if(!page){$('audit').innerHTML=audit();for(const i of group(room))$('ai'+i.id).innerHTML=controls(i)}else render()
  }catch{}
 }
 function departurePlan(rows,photos){
@@ -70,7 +99,7 @@ function departurePlan(rows,photos){
      priority=Math.min(priority,2)
    }
    if(before!==after)reasons.push(before?'Missing move-out photo':'Missing move-in photo');
-   if(status==='Worse'&&!d.decision&&!x.label)reasons.push('Clarify the cause');
+   if(status==='Worse'&&!d.decision&&x.label===null)reasons.push('Clarify the cause');
    if(reasons.length)checks.push({i,reasons,priority});
    // Never turn a suggested classification into a manager-approved repair.
    if(!risk&&!(status==='Worse'&&d.decision==='Maintenance'))continue;

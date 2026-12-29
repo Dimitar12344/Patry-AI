@@ -17,6 +17,8 @@ assert.ok(voiceCommit([{id:91,a:2,note:rows[0].note}],group(kitchen)));
 go(0,kitchen);
 writeNote(91,'Motor barely turns');
 assert.ok($('progress').innerHTML.includes('1 / 27'));
+assert.equal(summary().pending[0].label,undefined);
+analyses[91]={model:'Mock model',label:'Maintenance',reason:'Motor fault'};
 assert.equal(summary().pending[0].label,'Maintenance');
 decide(91,'Maintenance');
 go(2);

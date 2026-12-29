@@ -154,10 +154,10 @@ function reviewCard(x){
  const {i,d,status,why,label,check,uncertain}=x,ask=analyses[x.i.id]?.question||x.question,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
  let action='';
  if(status==='Worse')action=report?`<div class="line"><b>Manager label · ${d.decision||'Awaiting review'}</b></div>`
- :`<div class="line"><b>✧ ${label?'Suggested: '+label:'No clear suggestion'}</b>${uncertain?' <span class="tag warn">Not sure, please check</span>':''}
- <p>${esc(why)}</p>${ask?`<p class="muted"><b>Follow-up</b> ${esc(ask)}</p>`:''}<small>Source: ${esc(analyses[id]?.model||'local text match')}</small>
+ :`<div class="line">${analyses[id]?`<b>✧ ${label?'Suggested: '+label:'No clear suggestion'}</b>${uncertain?' <span class="tag warn">Not sure, please check</span>':''}
+ <p>${esc(why)}</p>`:'<p class="muted">No AI suggestion yet.</p>'}${ask?`<p class="muted"><b>Follow-up</b> ${esc(ask)}</p>`:''}${x.other?`<div><p class="tag warn">Second check says ${x.other}. Please decide.</p></div>`:''}${analyses[id]?`<small>Source: ${esc(analyses[id].model)}</small>`:''}
  <div class="kicker pick">Your label</div><div class="choices">${labels.map(l=>`<button class="${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
- ${!d.decision?'<p class="muted">Tap a label to accept or correct the suggestion.</p>':d.decision===label?'<p class="ok">✓ Suggestion accepted</p>':'<p class="ok">✓ Your label replaces the suggestion</p>'}</div>`;
+ ${!d.decision?`<p class="muted">${label?'Tap a label to accept or correct the suggestion.':'Tap the label that fits.'}</p>`:!label?'<p class="ok">✓ Label saved</p>':d.decision===label?'<p class="ok">✓ Suggestion accepted</p>':'<p class="ok">✓ Your label replaces the suggestion</p>'}</div>`;
  else if(check)action=`<div class="line"><p>${d.verified?'Manager checked this and kept the rating.':esc(why)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
  else if(why)action=`<div class="line"><p>${esc(why)}</p></div>`;
  return `<article data-item="${id}"><div class="row"><div><small>${i.room}</small><h3>${i.name}</h3></div><span class="tag ${tone(x)}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div>
@@ -192,7 +192,7 @@ function render(){
  const stat=(v,t)=>`<div><b>${v}</b><small>${t}</small></div>`;
  $('app').innerHTML=`<section class="review"><div class="row top"><h2>${report?(missing.length?'Draft · ':'')+'Inspection report':'Review changes'}</h2><button class="primary" onclick="${report?'window.print()':'go(2)'}">${report?'Print / Save PDF':'View report →'}</button></div>
  <div class="panel"><div class="stats">${report?labels.map(l=>stat(labelled(l),l)).join(''):stat(n('Got worse'),'Got worse')+stat(n('New mark, same rating'),'New mark, same rating')+stat(n('Can’t be compared'),'Can’t compare')}</div>
- ${report?`<p>${n('Got worse')} of ${items.length} items got worse, ${n('Got better')} got better and ${n('Can’t be compared')} can’t be compared.</p>`:'<p class="muted">Suggestions are only a starting point. Your labels are the ones that appear in the report.</p>'}
+ ${report?`<p>${n('Got worse')} of ${items.length} items got worse, ${n('Got better')} got better and ${n('Can’t be compared')} can’t be compared.</p>`:'<p class="muted">Suggestions are only a starting point. Your labels are the ones that appear in the report.</p>'+analyzePanel()}
  ${missing.length?`<p class="tag warn">${report?'Before this is final':'Still to do'}: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}</div>
  ${report?workList(all,true):''}
  ${list.map(([title,xs,plain])=>`<h2 class="group">${title} <small>${xs.length}</small></h2>${plain?xs.filter(hasPhoto).map(reviewCard).join('')+(xs.every(hasPhoto)?'':'<div class="panel">'+xs.filter(x=>!hasPhoto(x)).map(plainRow).join('')+'</div>'):xs.map(reviewCard).join('')}`).join('')}

@@ -90,11 +90,21 @@ async function photoGrid(url){
  return {values,ratio:img.naturalWidth/img.naturalHeight};
 }
 async function comparePhotos(before,after){
- const [a,b]=await Promise.all([photoGrid(before),photoGrid(after)]);
+ const a=await photoGrid(before),b=await photoGrid(after);
  if(Math.abs(Math.log(a.ratio/b.ratio))>.15)return {kind:'retake',text:'The crops differ. Retake both photos with matching orientation and framing.'};
  return comparePixels(a.values,b.values);
 }
 const localChecks=new Map();
+let comparisonQueue=Promise.resolve();
+function queueComparison(id,entry){
+ const run=async()=>{
+   if(localChecks.get(id)!==entry)return;
+   return comparePhotos(entry.before,entry.after);
+ };
+ const result=comparisonQueue.then(run);
+ comparisonQueue=result.catch(()=>{});
+ return result;
+}
 function visualCheck(id){
  const before=P[id+'b'],after=P[id+'a'];
  if(!before||!after){
@@ -104,7 +114,7 @@ function visualCheck(id){
  let entry=localChecks.get(id);
  if(!entry||entry.before!==before||entry.after!==after){
    entry={before,after};localChecks.set(id,entry);
-   comparePhotos(before,after).catch(()=>({kind:'retake',text:'Could not read both photos. Try uploading them again.'})).then(result=>{
+   entry.pending=queueComparison(id,entry).catch(()=>({kind:'retake',text:'Could not read both photos. Try uploading them again.'})).then(result=>{
      if(localChecks.get(id)!==entry||P[id+'b']!==before||P[id+'a']!==after)return;
      entry.result=result;
      const target=$('compare'+id);

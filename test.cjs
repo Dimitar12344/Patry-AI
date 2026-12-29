@@ -9,7 +9,7 @@ update(1,{a:5});update(2,{a:4,note:'Minor scuffs'});update(3,{a:1,note:'Missing 
 example();assert.equal(count(items),26);assert.equal(D[2].note,'Minor scuffs');
 assert.equal(summary().pending.length,18);
 assert.equal(summary().issues.length,5);
-for(const x of summary().pending){assert.ok(x.label);decide(x.i.id,x.label)}
+for(const x of summary().pending){assert.equal(x.label,undefined);decide(x.i.id,localAdvice(x.i,x.d.note).label)}
 assert.equal(summary().pending.length,0);
 assert.equal(assess(items[11],D[12]).status,'Improved');
 assert.equal(assess(items[15],D[16]).check,true);

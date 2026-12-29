@@ -15,4 +15,5 @@ function inline(file){
  }
  return '<script>\n'+src+'\n</script>';
 }
-fs.writeFileSync('UnitLens.html',fs.readFileSync('index.html','utf8').replace(/<script src="(\w+.js)"><\/script>/g,(_,file)=>inline(file)));
+const html=fs.readFileSync('index.html','utf8').replace(/<script src="(\w+.js)"><\/script>/g,(_,file)=>inline(file));
+fs.writeFileSync('UnitLens.html',html);

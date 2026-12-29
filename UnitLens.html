@@ -336,7 +336,7 @@ const items=[
 ];
 </script><script>
 const labels=['Normal wear','Damage','Maintenance'];
-// Small nearest-neighbour text model trained on illustrative descriptions.
+// Small text matcher. It never labels an item: it only double-checks the AI's label (see combined in copilot.js).
 const examples=[
  ['minor scuffs around hooks','tiny nail holes from hanging pictures','light scratches on surface','faded grout and discolouration','dull patch from repeated use','worn thin in high traffic walkway','ordinary fading from age','small marks and scuffs'],
  ['burn mark','scorched melted surface','snapped slats broken off','door torn off missing hardware','impact dents or deep gouges','punched hole fist sized hole','pulled out leaving large holes','chipped edge after impact','missing alarm removed bracket left behind','shattered glass cracked from impact'],
@@ -356,7 +356,7 @@ function assess(i,d){
  const check=possibleChange(i.bn,n);
  return {status:'Same rating',risk,check,why:check?'The notes suggest a new issue despite the same score. Verify the condition and record your decision.':''}
  }
- return {...localAdvice(i,n),status:'Worse',risk};
+ return {status:'Worse',risk};
 }
 
 function possibleChange(before,now){
@@ -492,11 +492,21 @@ async function photoGrid(url){
  return {values,ratio:img.naturalWidth/img.naturalHeight};
 }
 async function comparePhotos(before,after){
- const [a,b]=await Promise.all([photoGrid(before),photoGrid(after)]);
+ const a=await photoGrid(before),b=await photoGrid(after);
  if(Math.abs(Math.log(a.ratio/b.ratio))>.15)return {kind:'retake',text:'The crops differ. Retake both photos with matching orientation and framing.'};
  return comparePixels(a.values,b.values);
 }
 const localChecks=new Map();
+let comparisonQueue=Promise.resolve();
+function queueComparison(id,entry){
+ const run=async()=>{
+   if(localChecks.get(id)!==entry)return;
+   return comparePhotos(entry.before,entry.after);
+ };
+ const result=comparisonQueue.then(run);
+ comparisonQueue=result.catch(()=>{});
+ return result;
+}
 function visualCheck(id){
  const before=P[id+'b'],after=P[id+'a'];
  if(!before||!after){
@@ -506,7 +516,7 @@ function visualCheck(id){
  let entry=localChecks.get(id);
  if(!entry||entry.before!==before||entry.after!==after){
    entry={before,after};localChecks.set(id,entry);
-   comparePhotos(before,after).catch(()=>({kind:'retake',text:'Could not read both photos. Try uploading them again.'})).then(result=>{
+   entry.pending=queueComparison(id,entry).catch(()=>({kind:'retake',text:'Could not read both photos. Try uploading them again.'})).then(result=>{
      if(localChecks.get(id)!==entry||P[id+'b']!==before||P[id+'a']!==after)return;
      entry.result=result;
      const target=$('compare'+id);
@@ -528,7 +538,7 @@ function showDifference(result,url){
 
 
 </script><script>
-const aiState={ready:false,busy:null,message:'Local mode · Photo comparisons run here. Start the server for GPT suggestions.'};
+const aiState={ready:false,busy:null,message:'AI is off. Run Start-UnitLens to get suggested labels. You can still choose labels yourself.'};
 
 let generation=0;
 function invalidate(id){
@@ -540,7 +550,11 @@ function invalidate(id){
 function combined(i,d){
  const t=assess(i,d),v=analyses[i.id];
  if(!v||!d||d.needsRating)return t;
- if(t.status==='Worse')Object.assign(t,{label:v.label,why:v.reason,uncertain:v.uncertain});
+ if(t.status==='Worse'){
+  // Second check: a separate text matcher reads the note. Disagreement asks the manager to look closer.
+  const match=localAdvice(i,d.note).label,other=match&&v.label&&match!==v.label?match:null;
+  Object.assign(t,{label:v.label,why:v.reason,uncertain:v.uncertain||!!other,other})
+ }
  if(v.conflict&&t.status!=='Cannot compare')t.check=true;
  return t;
 }
@@ -555,15 +569,22 @@ function controls(i){
  ${v.conflict?'<span class="tag warn">Check evidence against rating</span>':''}
  ${v.question?'<p class="note"><b>Follow-up</b> '+esc(v.question)+'</p>':''}`:''}
  ${aiState.errorId===id?'<p class="danger">'+esc(aiState.error)+'</p>':''}
- ${aiState.ready?`<small>Sends this item’s notes, ratings and attached photos to OpenAI. API charges may apply.</small>
+ ${aiState.ready?`<small>${aiState.provider==='openai'?'Sends this item’s notes, ratings and attached photos to OpenAI. API charges may apply.':(aiState.busy===id?'Reading the photos and notes. The first one can take a few minutes while the model loads.':'Runs on this computer. Your notes and photos stay here.')}</small>
  <button class="wide primary" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Analyzing…':v?'Analyze again':P[id+'a']?'Analyze with photos':'Analyze condition'}</button>`:''}</div>`
 }
 async function analyze(id){
  if(!aiState.ready||aiState.busy)return;
  const ticket=++generation;
- const record={id,a:D[id]?.a??null,note:D[id]?.note||'',before:P[id+'b'],after:P[id+'a']};
+ const record={id,provider:aiState.provider,a:D[id]?.a??null,note:D[id]?.note||'',before:P[id+'b'],after:P[id+'a']};
  aiState.busy=id;aiState.errorId=null;render();
  try{
+   visualCheck(id); // make sure the photo comparison has started, even from Review
+   const comparison=localChecks.get(id);
+   if(record.provider==='ollama'&&comparison&&comparison.before===record.before&&comparison.after===record.after){
+     await comparison.pending;
+     if(ticket!==generation)return;
+     record.comparable=['check','quiet'].includes(comparison.result?.kind);
+   }
    const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(record)});
    const v=await response.json();
    if(ticket!==generation)return;
@@ -575,14 +596,32 @@ async function analyze(id){
    if(ticket===generation){aiState.errorId=id;aiState.error=e.message+' No new findings applied.'}
  }finally{aiState.busy=null;render()}
 }
+// Label every changed item in one go. Stops if the manager leaves Review or an analysis fails.
+const waiting=()=>summary().all.filter(x=>x.status==='Worse'&&!analyses[x.i.id]).map(x=>x.i.id);
+async function analyzeAll(){
+ if(!aiState.ready||aiState.busy)return;
+ aiState.stop=false;aiState.errorId=null;
+ for(const id of waiting()){
+   if(aiState.stop||page!==1)break;
+   await analyze(id);
+   if(aiState.errorId)break;
+ }
+}
+function analyzePanel(){
+ if(!aiState.ready)return `<p class="tag warn">${esc(aiState.message)}</p>`;
+ const left=waiting().length;
+ if(aiState.busy)return `<p><b>✧ ${esc(aiState.model)} is reading ${esc(itemOf(aiState.busy).name)}…</b> ${left} left</p><button onclick="aiState.stop=true;this.disabled=true;this.textContent='Stopping…'">Stop</button>`;
+ return (aiState.errorId?'<p class="danger">'+esc(aiState.error)+'</p>':'')+(left?`<button class="primary" onclick="analyzeAll()">✧ Get AI labels for ${left} changed item${left>1?'s':''}</button>${aiState.provider==='openai'?'<p class="muted">Sends notes and photos to OpenAI. API charges may apply.</p>':''}`:`<p class="ok">✓ Labels suggested by ${esc(aiState.model)}</p>`)
+}
 async function connect(){
  if(typeof location==='undefined'||location.protocol!=='http:')return;
  try{
    const r=await fetch('/api/status');if(!r.ok)return;
    const cfg=await r.json();
    aiState.ready=cfg.ready===true;
-   aiState.message=aiState.ready?cfg.model+' configured · Choose Analyze on an item.':'Local photo comparison · GPT not configured.';
-   if(!page){$('audit').innerHTML=audit();for(const i of group(room))$('ai'+i.id).innerHTML=controls(i)}
+   aiState.model=cfg.model;aiState.provider=cfg.provider;
+   aiState.message=aiState.ready?cfg.model+(cfg.provider==='openai'?' · OpenAI':' · Free, runs on this computer'):'AI is off. '+(cfg.help||'AI not configured.');
+   if(!page){$('audit').innerHTML=audit();for(const i of group(room))$('ai'+i.id).innerHTML=controls(i)}else render()
  }catch{}
 }
 function departurePlan(rows,photos){
@@ -600,7 +639,7 @@ function departurePlan(rows,photos){
      priority=Math.min(priority,2)
    }
    if(before!==after)reasons.push(before?'Missing move-out photo':'Missing move-in photo');
-   if(status==='Worse'&&!d.decision&&!x.label)reasons.push('Clarify the cause');
+   if(status==='Worse'&&!d.decision&&x.label===null)reasons.push('Clarify the cause');
    if(reasons.length)checks.push({i,reasons,priority});
    // Never turn a suggested classification into a manager-approved repair.
    if(!risk&&!(status==='Worse'&&d.decision==='Maintenance'))continue;
@@ -923,10 +962,10 @@ function reviewCard(x){
  const {i,d,status,why,label,check,uncertain}=x,ask=analyses[x.i.id]?.question||x.question,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
  let action='';
  if(status==='Worse')action=report?`<div class="line"><b>Manager label · ${d.decision||'Awaiting review'}</b></div>`
- :`<div class="line"><b>✧ ${label?'Suggested: '+label:'No clear suggestion'}</b>${uncertain?' <span class="tag warn">Not sure, please check</span>':''}
- <p>${esc(why)}</p>${ask?`<p class="muted"><b>Follow-up</b> ${esc(ask)}</p>`:''}<small>Source: ${esc(analyses[id]?.model||'local text match')}</small>
+ :`<div class="line">${analyses[id]?`<b>✧ ${label?'Suggested: '+label:'No clear suggestion'}</b>${uncertain?' <span class="tag warn">Not sure, please check</span>':''}
+ <p>${esc(why)}</p>`:'<p class="muted">No AI suggestion yet.</p>'}${ask?`<p class="muted"><b>Follow-up</b> ${esc(ask)}</p>`:''}${x.other?`<div><p class="tag warn">Second check says ${x.other}. Please decide.</p></div>`:''}${analyses[id]?`<small>Source: ${esc(analyses[id].model)}</small>`:''}
  <div class="kicker pick">Your label</div><div class="choices">${labels.map(l=>`<button class="${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
- ${!d.decision?'<p class="muted">Tap a label to accept or correct the suggestion.</p>':d.decision===label?'<p class="ok">✓ Suggestion accepted</p>':'<p class="ok">✓ Your label replaces the suggestion</p>'}</div>`;
+ ${!d.decision?`<p class="muted">${label?'Tap a label to accept or correct the suggestion.':'Tap the label that fits.'}</p>`:!label?'<p class="ok">✓ Label saved</p>':d.decision===label?'<p class="ok">✓ Suggestion accepted</p>':'<p class="ok">✓ Your label replaces the suggestion</p>'}</div>`;
  else if(check)action=`<div class="line"><p>${d.verified?'Manager checked this and kept the rating.':esc(why)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
  else if(why)action=`<div class="line"><p>${esc(why)}</p></div>`;
  return `<article data-item="${id}"><div class="row"><div><small>${i.room}</small><h3>${i.name}</h3></div><span class="tag ${tone(x)}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div>
@@ -961,7 +1000,7 @@ function render(){
  const stat=(v,t)=>`<div><b>${v}</b><small>${t}</small></div>`;
  $('app').innerHTML=`<section class="review"><div class="row top"><h2>${report?(missing.length?'Draft · ':'')+'Inspection report':'Review changes'}</h2><button class="primary" onclick="${report?'window.print()':'go(2)'}">${report?'Print / Save PDF':'View report →'}</button></div>
  <div class="panel"><div class="stats">${report?labels.map(l=>stat(labelled(l),l)).join(''):stat(n('Got worse'),'Got worse')+stat(n('New mark, same rating'),'New mark, same rating')+stat(n('Can’t be compared'),'Can’t compare')}</div>
- ${report?`<p>${n('Got worse')} of ${items.length} items got worse, ${n('Got better')} got better and ${n('Can’t be compared')} can’t be compared.</p>`:'<p class="muted">Suggestions are only a starting point. Your labels are the ones that appear in the report.</p>'}
+ ${report?`<p>${n('Got worse')} of ${items.length} items got worse, ${n('Got better')} got better and ${n('Can’t be compared')} can’t be compared.</p>`:'<p class="muted">Suggestions are only a starting point. Your labels are the ones that appear in the report.</p>'+analyzePanel()}
  ${missing.length?`<p class="tag warn">${report?'Before this is final':'Still to do'}: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}</div>
  ${report?workList(all,true):''}
  ${list.map(([title,xs,plain])=>`<h2 class="group">${title} <small>${xs.length}</small></h2>${plain?xs.filter(hasPhoto).map(reviewCard).join('')+(xs.every(hasPhoto)?'':'<div class="panel">'+xs.filter(x=>!hasPhoto(x)).map(plainRow).join('')+'</div>'):xs.map(reviewCard).join('')}`).join('')}

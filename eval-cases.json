@@ -1,0 +1,14 @@
+[
+ {"id":2,"a":4,"note":"Faint grey rubbing at shoulder height beside the door","expected":"Normal wear"},
+ {"id":5,"a":2,"note":"Doorknob went straight through the drywall","expected":"Damage"},
+ {"id":6,"a":3,"note":"Blind cord has yellowed from the sun","expected":"Normal wear"},
+ {"id":7,"a":2,"note":"Cover is hot but no heat reaches the room, clicking sound inside","expected":"Maintenance"},
+ {"id":9,"a":2,"note":"Someone carved initials into two cabinet fronts","expected":"Damage"},
+ {"id":10,"a":3,"note":"Oven glass smashed, pieces still on the floor","expected":"Damage"},
+ {"id":11,"a":3,"note":"Handle stiff and limescale around the base, water pressure low","expected":"Maintenance"},
+ {"id":13,"a":3,"note":"Finish has lost its shine near the sink where people stand","expected":"Normal wear"},
+ {"id":14,"a":2,"note":"Sealant has come away and water seeps behind the tiles","expected":"Maintenance"},
+ {"id":19,"a":2,"note":"Large red paint spill soaked into the pile","expected":"Damage"},
+ {"id":21,"a":3,"note":"Sliding track worn smooth, door still glides","expected":"Normal wear"},
+ {"id":25,"a":2,"note":"Rust has eaten through the bolts at the base","expected":"Maintenance"}
+]
