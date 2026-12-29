@@ -7,13 +7,41 @@ function invalidate(id){
  if(D[id])D[id].verified=false;
  if(aiState.errorId===id)aiState.errorId=null;
 }
+// A review aid for a saved suggestion, never a probability or a decision.
+function evidenceConfidence(v,second,note,before,after){
+ const low=reason=>({level:'Low',reason});
+ const medium=reason=>({level:'Medium',reason});
+ if(v.conflict)return low('The evidence may contradict the rating. Verify the original records.');
+ if(!v.label)return low('No clear label. Add evidence or choose a label after inspection.');
+ if(second.label&&second.label!==v.label)return low('The AI and the text check disagree. Review the cause.');
+ if(before&&after&&before===after)return low('The same photo was used twice. Take a separate move-out photo.');
+ if(v.visualStatus==='unclear'||(before&&after&&v.visualStatus==='unavailable'))
+   return low('The photos do not establish a reliable comparison. Retake them from the same angle.');
+ if(v.visualStatus==='existing')return low('The mark may predate move-out. Check what actually got worse.');
+ if(v.uncertain)return low('The analysis flagged uncertainty. Check the evidence in person.');
+ if(before||after){
+   if(!before||!after)return medium('Only one date has a photo. Verify the change against the original record.');
+   if(v.visualStatus!=='new')return medium('The photos do not confirm a new defect. Check the written evidence.');
+ }
+ if(!note.trim())return medium('Only the images support this suggestion. Confirm the cause on site.');
+ if(second.label===v.label&&!second.uncertain)
+   return {level:'High',reason:'The AI and the text check agree on the note. Confirm the label before saving.'};
+ return medium('The text check could not strongly support the suggestion. Review the note.');
+}
+function confidenceBadge(value){
+ if(!value)return '';
+ const colors={High:['#dff5e8','#145331'],Medium:['#fff0c7','#714509'],Low:['#ffe5e2','#8d241f']};
+ const [bg,fg]=colors[value.level];
+ return '<div style="margin:8px 0"><b style="display:inline-block;border-radius:6px;padding:4px 8px;font-size:13px;background:'+bg+';color:'+fg+'">'+value.level+' confidence</b> <small style="display:block;margin-top:4px">'+esc(value.reason)+'</small></div>';
+}
 function combined(i,d){
  const t=assess(i,d),v=analyses[i.id];
  if(!v||!d||d.needsRating)return t;
  if(t.status==='Worse'){
   // Second check: a separate text matcher reads the note. Disagreement asks the manager to look closer.
-  const match=localAdvice(i,d.note).label,other=match&&v.label&&match!==v.label?match:null;
-  Object.assign(t,{label:v.label,why:v.reason,uncertain:v.uncertain||!!other,other})
+  const second=localAdvice(i,d.note),match=second.label,other=match&&v.label&&match!==v.label?match:null;
+  const confidence=evidenceConfidence(v,second,d.note,P[i.id+'b'],P[i.id+'a']);
+  Object.assign(t,{label:v.label,why:v.reason,uncertain:confidence.level==='Low',other,confidence})
  }
  if(v.conflict&&t.status!=='Cannot compare')t.check=true;
  return t;
