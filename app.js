@@ -280,7 +280,7 @@ function render(){
  <aside><div class="panel copilot" id="audit">${audit()}</div><details class="panel practice"><summary>Practice mode</summary><p class="muted">Fill untouched items outside this room from the sample Move-out sheet. Your entries stay intact.</p><button class="wide" onclick="example()">Fill other rooms</button><p class="muted">Load illustrative pairs for the countertop, fridge and stove, and dishwasher. Items with photos are skipped.</p><button class="wide" onclick="loadPracticePhotos()">Load kitchen photos</button><details><summary>Photo credits</summary>${practiceCredits()}</details></details></aside></div>`;refreshCounts();return
  }
  const {all,issues,pending,pairs}=summary(),report=page===2,left=items.length-count(items),conflicts=issues.filter(x=>x.check&&!x.d.verified).length;
- const missing=[left&&left+' items not checked',pending.length&&pending.length+' labels to choose',conflicts&&conflicts+' rating to confirm',pairs<3&&(3-pairs)+' more photo pairs needed'].filter(Boolean);
+ const missing=[report&&left&&left+' items not checked',pending.length&&pending.length+' labels to choose',conflicts&&conflicts+' rating to confirm',pairs<3&&(3-pairs)+' more photo pairs needed'].filter(Boolean);
  const checking=report?0:checkReviewPhotos(all);
  const flagged=report?[]:all.map(x=>({...x,flags:attentionReasons(x)})).filter(x=>x.flags.length);
  const whole=sections(all),n=s=>whole.find(x=>x[0]===s)?.[1].length||0,labelled=l=>all.filter(x=>x.status==='Worse'&&x.d.decision===l).length;
@@ -302,12 +302,18 @@ function render(){
    <p class="muted">Labels were chosen by the property manager. This report doesn’t decide who pays.</p>`)}</section>`;return
  }
  // Keep the item on screen after a decision, so a reason can still be added.
- const list=sections(only?all.filter(x=>x.i.id===stay||flagged.some(f=>f.i.id===x.i.id)).map(x=>flagged.find(f=>f.i.id===x.i.id)||x):all),order=list.flatMap(s=>s[1]);
+ const list=sections(only?all.filter(x=>x.i.id===stay||flagged.some(f=>f.i.id===x.i.id)).map(x=>flagged.find(f=>f.i.id===x.i.id)||x):all.filter(x=>x.status!=='Pending')),order=list.flatMap(s=>s[1]);
  if(!order.some(x=>x.i.id===current))current=(order.find(x=>flagged.some(f=>f.i.id===x.i.id))||order[0])?.i.id??null;
  const at=order.findIndex(x=>x.i.id===current),now=order[at],before=order[at-1],next=order[at+1];
+ const start=all.find(x=>x.status==='Pending'),resume=start?jumpTo(start.i):'';
+ if(!count(items)&&!order.length&&!flagged.length){
+  $('app').innerHTML=`<section class="review"><div class="empty"><h2>Nothing to review yet</h2><p>Rate the rooms first. Everything that got worse will appear here, with a label suggested by the AI for you to accept or change.</p>
+  <button class="primary big" onclick="${resume}">Start in the ${start.i.room.toLowerCase()}</button></div></section>`;return
+ }
  $('app').innerHTML=`<section class="review inbox"><div class="row top"><h2>Review changes</h2><button class="primary" onclick="go(2)">View report</button></div>
  <div class="summary"><p class="big">${headline}</p>${analyzePanel()}
- ${missing.length?`<p class="tag warn">Still to do: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}</div>
+ ${missing.length?`<p class="tag warn">Still to do: ${missing.join(', ')}</p>`:left?'':'<p class="ok">✓ Every item is reviewed</p>'}</div>
+ ${left?`<p class="more">${left} item${left===1?' is':'s are'} not checked yet. <button class="link" onclick="${resume}">Continue in the ${start.i.room.toLowerCase()}</button></p>`:''}
  <div class="filter"><button aria-pressed="${!only}" class="${only?'':'on'}" onclick="only=false;render()">All items</button><button aria-pressed="${only}" class="${only?'on':''}" onclick="only=true;stay=null;render()">Needs attention (${flagged.length})</button></div>
  ${checking?'<p role="status">Checking photo pairs…</p>':only&&!order.length?'<p role="status" class="ok">No items match this filter.</p>':''}
  ${now?`<div class="split"><button class="listbutton" aria-expanded="${listOpen}" onclick="listOpen=!listOpen;render()">Item ${at+1} of ${order.length}: ${now.i.name}, ${now.i.room.toLowerCase()} <small>${listOpen?'Hide list':'Show list'}</small></button>

@@ -4,8 +4,11 @@ const code=Array.from(fs.readFileSync('UnitLens.html','utf8').matchAll(/<script>
 vm.runInNewContext(code+`
  only=true;go(1);
  const html=()=>$('app').innerHTML;
+ assert.match(html(),/Nothing to review yet/);
+ D[1]={a:5,note:''};render();
  assert.ok(html().includes('Needs attention (0)'));
  assert.match(html(),/No items match/);
+ delete D[1];
  D[2]={a:4,note:'Small scuffs'};
  D[16]={...items[15].sample};
  P['8a']='single';
@@ -25,6 +28,6 @@ vm.runInNewContext(code+`
  assert.ok(html().includes('Needs attention (0)'));
  go(2);assert.ok(!html().includes('Needs attention'));
  assert.equal(html().split('data-item=').length-1,items.length);
- only=false;go(1);assert.equal(html().split('data-item=').length-1,items.length);
+ only=false;go(1);assert.equal(html().split('data-item=').length-1,count(items));assert.match(html(),/not checked yet/);
 `,{assert,document:{getElementById:id=>elements[id]??={}},window:{scrollTo(){}},localStorage:{getItem(){},setItem(){}}});
 console.log('Attention filter, reasons, unique counts, resolution and full report passed.');
