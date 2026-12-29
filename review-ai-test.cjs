@@ -24,6 +24,9 @@ async function main(){
  assert.doesNotMatch((await look('No physical change')).observation,/Check in person/);
  assert.doesNotMatch((await look('')).observation,/Check in person/);
  assert.doesNotMatch((await look('Crack present in both images, not a new defect')).observation,/Check in person/);
+ // The screen names the photos as the manager knows them.
+ const named=(await look('Mark visible in image 2; absent in image 1')).observation;
+ assert.match(named,/in the move-out photo; absent in the move-in photo/);assert.doesNotMatch(named,/image \d/);
  // A missing part is caught from the descriptions, for parts only.
  assert.match((await look('','Alarm removed, plate remains')).observation,/Check in person · Alarm removed/);
  assert.doesNotMatch((await look('','Alarm removed',2)).observation,/Check in person/);

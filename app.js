@@ -163,6 +163,43 @@ function sides({i,d}){
  return `<div class="sides"><div><small>Move-in, Sep 1, 2024</small><p><b>${mark(i.b)}</b> ${i.bn||'No note'}</p></div><div><small>Move-out, Dec 15, 2026</small><p class="note"><b>${d&&!d.needsRating?mark(d.a):'Not rated yet'}</b> ${esc(d?.note)||'No note'}</p></div></div>
  ${both&&page===1?compare(i):both||P[i.id+'b']||P[i.id+'a']?`<div class="photos">${['b','a'].map(s=>P[i.id+s]?`<img alt="${s==='b'?'Move-in':'Move-out'} photo of ${i.name}" src="${esc(P[i.id+s])}">`:`<p class="nophoto">No ${s==='b'?'move-in':'move-out'} photo</p>`).join('')}</div>`:''}`
 }
+// A photo pair is optional for most items. Flag a missing half, not two absent photos.
+function attentionReasons(x){
+ const id=x.i.id,b=P[id+'b'],a=P[id+'a'],reasons=[];
+ if(x.status==='Worse'&&!x.d?.decision)reasons.push('Choose a label');
+ if(x.confidence?.level==='Low')reasons.push('Low confidence');
+ if(x.check&&!x.d?.verified)reasons.push('Confirm the rating');
+ if(x.d?.needsRating)reasons.push('Enter a rating');
+ if(!!b!==!!a)reasons.push(b?'Add move-out photo':'Add move-in photo');
+ if(b&&a){
+   const entry=localChecks.get(id),status=analyses[id]?.visualStatus;
+   if(b===a)reasons.push('Same photo on both dates');
+   else if(status==='unclear'||status==='unavailable'||
+     (entry?.before===b&&entry.after===a&&entry.result?.kind==='retake'))reasons.push('Retake photos');
+ }
+ return reasons;
+}
+// Run existing local checks even when Review opens before the room editor.
+let attentionBatch=0;
+function checkReviewPhotos(all){
+ const ticket=++attentionBatch,pending=[];
+ for(const {i} of all){
+   const b=P[i.id+'b'],a=P[i.id+'a'];
+   if(!b||!a||b===a)continue;
+   const entry=localChecks.get(i.id);
+   if(!entry||entry.before!==b||entry.after!==a)visualCheck(i.id);
+   const current=localChecks.get(i.id);
+   if(current&&!current.result)pending.push(current.pending);
+ }
+ if(pending.length)Promise.all(pending).then(()=>{
+   if(page!==1||ticket!==attentionBatch)return;
+   if(typing())document.activeElement.addEventListener('blur',()=>{
+     if(page===1&&ticket===attentionBatch)render();
+   },{once:true});
+   else render();
+ });
+ return pending.length;
+}
 function reviewCard(x){
  const {i,d,status,why,label,check}=x,ask=analyses[x.i.id]?.question||x.question,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
  let action='';
@@ -175,7 +212,8 @@ function reviewCard(x){
  else if(check)action=`<div class="line"><p>${d.verified?'Manager checked this and kept the rating.':esc(why)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
  else if(why)action=`<div class="line"><p>${esc(why)}</p></div>`;
  return `<article data-item="${id}"><div class="row"><div><small>${i.room}</small><h3>${i.name}</h3></div><div class="drop">${i.b&&d?.a?scale(i.b,d.a):''}<span class="tag ${tone(x)}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>
- ${sides(x)}${action}${report?'':`<button class="link" onclick="${edit}">Edit inspection</button>`}</article>`
+ ${!report&&x.flags?.length?'<p class="tag warn">'+x.flags.join(' · ')+'</p>':''}
+ ${sides(x)}${action}${!report&&status==='Worse'&&check&&!d.verified?`<button onclick="verify(${id})">Keep ${mark(d.a)} rating</button>`:''}${report?'':`<button class="link" onclick="${edit}">Edit inspection</button>`}</article>`
 }
 const hasPhoto=x=>!!(P[x.i.id+'a']||P[x.i.id+'b']);
 const plainRow=x=>`<div class="plain" data-item="${x.i.id}"><span><b>${x.i.name}</b> <small>${x.i.room}</small></span><span>${mark(x.i.b)} → ${x.d&&!x.d.needsRating?mark(x.d.a):'–'}</span></div>`;
@@ -228,15 +266,17 @@ function render(){
  }
  const {all,issues,pending,pairs}=summary(),report=page===2,left=items.length-count(items),conflicts=issues.filter(x=>x.check&&!x.d.verified).length;
  const missing=[left&&left+' items not checked',pending.length&&pending.length+' labels to choose',conflicts&&conflicts+' rating to confirm',pairs<3&&(3-pairs)+' more photo pairs needed'].filter(Boolean);
- const needs=x=>x.status==='Worse'&&!x.d.decision||x.status==='Same rating'&&x.check&&!x.d.verified,todoCount=all.filter(needs).length;
- const list=sections(!report&&only&&todoCount?all.filter(needs):all),whole=sections(all),n=s=>whole.find(x=>x[0]===s)?.[1].length||0,labelled=l=>all.filter(x=>x.status==='Worse'&&x.d.decision===l).length;
+ const checking=report?0:checkReviewPhotos(all);
+ const flagged=report?[]:all.map(x=>({...x,flags:attentionReasons(x)})).filter(x=>x.flags.length);
+ const list=sections(!report&&only?flagged:all),whole=sections(all),n=s=>whole.find(x=>x[0]===s)?.[1].length||0,labelled=l=>all.filter(x=>x.status==='Worse'&&x.d.decision===l).length;
  $('app').innerHTML=`<section class="review"><div class="row top"><h2>${report?(missing.length?'Draft · ':'')+'Inspection report':'Review changes'}</h2><button class="primary" onclick="${report?'window.print()':'go(2)'}">${report?'Print / Save PDF':'View report'}</button></div>
  <div class="summary"><p class="big">${n('Got worse')} of ${items.length} items got worse${n('Got better')||n('Can’t be compared')?`, ${n('Got better')} got better and ${n('Can’t be compared')} can’t be compared`:''}.</p>
  ${report?`<div class="tally">${labels.map(l=>`<span class="${tint[l]}"><b>${labelled(l)}</b> ${l}</span>`).join('')}</div>`:'<p class="muted">Suggestions are only a starting point. Your labels are the ones that appear in the report.</p>'+analyzePanel()}
  ${missing.length?`<p class="tag warn">${report?'Before this is final':'Still to do'}: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}</div>
- ${report?'':`<div class="filter"><button class="${only&&todoCount?'':'on'}" onclick="only=false;render()">All changes</button><button class="${only&&todoCount?'on':''}" ${todoCount?'':'disabled'} onclick="only=true;render()">Needs you (${todoCount})</button></div>`}
+ ${report?'':`<div class="filter" style="flex-wrap:wrap"><button aria-pressed="${!only}" class="${only?'':'on'}" onclick="only=false;render()">All changes</button><button aria-pressed="${only}" class="${only?'on':''}" onclick="only=true;render()">Needs attention (${flagged.length})</button></div>
+ ${checking?'<p role="status">Checking photo pairs…</p>':only&&!flagged.length?'<p role="status" class="ok">No items match this filter.</p>':''}`}
  ${report?workList(all,true)+'<div class="where"><h3>Where the changes are</h3>'+floorPlan(all)+'</div>':''}
- ${list.map(([title,xs,plain])=>`<h2 class="group">${title} <small>${xs.length}</small></h2>${plain?xs.filter(hasPhoto).map(reviewCard).join('')+(xs.every(hasPhoto)?'':'<div class="panel">'+xs.filter(x=>!hasPhoto(x)).map(plainRow).join('')+'</div>'):xs.map(reviewCard).join('')}`).join('')}
+ ${list.map(([title,xs,plain])=>`<h2 class="group">${title} <small>${xs.length}</small></h2>${plain&&!(only&&!report)?xs.filter(hasPhoto).map(reviewCard).join('')+(xs.every(hasPhoto)?'':'<div class="panel">'+xs.filter(x=>!hasPhoto(x)).map(plainRow).join('')+'</div>'):xs.map(reviewCard).join('')}`).join('')}
  ${Object.keys(state.practice||{}).length?practiceCredits():''}
  ${report?'<p class="muted">Labels were chosen by the property manager. This report doesn’t decide who pays.</p>':''}</section>`
 }
