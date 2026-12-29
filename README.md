@@ -34,3 +34,8 @@ Before recording the demo, use three pairs of permitted photographs and review t
 
 ## Adding an inspection item
 Add an object with a unique positive integer id, room, name, age, move-in rating b (1–5 or null) and move-in note bn to the items array in data.js. The optional sample object contains a and note for practice mode only. Use plain text names. Run node build.cjs and restart the server so both use the new list. New items use their full name for voice matching. Run node item-test.cjs to exercise a temporary 27th item without modifying the provided apartment.
+
+## Local photo comparison
+Add a move-in and move-out photo to the same item. The browser compares the pair immediately, even before a rating or note is entered. Use a similar viewpoint, distance and light. A yellow outline flags one possible change for inspection. No image leaves the browser for this check. Only the separate Analyze action can send photos to the configured OpenAI API.
+
+The local algorithm compares brightness patterns, compensates for small camera shifts and screens for mismatched views. It cannot identify the object, determine damage, or rule out defects. Shadows, reflections and camera motion can cause false alarms. Check the edges, fine details and low-contrast areas manually. A fresh photo is recommended for mismatched views. The original images remain unmarked in the report. Run node vision-test.cjs to check synthetic controls. No third-party photos are bundled.

@@ -1,4 +1,4 @@
-const aiState={ready:false,busy:null,message:'Local mode · Start the Node server to enable photo analysis.'};
+const aiState={ready:false,busy:null,message:'Local mode · Photo comparisons run here. Start the server for GPT suggestions.'};
 
 let generation=0;
 function invalidate(id){
@@ -16,8 +16,9 @@ function combined(i,d){
 }
 function controls(i){
  const id=i.id,v=analyses[id],hasEvidence=P[id+'a']||D[id]?.note.trim()||D[id]?.a;
- if(!aiState.ready&&!v)return '';
- return `<div class="line">
+ const visual=visualCheck(id);
+ if(!aiState.ready&&!v)return visual;
+ return visual+`<div class="line">
  ${v?`<div class="kicker">${esc(v.model)} · Suggested findings</div>
  <p class="note">${esc(v.observation)}</p>
  ${assess(i,D[id]).status==='Worse'?'':'<p>'+esc(v.reason)+'</p>'}
@@ -50,7 +51,7 @@ async function connect(){
    const r=await fetch('/api/status');if(!r.ok)return;
    const cfg=await r.json();
    aiState.ready=cfg.ready===true;
-   aiState.message=aiState.ready?cfg.model+' configured · Choose Analyze on an item.':'Local mode · No API key configured.';
+   aiState.message=aiState.ready?cfg.model+' configured · Choose Analyze on an item.':'Local photo comparison · GPT not configured.';
    if(!page){$('audit').innerHTML=audit();for(const i of group(room))$('ai'+i.id).innerHTML=controls(i)}
  }catch{}
 }
