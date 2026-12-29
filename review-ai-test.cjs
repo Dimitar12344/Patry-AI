@@ -6,7 +6,7 @@ async function main(){
  let calls=0;
  const send=async()=>{calls++;return Response.json({done:true,message:{content:calls===1?'not json':'Sure:\n```json\n'+JSON.stringify(answer)+'\n```'}})};
  const v=await localAnalysis({id:4,a:2,note:'Deep burn'},'qwen3.5:4b',send);
- assert.equal(calls,2);assert.equal(v.label,'Damage');assert.equal(v.uncertain,false);
+ assert.equal(calls,3);assert.equal(v.label,'Damage');assert.equal(v.question,answer.question);assert.equal(v.uncertain,false);
  await assert.rejects(localAnalysis({id:4,a:2,note:'Deep burn'},'qwen3.5:4b',async()=>Response.json({done:true,message:{content:JSON.stringify({...answer,label:'Tenant pays'})}})));
  // Captions differ but the photo step flags nothing: the second look must catch it, and stay quiet otherwise.
  const photos={before:'data:image/jpeg;base64,/9j/AAAA',after:'data:image/jpeg;base64,/9j/BBBB',comparable:true};
