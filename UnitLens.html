@@ -518,7 +518,9 @@ function spokenScore(text){
 function splitInspection(text,allowed){
  const mentions=[];
  for(const i of allowed){
-   const re=new RegExp('\\b(?:'+spokenNames[i.id-1]+')\\b','gi');
+   const name=i.name.replace(/[^a-z0-9 ]/gi,' ').trim().split(/\s+/).join('\\W+');
+   if(!name)continue;
+   const re=new RegExp('\\b(?:'+(spokenNames[i.id-1]||name)+')\\b','gi');
    for(const m of text.matchAll(re))mentions.push({pos:m.index,i});
  }
  mentions.sort((a,b)=>a.pos-b.pos);
@@ -632,6 +634,7 @@ const key='unitlens210-v1';
 let state={records:{},photos:{}},page=0,room=0;
 try{state=JSON.parse(localStorage.getItem(key))||state}catch{$('saved').textContent='Storage unavailable'}
 const analyses=state.analyses??={};
+const itemOf=id=>items.find(i=>i.id===id);
 const D=state.records,P=state.photos,group=r=>items.filter(i=>i.room===rooms[r]),count=list=>list.filter(i=>D[i.id]&&!D[i.id].needsRating).length;
 function save(){
  try{localStorage.setItem(key,JSON.stringify(state));$('saved').textContent='● Saved locally'}
@@ -647,7 +650,7 @@ function update(id,changes){
 }
 function decide(id,v){D[id].decision=v||null;save();render()}
 function example(){
- for(const i of items)if(!D[i.id]&&!analyses[i.id]&&i.room!==rooms[room])D[i.id]={...i.sample};
+ for(const i of items)if(i.sample&&!D[i.id]&&!analyses[i.id]&&i.room!==rooms[room])D[i.id]={...i.sample};
  save();render()
 }
 function photo(i,side){
@@ -684,8 +687,8 @@ function writeNote(id,note){
  invalidate(id);
  let d=D[id];if(!d){d=D[id]={a:null,note:'',needsRating:true}}
  Object.assign(d,{note,verified:false,decision:null});save();
- $('ai'+id).innerHTML=controls(items[id-1]);$('hint'+id).innerHTML=hint(items[id-1]);$('audit').innerHTML=audit();progress();
- const tag=$('i'+id).querySelector('.tag'),result=combined(items[id-1],d);
+ $('ai'+id).innerHTML=controls(itemOf(id));$('hint'+id).innerHTML=hint(itemOf(id));$('audit').innerHTML=audit();progress();
+ const tag=$('i'+id).querySelector('.tag'),result=combined(itemOf(id),d);
  tag.textContent=result.status;
  tag.className='tag '+(result.risk?'danger':d.needsRating?'':'soft');
  refreshCounts()
@@ -708,7 +711,7 @@ function audit(){
  <button class="wide primary" onclick="go(1)">Review changes →</button>`
 }
 function progress(){
- $('progress').innerHTML=`<div class="row"><b>Inspection progress</b><small>${count(items)} / 26 recorded</small></div><progress value="${count(items)}" max="26"></progress>`
+ $('progress').innerHTML=`<div class="row"><b>Inspection progress</b><small>${count(items)} / ${items.length} recorded</small></div><progress value="${count(items)}" max="${items.length}"></progress>`
 }
 function refreshCounts(){
  $('rooms').innerHTML='<div class="kicker">Rooms</div>'+rooms.map((r,j)=>`<button class="row ${room===j?'on':''}" onclick="go(0,${j})">${r}<small>${count(group(j))}/${group(j).length}</small></button>`).join('');
@@ -729,12 +732,12 @@ function reviewCard({i,d,status,why,risk,label,check,uncertain}){
 function render(){
  progress();$('nav').innerHTML=pages.map((p,j)=>`<button class="${page===j?'on':''}" onclick="go(${j})">${p}</button>`).join('');
  if(!page){
- $('app').innerHTML=`<div class="grid"><div class="rooms panel" id="rooms"></div><section><select class="mobile" id="mobile" aria-label="Room" onchange="go(0,+this.value)"></select><div class="row top"><h2>${rooms[room]}</h2><small>Room ${room+1} of 7</small></div>
+ $('app').innerHTML=`<div class="grid"><div class="rooms panel" id="rooms"></div><section><select class="mobile" id="mobile" aria-label="Room" onchange="go(0,+this.value)"></select><div class="row top"><h2>${rooms[room]}</h2><small>Room ${room+1} of ${rooms.length}</small></div>
  <div class="top"><button onclick="openVoice()" class="primary wide">Dictate or paste room notes</button></div>
- ${group(room).map(editor).join('')}<div class="row"><button onclick="go(0,${Math.max(0,room-1)})">← Previous</button><button class="primary" onclick="${room===6?'go(1)':'go(0,'+(room+1)+')'}">${room===6?'Review':'Next room'} →</button></div></section>
+ ${group(room).map(editor).join('')}<div class="row"><button onclick="go(0,${Math.max(0,room-1)})">← Previous</button><button class="primary" onclick="${room===rooms.length-1?'go(1)':'go(0,'+(room+1)+')'}">${room===rooms.length-1?'Review':'Next room'} →</button></div></section>
  <aside><div class="panel copilot" id="audit">${audit()}</div><div class="panel"><h3>Practice mode</h3><p class="muted">Fill untouched items outside this room from the sample Move-out sheet. Your entries stay intact.</p><button class="wide" onclick="example()">Fill other rooms</button></div></aside></div>`;refreshCounts();return
  }
- const {all,issues,pending,pairs}=summary(),draft=count(items)<26||pending.length||pairs<3||issues.some(x=>x.check&&!x.d.verified),report=page===2;
+ const {all,issues,pending,pairs}=summary(),draft=count(items)<items.length||pending.length||pairs<3||issues.some(x=>x.check&&!x.d.verified),report=page===2;
  $('app').innerHTML=`<section class="review"><div class="row top"><h2>${report?(draft?'Draft · ':'')+'Inspection report':'Review changes'}</h2><button class="primary" onclick="${report?'window.print()':'go(2)'}">${report?'Print / Save PDF':'View report →'}</button></div>
  <div class="panel">${['Worse','Improved','Same rating','Cannot compare','Pending'].map(s=>`<span class="tag">${s} · ${all.filter(x=>x.status===s).length}</span> `).join('')}
  <p>${pending.length} labels outstanding · ${pairs} photo pairs · ${issues.filter(x=>x.check&&!x.d.verified).length} rating conflicts</p>

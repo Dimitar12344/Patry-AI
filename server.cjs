@@ -18,7 +18,7 @@ For a lower numerical rating only, suggest Normal wear for ordinary use/age, Dam
 Set conflict=true if notes/photos suggest an overlooked change or contradict the scores. Explain the item-specific reasoning in at most two brief sentences. Ask one concrete follow-up question when clarification matters, otherwise an empty string. If no rating is supplied describe what to check before scoring.`;
 function requestBody(data){
   const {id,a,note,before,after}=data;
-  const i=items[id-1];
+  const i=items.find(item=>item.id===id);
   if(!i || i.id!==id || ![null,1,2,3,4,5].includes(a) || typeof note!=='string'||note.length>4000)throw Error('input');
   const record={room:i.room,item:i.name,ageAtMoveIn:i.age,
     moveIn:{date:'2024-09-01',rating:i.b,note:i.bn},
@@ -39,7 +39,7 @@ function validate(result,data){
   const v=JSON.parse(raw);
   if(result.status!=='completed'||!v||Object.entries(fields).some(([k,f])=>typeof v[k]!==f.type||v[k].length>1200)
     ||!v.reason.trim()||![...labels,'Unclassified'].includes(v.label))throw Error('invalid');
-  const b=items[data.id-1].b;
+  const b=items.find(item=>item.id===data.id).b;
   const label=b&&data.a&&data.a<b&&labels.includes(v.label)?v.label:null;
   return {model,label,reason:v.reason,observation:v.observation,question:v.question,
     uncertain:v.uncertain||(!label&&!!data.a&&data.a<b),conflict:v.conflict};

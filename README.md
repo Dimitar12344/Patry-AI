@@ -31,3 +31,6 @@ Run node voice-test.cjs for simulated speech and entry tests, and node audit-tes
 Run node build.cjs, then node browser-test.cjs. Open the printed temporary HTML path in Chrome. The page tests the built app in an isolated frame with a unique storage key. It checks room widths, note-only entries, sample records, generated test images, transcript review, label corrections and the report. A PASS title indicates completion. The images are synthetic fixtures and do not belong in the submission. No microphone or paid API request is used. Check print preview separately.
 
 Before recording the demo, use three pairs of permitted photographs and review the actual report. Verify microphone recognition on the device used for the demo and check live model responses with a configured server. Typing a note leaves the rating pending until you choose a score or explicitly select Unrated.
+
+## Adding an inspection item
+Add an object with a unique positive integer id, room, name, age, move-in rating b (1–5 or null) and move-in note bn to the items array in data.js. The optional sample object contains a and note for practice mode only. Use plain text names. Run node build.cjs and restart the server so both use the new list. New items use their full name for voice matching. Run node item-test.cjs to exercise a temporary 27th item without modifying the provided apartment.

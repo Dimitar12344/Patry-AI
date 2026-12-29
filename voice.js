@@ -24,7 +24,9 @@ function spokenScore(text){
 function splitInspection(text,allowed){
  const mentions=[];
  for(const i of allowed){
-   const re=new RegExp('\\b(?:'+spokenNames[i.id-1]+')\\b','gi');
+   const name=i.name.replace(/[^a-z0-9 ]/gi,' ').trim().split(/\s+/).join('\\W+');
+   if(!name)continue;
+   const re=new RegExp('\\b(?:'+(spokenNames[i.id-1]||name)+')\\b','gi');
    for(const m of text.matchAll(re))mentions.push({pos:m.index,i});
  }
  mentions.sort((a,b)=>a.pos-b.pos);

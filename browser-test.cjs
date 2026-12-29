@@ -43,8 +43,13 @@ const tests=async function(){
  find('#dismissVoice').click();results.push('transcript review');
  win.verify(16);win.go(1);
  for(const x of win.summary().pending)win.decide(x.i.id,x.label);
- const select=find('article select');select.value='Maintenance';select.dispatchEvent(new win.Event('change'));
- win.go(2);check(doc.querySelectorAll('article').length===26,'report rows');check(!doc.body.innerText.includes('Draft'),'draft');
+ const select=find('article select');
+ if(select){select.value='Maintenance';select.dispatchEvent(new win.Event('change'))}
+ else{
+  const button=[...doc.querySelectorAll('[data-item="2"] .choices button')].find(b=>b.textContent.startsWith('Maintenance'));
+  check(button,'manager label button');button.click()
+ }
+ win.go(2);check(doc.querySelectorAll('[data-item]').length===26||doc.querySelectorAll('article').length===26,'report rows');check(!doc.body.innerText.includes('Draft'),'draft');
  check(doc.body.innerText.includes('Manager label · Maintenance'),'override');
  check(doc.documentElement.scrollWidth<=390,'report overflow');
  results.push('report, overrides, 3 pairs');
