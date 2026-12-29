@@ -58,3 +58,6 @@ Photograph the same flat surface with several distinct details spread across bot
 Large rotations, changes in depth, blank walls, repeating patterns and blocked views can defeat alignment. Follow the retake prompt if it appears. This is a screening aid. A missing outline does not establish that a surface is undamaged.
 
 Run `node perspective-test.cjs` for synthetic geometry checks. Five transforms on two generated textured surfaces give ten unchanged pairs and ten with an added mark. These exercise alignment and mark location independently of Qwen. They do not measure inspection accuracy on real apartments.
+
+## Confidence during review
+Walk through and Review show a reason with each confidence level. High requires agreement with a strong text match and no uncertainty flags. Medium indicates limited support, such as one missing photo or a weak text match. Low flags conflicts, uncertain comparisons or missing suggestions. These are rule-based review cues, not measured probabilities. Both checks read the same note and can both be wrong. The manager still chooses the label. No additional AI requests are made.

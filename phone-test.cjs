@@ -1,6 +1,8 @@
 // Phone link: access code, value checks, syncing both ways, and what stays closed.
 const assert=require('node:assert/strict');
 const {server}=require('./server.cjs'),{clean}=require('./phone.cjs');
+assert.equal(clean('v:4',{visualStatus:'unclear'}).visualStatus,'unclear');
+assert.equal(clean('v:4',{visualStatus:'made-up'}).visualStatus,null);
 const photo='data:image/jpeg;base64,/9j/AAAA';
 assert.equal(clean('r:4',{a:2,note:'Burn',decision:'<img>',extra:1}).decision,null);
 assert.equal(clean('r:4',{a:2,note:'Burn',extra:1}).extra,undefined);
