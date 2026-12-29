@@ -30,6 +30,7 @@ async function main(){
  const el={},src=fs.readFileSync('UnitLens.html','utf8').match(/<script>([\s\S]*?)<\/script>/g).map(x=>x.slice(8,-9)).join('\n');
  await vm.runInNewContext(src+`
  (async()=>{
+  assert.match(analysisSummary(),/No lower ratings/);
   for(const i of items)D[i.id]={...i.sample};
   go(1);assert.ok($('app').innerHTML.includes('No AI suggestion yet'));
   aiState.ready=true;aiState.model='test-ai';aiState.provider='ollama';render();
@@ -41,6 +42,15 @@ async function main(){
   assert.equal(combined(items[1],D[2]).other,'Normal wear');assert.equal(combined(items[1],D[2]).uncertain,true);
   assert.ok($('app').innerHTML.includes('Second check says Normal wear'));
   assert.ok($('app').innerHTML.includes('Source: test-ai'));
+  assert.match(analyzePanel(),/18 of 18/);
+  analyses[2].label=null;
+  aiState.model='different-model';
+  assert.match(analyzePanel(),/17 of 18/);
+  assert.match(analyzePanel(),/No clear suggestion for 1/);
+  assert.doesNotMatch(analyzePanel(),/different-model/);
+  update(2,{a:4,note:'Edited after the run'});
+  assert.equal(analyses[2],undefined);
+  assert.match(analyzePanel(),/Get AI labels for 1 changed item/);
  })()`,{assert,document:{getElementById:id=>el[id]??={}},window:{scrollTo(){}},localStorage:{getItem(){},setItem(){}},
   fetch:async()=>({ok:true,json:async()=>({...answer,model:'test-ai',observation:'',uncertain:false,conflict:false})})});
  assert.ok(report([{item:'x',note:'a|b',expected:'Damage',ai:'Damage',backup:'none',reason:'r'}]).includes('AI: 1 of 1'));

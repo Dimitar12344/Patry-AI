@@ -653,11 +653,19 @@ async function analyzeAll(){
    if(aiState.errorId)break;
  }
 }
+function analysisSummary(){
+ const worse=summary().all.filter(x=>x.status==='Worse');
+ if(!worse.length)return '<p class="muted">No lower ratings to analyze.</p>';
+ const suggested=worse.filter(x=>labels.includes(analyses[x.i.id]?.label)).length;
+ const unclear=worse.length-suggested;
+ return '<p class="muted">Saved suggestions for '+suggested+' of '+worse.length+' lower ratings.'+
+   (unclear?' No clear suggestion for '+unclear+'.':'')+' Check each item and choose the final label.</p>';
+}
 function analyzePanel(){
  if(!aiState.ready)return `<p class="tag warn">${esc(aiState.message)}</p>`;
  const left=waiting().length;
  if(aiState.busy)return `<p><b>✧ ${esc(aiState.model)} is reading ${esc(itemOf(aiState.busy).name)}…</b> ${left} left</p><button onclick="aiState.stop=true;this.disabled=true;this.textContent='Stopping…'">Stop</button>`;
- return (aiState.errorId?'<p class="danger">'+esc(aiState.error)+'</p>':'')+(left?`<button class="primary" onclick="analyzeAll()">✧ Get AI labels for ${left} changed item${left>1?'s':''}</button>${aiState.provider==='openai'?'<p class="muted">Sends notes and photos to OpenAI. API charges may apply.</p>':''}`:`<p class="ok">✓ Labels suggested by ${esc(aiState.model)}</p>`)
+ return (aiState.errorId?'<p class="danger">'+esc(aiState.error)+'</p>':'')+(left?`<button class="primary" onclick="analyzeAll()">✧ Get AI labels for ${left} changed item${left>1?'s':''}</button>${aiState.provider==='openai'?'<p class="muted">Sends notes and photos to OpenAI. API charges may apply.</p>':''}`:analysisSummary())
 }
 async function connect(){
  if(typeof location==='undefined'||location.protocol!=='http:')return;
