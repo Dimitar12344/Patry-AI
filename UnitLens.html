@@ -658,7 +658,7 @@ function analysisSummary(){
  if(!worse.length)return '<p class="muted">No lower ratings to analyze.</p>';
  const suggested=worse.filter(x=>labels.includes(analyses[x.i.id]?.label)).length;
  const unclear=worse.length-suggested;
- return '<p class="muted">Saved suggestions for '+suggested+' of '+worse.length+' lower ratings.'+
+ return '<p class="muted">The AI suggested a label for '+suggested+' of '+worse.length+' items that got worse.'+
    (unclear?' No clear suggestion for '+unclear+'.':'')+' Check each item and choose the final label.</p>';
 }
 function analyzePanel(){
