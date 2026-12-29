@@ -10,7 +10,7 @@ function terms(s){
 }
 const corpus=examples.flatMap((group,k)=>group.map(s=>({k,t:terms(s)})));
 function assess(i,d){
- if(!d)return {status:'Pending'};
+ if(!d||d.needsRating)return {status:'Pending',why:d?'Choose a rating or explicitly select Unrated.':''};
  const {a,note:n}=d;
  const risk=a===1;
  if(!a||!i.b)return {status:'Cannot compare',risk,why:'Missing '+(!i.b?'move-in':'move-out')+' rating. No label assigned.'};
@@ -28,7 +28,7 @@ function possibleChange(before,now){
  const relevant=now.split(/\b(?:but|however|except|although)\b|[.;]/i)
    .map(part=>part.replace(/\b(?:no|without)\s+(?:new\s+)?(?:damage|marks?|chips?|cracks?|leaks?|issues?|scratches|dents?|changes?|holes?)(?:\s*(?:,|and|or)\s*(?:marks?|chips?|cracks?|leaks?|scratches|dents?|holes?))*/gi,''))
    .join(' ');
- return /\b(new|chip|broken|dent|crack|leak|burn|missing|hole|stain|snapped|loose|shattered|torn|wet|fails|worse|stopped|gone|not working)/i.test(relevant);
+ return /\b(new\s+(?:damage|marks?|scratches?|scuffs?)|chip|broken|dent|crack|leak|burn|missing|hole|stain|snapped|loose|shattered|torn|wet|fails|worse|stopped|gone|not working)/i.test(relevant);
 }
 
 function localAdvice(i,n){

@@ -9,7 +9,7 @@ function invalidate(id){
 }
 function combined(i,d){
  const t=assess(i,d),v=analyses[i.id];
- if(!v||!d)return t;
+ if(!v||!d||d.needsRating)return t;
  if(t.status==='Worse')Object.assign(t,{label:v.label,why:v.reason,uncertain:v.uncertain});
  if(v.conflict&&t.status!=='Cannot compare')t.check=true;
  return t;

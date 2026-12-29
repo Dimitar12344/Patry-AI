@@ -19,6 +19,8 @@ assert.equal(combined(items[3],D[4]).label,'Damage');
 assert.equal(combined(items[14],D[15]).label,'Maintenance');
 assert.equal(combined(items[18],D[19]).label,'Normal wear');
 assert.equal(possibleChange('','No new chips or leaks'),false);
+assert.equal(possibleChange('','Sink looks brand new'),false);
+assert.equal(possibleChange('','New chip on the sink'),true);
 assert.equal(possibleChange('','No new chips or leaks, but a broken hinge'),true);
 assert.equal(localAdvice(items[3],'No burn mark').label,null);
 assert.equal(localAdvice(items[3],'').label,null);

@@ -4,7 +4,7 @@ const key='unitlens210-v1';
 let state={records:{},photos:{}},page=0,room=0;
 try{state=JSON.parse(localStorage.getItem(key))||state}catch{$('saved').textContent='Storage unavailable'}
 const analyses=state.analyses??={};
-const D=state.records,P=state.photos,group=r=>items.filter(i=>i.room===rooms[r]),count=list=>list.filter(i=>D[i.id]).length;
+const D=state.records,P=state.photos,group=r=>items.filter(i=>i.room===rooms[r]),count=list=>list.filter(i=>D[i.id]&&!D[i.id].needsRating).length;
 function save(){
  try{localStorage.setItem(key,JSON.stringify(state));$('saved').textContent='● Saved locally'}
  catch{$('saved').textContent='Storage full · unsaved';return false}return true
@@ -14,7 +14,7 @@ function go(p,r=room,id){
 }
 function update(id,changes){
  invalidate(id);
- D[id]={a:null,note:'',...D[id],...changes,decision:null,verified:false};
+ D[id]={a:null,note:'',...D[id],...changes,needsRating:false,decision:null,verified:false};
  save();render()
 }
 function decide(id,v){D[id].decision=v||null;save();render()}
@@ -32,8 +32,14 @@ async function upload(el,k){
  try{
  const bitmap=await createImageBitmap(file),s=Math.min(1,1100/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');
  canvas.width=bitmap.width*s;canvas.height=bitmap.height*s;canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
- invalidate(parseInt(k));let old=P[k];P[k]=canvas.toDataURL('image/jpeg',.76);
- if(!save()){P[k]=old;alert('Photo could not be saved. Try a smaller image.')}
+ const id=parseInt(k),old=P[k],analysis=analyses[id],verified=D[id]?.verified;
+ const jpeg=canvas.toDataURL('image/jpeg',.76);
+ invalidate(id);P[k]=jpeg;
+ if(!save()){
+   if(old)P[k]=old;else delete P[k];
+   if(analysis)analyses[id]=analysis;
+   if(D[id])D[id].verified=verified;
+   alert('Photo could not be saved. Try a smaller image.')}
  render()
  }catch{alert('Cannot open this image. Try JPEG or PNG.')}
 }
@@ -42,16 +48,18 @@ function editor(i){
  const id=i.id,d=D[id],t=combined(i,d);
  return `<article id="i${id}"><div class="row"><h3>${i.name}</h3><span class="tag ${t.risk?'danger':d?'soft':''}">${t.status}</span></div>
  <div class="baseline"><div class="row"><b>Move-in · ${mark(i.b)}</b><small>Age at move-in · ${i.age}</small></div>${i.bn?'<p>'+i.bn+'</p>':''}</div>
- <b>Move-out rating</b><div class="rating">${[1,2,3,4,5,null].map(v=>`<button class="${d?.a===v?'on':''}" onclick="update(${id},{a:${v},note:$('note${id}').value})">${v||'Unrated'}</button>`).join('')}</div><div class="row"><small>1 · Unsafe</small><small>5 · Excellent</small></div>
+ <b>Move-out rating</b><div class="rating">${[1,2,3,4,5,null].map(v=>`<button class="${d?.a===v&&!d?.needsRating?'on':''}" onclick="update(${id},{a:${v},note:$('note${id}').value})">${v||'Unrated'}</button>`).join('')}</div><div class="row"><small>1 · Unsafe</small><small>5 · Excellent</small></div>
  <textarea id="note${id}" aria-label="${i.name} move-out notes" rows="2" placeholder="What changed? Describe the condition…" oninput="writeNote(${id},this.value)">${esc(d?.note)}</textarea>
  <div class="photos">${photo(i,'b')}${photo(i,'a')}</div><div id="ai${id}">${controls(i)}</div><div id="hint${id}">${hint(i)}</div></article>`
 }
 function writeNote(id,note){
  invalidate(id);
- let d=D[id];if(!d){d=D[id]={a:null,note:''}}
+ let d=D[id];if(!d){d=D[id]={a:null,note:'',needsRating:true}}
  Object.assign(d,{note,verified:false,decision:null});save();
  $('ai'+id).innerHTML=controls(items[id-1]);$('hint'+id).innerHTML=hint(items[id-1]);$('audit').innerHTML=audit();progress();
- $('i'+id).querySelector('.tag').textContent=combined(items[id-1],d).status;
+ const tag=$('i'+id).querySelector('.tag'),result=combined(items[id-1],d);
+ tag.textContent=result.status;
+ tag.className='tag '+(result.risk?'danger':d.needsRating?'':'soft');
  refreshCounts()
 }
 function hint(i){
@@ -82,7 +90,7 @@ function reviewCard({i,d,status,why,risk,label,check,uncertain}){
  const id=i.id,report=page===2;
  return `<article><div class="row"><div><small>${i.room}</small><h3>${i.name}</h3></div><span class="tag ${risk?'danger':check||status==='Cannot compare'?'warn':''}">${risk?'Unsafe · ':''}${status}</span></div>
  <p>Move-in <b>${mark(i.b)}</b> · ${i.bn||'No note'}</p>
- <p class="note">Move-out <b>${d?mark(d.a):'Pending'}</b> · ${esc(d?.note)||'No note'}</p>
+ <p class="note">Move-out <b>${d&&!d.needsRating?mark(d.a):'Pending'}</b> · ${esc(d?.note)||'No note'}</p>
  ${P[id+'b']||P[id+'a']?`<div class="photos">${['b','a'].map(s=>`<div><small>${s==='b'?'Move-in':'Move-out'}</small>${P[id+s]?`<img alt="Inspection photo" src="${esc(P[id+s])}">`:'<p>No photo</p>'}</div>`).join('')}</div>`:''}
  ${!report&&status==='Worse'?`<small>${esc(analyses[id]?.model||'Local text match')}</small>`:''}
  ${!report&&check&&!d?.verified?'<p class="warn">Review the evidence in Inspect.</p>':''}

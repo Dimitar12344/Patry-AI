@@ -9,6 +9,8 @@ const spokenNames=[
  'washer and dryer|washing machine|washer|dryer','railing|rail|banister','floor|deck'
 ];
 function spokenScore(text){
+ // Decimal scores, measurements and corrections need a person to resolve them.
+ if(/\b(?:\d+[.,]\d+|(?:one|two|three|four|five) point \w+)\s*(?:out of|\/)|\b(?:rated?|rating|score|give it)\D{0,10}\d+[.,]\d+|\b[1-5]\s*\/\s*5\s*(?:inch|in\b|cm\b|mm\b|ft\b|["″])|\b(?:actually|correction|instead)\b/i.test(text))return '';
  const re=/\b(one|two|three|four|five|[1-5])\s*(?:out of|\/)\s*(?:five|5)\b|\b(?:rating|rated|rate|score|give it)(?: is| it| of)?(?: a)?[ :,-]+(one|two|three|four|five|[1-5])\b/gi;
  const numbers=Array.from(text.matchAll(re),m=>{
    const v=(m[1]||m[2]).toLowerCase();

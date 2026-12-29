@@ -15,7 +15,7 @@ vm.runInNewContext(scripts+`
  assert.deepEqual(rows.map(r=>[r.i.id,r.score]),[[15,'2'],[18,'2'],[17,'']]);
  assert.equal(splitInspection('The ceiling is stained',group(0)).length,0);
  for(const i of items)assert.ok(splitInspection(i.name,items.filter(x=>x.room===i.room)).some(r=>r.i.id===i.id),i.name);
- assert.equal(spokenScore('10 cm burn'),'');
+ for(const t of ['10 cm burn','1/5 inch scratch','2.5 out of 5','rated 3.5','two point five out of five','rating two actually three'])assert.equal(spokenScore(t),'',t);
  assert.equal(spokenScore('one out of five, actually two out of five'),'');
  assert.equal(spokenScore('not checked'),'none');
  assert.equal(spokenScore('4/5'),'4');

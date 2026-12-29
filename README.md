@@ -26,3 +26,8 @@ Stop dictation, check the transcript, then choose Review entries. The local pars
 Existing records start unchecked. Replacing an item clears old labels and suggestions while retaining its photos. Browser dictation may use an external speech service and depends on microphone permission and browser support. Use fictional observations only. Typing and pasting work without dictation. No OpenAI key is needed for this step.
 
 Run node voice-test.cjs for simulated speech and entry tests, and node audit-test.cjs for pre-departure checks.
+
+## Browser regression check
+Run node build.cjs, then node browser-test.cjs. Open the printed temporary HTML path in Chrome. The page tests the built app in an isolated frame with a unique storage key. It checks room widths, note-only entries, sample records, generated test images, transcript review, label corrections and the report. A PASS title indicates completion. The images are synthetic fixtures and do not belong in the submission. No microphone or paid API request is used. Check print preview separately.
+
+Before recording the demo, use three pairs of permitted photographs and review the actual report. Verify microphone recognition on the device used for the demo and check live model responses with a configured server. Typing a note leaves the rating pending until you choose a score or explicitly select Unrated.
