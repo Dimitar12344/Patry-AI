@@ -122,7 +122,7 @@ function writeNote(id,note){
 }
 function hint(i){
  const d=D[i.id],t=combined(i,d);
- return !t.why&&!t.check?'':`<div class="line"><b>✧ ${t.label?'Suggested: '+t.label:say(t,d)}</b>${t.uncertain?' · Check evidence':''}<p>${esc(t.why)}</p>${t.question&&!analyses[i.id]?`<p class="muted"><b>Follow-up</b> ${esc(t.question)}</p>`:''}${t.check&&!d.verified?`<button onclick="verify(${i.id})">Keep the ${mark(d.a)} rating</button>`:''}</div>`
+ return !t.why&&!t.check?'':`<div class="line"><b>✧ ${t.label?'Suggested: '+t.label:t.status==='Worse'&&analyses[i.id]?'No clear suggestion':say(t,d)}</b>${t.uncertain?t.label?' · Check evidence':' · You decide in Review':''}<p>${esc(t.why)}</p>${t.question&&!analyses[i.id]?`<p class="muted"><b>Follow-up</b> ${esc(t.question)}</p>`:''}${t.check&&!d.verified?`<button onclick="verify(${i.id})">Keep the ${mark(d.a)} rating</button>`:''}</div>`
 }
 function verify(id){D[id].verified=true;save();render()}
 function summary(){
