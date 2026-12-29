@@ -6,10 +6,11 @@ try{state=JSON.parse(localStorage.getItem(key))||state}catch{$('saved').textCont
 const analyses=state.analyses??={};
 const itemOf=id=>items.find(i=>i.id===id);
 const D=state.records,P=state.photos,group=r=>items.filter(i=>i.room===rooms[r]),count=list=>list.filter(i=>D[i.id]&&!D[i.id].needsRating).length;
-function save(){
- try{localStorage.setItem(key,JSON.stringify(state));$('saved').textContent='● Saved locally'}
+function keep(){
+ try{localStorage.setItem(key,JSON.stringify(state));if(!link.on)$('saved').textContent='● Saved locally'}
  catch{$('saved').textContent='Storage full · unsaved';return false}return true
 }
+function save(){const ok=keep();if(ok)share();return ok}
 function go(p,r=room,id){
  page=p;room=r;render();window.scrollTo(0,0);if(id)$('i'+id)?.scrollIntoView({block:'center'})
 }
@@ -210,7 +211,7 @@ function overview(){
  const [label,action]=!n?['Start in the '+rooms[0].toLowerCase(),'go(0,0)']:next?['Continue in the '+next.i.room.toLowerCase(),jumpTo(next.i)]:pending.length?['Review '+pending.length+' changes','go(1)']:['Open the report','go(2)'];
  return `<section class="home"><div class="lead"><h2>What changed in this apartment?</h2>
  <p>Walk through each room and rate what you see. UnitLens compares it with the move-in record, and the AI suggests whether each change is normal wear, damage or maintenance. You make the final call.</p>
- <button class="primary big" onclick="${action}">${label}</button></div>
+ <div class="flex wrap"><button class="primary big" onclick="${action}">${label}</button>${typeof location!=='undefined'&&location.protocol==='http:'&&!link.phone?'<button class="big" onclick="usePhone()">Use your phone</button>':''}</div></div>
  <div class="planwrap">${floorPlan(all)}</div>
  <div class="record"><h2>Move-in record</h2><p class="muted">${items.length} items in ${rooms.length} rooms, inspected Sep 1, 2024</p>
  ${rooms.map((r,j)=>`<div class="room"><h3>${r}</h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div></section>`
@@ -239,5 +240,5 @@ function render(){
  ${Object.keys(state.practice||{}).length?practiceCredits():''}
  ${report?'<p class="muted">Labels were chosen by the property manager. This report doesn’t decide who pays.</p>':''}</section>`
 }
-render();connect();
+render();connect();startLink();
 

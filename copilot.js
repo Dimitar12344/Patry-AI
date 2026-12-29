@@ -29,7 +29,7 @@ function controls(i){
  ${v.conflict?'<span class="tag warn">Check evidence against rating</span>':''}
  ${v.question?'<p class="note"><b>Follow-up</b> '+esc(v.question)+'</p>':''}`:''}
  ${aiState.errorId===id?'<p class="danger">'+esc(aiState.error)+'</p>':''}
- ${aiState.ready?`<small>${aiState.provider==='openai'?'Sends this item’s notes, ratings and attached photos to OpenAI. API charges may apply.':(aiState.busy===id?'Reading the photos and notes. The first one can take a few minutes while the model loads.':'Runs on this computer. Your notes and photos stay here.')}</small>
+ ${aiState.ready?`<small>${aiState.provider==='openai'?'Sends this item’s notes, ratings and attached photos to OpenAI. API charges may apply.':(aiState.busy===id?'Reading the photos and notes. The first one can take a few minutes while the model loads.':(link.phone?'Runs on your computer. Notes and photos stay on your Wi-Fi.':'Runs on this computer. Your notes and photos stay here.'))}</small>
  <button class="wide primary" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Analyzing…':v?'Analyze again':P[id+'a']?'Analyze with photos':'Analyze condition'}</button>`:''}</div>`
 }
 async function analyze(id){
@@ -45,7 +45,7 @@ async function analyze(id){
      if(ticket!==generation)return;
      record.comparable=['check','quiet'].includes(comparison.result?.kind);
    }
-   const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(record)});
+   const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json',...auth()},body:JSON.stringify(record)});
    const v=await response.json();
    if(ticket!==generation)return;
    if(!response.ok)throw Error(v.error||'Analysis unavailable.');
@@ -76,11 +76,11 @@ function analyzePanel(){
 async function connect(){
  if(typeof location==='undefined'||location.protocol!=='http:')return;
  try{
-   const r=await fetch('/api/status');if(!r.ok)return;
+   const r=await fetch('/api/status',{headers:auth()});if(!r.ok)return;
    const cfg=await r.json();
    aiState.ready=cfg.ready===true;
    aiState.model=cfg.model;aiState.provider=cfg.provider;
-   aiState.message=aiState.ready?cfg.model+(cfg.provider==='openai'?' · OpenAI':' · Free, runs on this computer'):'AI is off. '+(cfg.help||'AI not configured.');
+   aiState.message=aiState.ready?cfg.model+(cfg.provider==='openai'?' · OpenAI':link.phone?' · Free, runs on your computer':' · Free, runs on this computer'):'AI is off. '+(cfg.help||'AI not configured.');
    if(!page){$('audit').innerHTML=audit();for(const i of group(room))$('ai'+i.id).innerHTML=controls(i)}else render()
  }catch{}
 }

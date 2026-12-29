@@ -2,6 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const {runInNewContext} = require('node:vm');
+const {Phone} = require('./phone.cjs');
 const read = name => fs.readFileSync(path.join(__dirname,name),'utf8');
 const items = runInNewContext(read('data.js')+'\nitems');
 const assess = runInNewContext(read('model.js')+'\nassess');
@@ -158,19 +159,39 @@ async function localAnalysis(data, name, send) {
   }
   return result;
 }
-function server(key=process.env.OPENAI_API_KEY,send=fetch,local=process.env.UNITLENS_LOCAL_MODEL){
+function server(key=process.env.OPENAI_API_KEY,send=fetch,local=process.env.UNITLENS_LOCAL_MODEL,phonePort=4179,phoneIps){
  if(local&&!localModels.includes(local))throw Error('Choose a local model from '+localModels.join(', '));
  const provider=local?'ollama':'openai';
  let busy=false;
- return http.createServer(async(req,res)=>{
-   const host='127.0.0.1:'+req.socket.localPort;
+ const phone=new Phone();
+ const handle=onWifi=>async(req,res)=>{
+   const host=onWifi?req.headers.host:'127.0.0.1:'+req.socket.localPort;
    const reply=(status,obj)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))};
    res.setHeader('X-Frame-Options','DENY');
    res.setHeader('X-Content-Type-Options','nosniff');
-   if(req.headers.host!==host)return reply(403,{error:'Local access only.'});
+   if(onWifi?!phone.hosts.includes(host):req.headers.host!==host)return reply(403,{error:'Local access only.'});
    if(req.method==='GET'&&req.url==='/'){
      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
      return res.end(read('UnitLens.html'));
+   }
+   // Everything except the empty page needs the code shown on the computer.
+   if(onWifi&&!phone.allowed(req))return reply(401,{error:'Scan the code on your computer again.'});
+   if(!onWifi&&req.url==='/api/phone'&&req.method==='GET')return reply(200,phone.info());
+   if(req.method==='POST'&&(req.url==='/api/sync'||!onWifi&&req.url==='/api/phone')){
+     if(req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')return reply(403,{error:'Invalid request origin.'});
+     let raw='',data;
+     try{
+       req.setEncoding('utf8');
+       for await(const chunk of req){raw+=chunk;if(raw.length>6100000)return reply(413,{error:'Too much at once.'})}
+       data=JSON.parse(raw);
+     }catch{return reply(400,{error:'Could not read the request.'})}
+     if(req.url==='/api/sync'){
+       if(!phone.on)return reply(404,{error:'The phone link is off.'});
+       try{return reply(200,phone.sync(data))}catch{return reply(400,{error:'Could not save that change.'})}
+     }
+     if(!data.on){phone.stop();return reply(200,{on:false})}
+     try{await phone.start(()=>http.createServer(handle(true)),phonePort,phoneIps);return reply(200,phone.info())}
+     catch(e){return reply(500,{error:e.code==='EADDRINUSE'?'Port '+phonePort+' is busy. Close other copies of UnitLens and try again.':e.message})}
    }
    if(req.method==='GET'&&req.url==='/api/status'){
      if(!local)return reply(200,{ready:!!key,model,provider});
@@ -210,7 +231,10 @@ function server(key=process.env.OPENAI_API_KEY,send=fetch,local=process.env.UNIT
      return reply(502,{error:'No usable model response. Check connectivity and retry.'});
    }
    finally{busy=false}
- });
+ };
+ const main=http.createServer(handle(false));
+ main.on('close',()=>phone.stop());
+ return main;
 }
 if(require.main===module){
  const port=4178;

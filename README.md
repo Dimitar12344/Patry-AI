@@ -10,6 +10,9 @@ The model runs on this computer, so there is no API key, no cost, and notes and 
 
 **Measure it.** `node ai-eval.cjs` runs the AI on the made-up notes in eval-cases.json, compares it with the expected labels and the text matcher (add a model name to test another one), and writes ai-eval-results.md.
 
+## Walk through on a phone, finish on the computer
+Start UnitLens with `node local.cjs`, then choose **Use your phone** on the Overview page and scan the code. The phone must be on the same Wi-Fi. Ratings, notes, photos, labels and AI suggestions appear on both screens within a couple of seconds. If the connection drops, the phone keeps working and sends its changes when it is back. The address only answers a phone that has the code, and closes when you choose Stop sharing or stop the program. The link is meant for a trusted home or office network, because it is not encrypted. If Windows asks, allow Node.js on private networks. Set UNITLENS_PHONE_IP if the wrong address is shown. Run `node phone-test.cjs` for the automated checks.
+
 ## Without the AI
 Opening UnitLens.html directly works without the server. Photo comparison still runs, and you choose the labels yourself. The server and file versions use separate browser storage, so enter the final inspection in one of them. Only use fictional records and authorized photos without people.
 
@@ -21,7 +24,7 @@ In Bathroom, check the new chip against the unchanged rating. Confirm the rating
 ## Development
 Edit index.html, app.js, model.js or data.js. Run node build.cjs then node test.cjs and node ai-test.cjs (mock provider, no live API cost). Tests use simulated storage and image references. No package installation.
 The text matcher uses hand-written examples and compares word overlap. It never sets a label. It only double-checks the AI. Suggestions need human review.
-Built with ChatGPT, Codex and Claude assistance. The typeface is [Archivo](https://github.com/Omnibus-Type/Archivo) by Omnibus-Type (SIL Open Font License 1.1, see fonts/ARCHIVO-FONT-LICENSE.txt, which covers only the font). The floor plan layout is illustrative. Attribute photo sources separately when preparing the submission.
+Built with ChatGPT, Codex and Claude assistance. The typeface is [Archivo](https://github.com/Omnibus-Type/Archivo) by Omnibus-Type (SIL Open Font License 1.1, see fonts/ARCHIVO-FONT-LICENSE.txt, which covers only the font). The floor plan layout is illustrative. The scan code uses [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT License, notice in vendor/qrcode.js). Attribute photo sources separately when preparing the submission.
 ## Room dictation
 In Inspect, select Bathroom and choose **Dictate or paste room notes**. Try saying or pasting the following.
 
