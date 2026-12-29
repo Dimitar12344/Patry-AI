@@ -1,0 +1,32 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const fixture={id:91,room:'Kitchen',name:'Range hood',age:'3 years',b:5,bn:'Working'};
+const inject=s=>s.replace('const labels=', 'items.unshift('+JSON.stringify(fixture)+');\nconst labels=');
+const src=Array.from(fs.readFileSync('UnitLens.html','utf8').matchAll(/<script>([\s\S]*?)<\/script>/g),m=>m[1]).join('\n');
+const elements={};
+const document={getElementById:id=>elements[id]??={querySelector(){return {}}}};
+vm.runInNewContext(inject(src)+`
+assert.equal(items.length,27);
+const kitchen=rooms.indexOf('Kitchen');assert.equal(group(kitchen).length,7);
+assert.equal(itemOf(91).name,'Range hood');
+const rows=splitInspection('Range hood barely turns, two out of five',group(kitchen));
+assert.equal(rows.length,1);
+assert.equal(rows[0].score,'2');
+assert.equal(rows[0].i.id,91);
+assert.ok(voiceCommit([{id:91,a:2,note:rows[0].note}],group(kitchen)));
+
+go(0,kitchen);
+writeNote(91,'Motor barely turns');
+assert.ok($('progress').innerHTML.includes('1 / 27'));
+assert.equal(summary().pending[0].label,'Maintenance');
+decide(91,'Maintenance');
+go(2);
+assert.ok($('app').innerHTML.includes('Range hood'));
+assert.ok($('app').innerHTML.includes('Manager label · Maintenance'));
+assert.ok($('app').innerHTML.includes('Draft'));
+`,{document,assert,window:{scrollTo(){}},localStorage:{getItem(){},setItem(){}}});
+const mod={exports:{}};
+const backend=fs.readFileSync('server.cjs','utf8').replace("read('data.js')","read('data.js')+';items.unshift('+JSON.stringify(fixture)+');'");
+vm.runInNewContext(backend,{module:mod,require,__dirname,process,fixture});
+const request=mod.exports.requestBody({id:91,a:2,note:'Motor barely turns'});
+assert.equal(JSON.parse(request.input[0].content[0].text).item,fixture.name);
+console.log('Additional non-sequential item passed inspection, voice, review, report and AI request checks.');
