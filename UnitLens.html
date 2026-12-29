@@ -61,7 +61,13 @@ textarea,.why,dialog select{width:100%;padding:11px;font:inherit;color:inherit;b
 .tabs{display:flex;gap:4px;border-bottom:3px solid var(--ink);margin-bottom:22px;scroll-margin-top:76px}.tabs button{border:0;border-radius:7px 7px 0 0;background:#c6cfde;padding:12px 20px;font-size:16px}.tabs button:hover{background:#b5c1d5}.tabs .on,.tabs .on:hover{background:var(--ink);color:#fff}.report .where .plan{max-width:none}.chips.always{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:0;overflow:visible}.chips.always .on{background:var(--ink);border-color:var(--ink);color:#fff}
 .sheetroom .head small,.sheetroom .plain small{display:none}
 @media screen{.pane article:not(.cur),.part:not(.cur),.sheetroom:not(.cur){display:none}}
-@media(max-width:730px){.item,.pane,.tabs{scroll-margin-top:92px}.itemhead{padding:14px 13px;gap:9px}.itemhead .scale{display:none}.itembody{padding:2px 13px 14px}.fold{font-size:16.5px}.split{display:block}.listbutton{display:block;width:100%;text-align:left;margin-bottom:12px;border-color:var(--ink)}.listbutton small{float:right;color:var(--blue);font-weight:650}.list{display:none;position:static;max-height:none;margin-bottom:14px}.list.open{display:block}.tabs button{flex:1;padding:11px 4px;font-size:14px}.steps small{display:none}}
+.grid{grid-template-columns:200px minmax(0,720px)}.grid aside{grid-column:2}.practice{color:var(--soft);font-size:14px;padding:4px 0}.practice summary{font-weight:600}.practice button{max-width:240px;display:block}
+.roomhead .dictate{margin:0;min-height:0;border-style:solid;padding:7px 12px;font-size:14px}.baseline{border:0;padding:4px 0 6px;margin-bottom:6px}.itembody .rating{margin-bottom:10px}
+.shot{position:relative}.shot label{display:grid;place-items:center;background:#e9edf4;border-radius:6px;height:170px;cursor:pointer;overflow:hidden}.frame{position:relative;display:block;max-width:100%}.frame img{display:block;width:auto;height:auto;max-width:100%;max-height:170px;border-radius:0}.spot{position:absolute;border:3px solid var(--q);border-radius:5px;box-shadow:0 0 0 1px #1b2333}.shot small{display:block;margin-top:4px}.remove{position:absolute;top:7px;right:7px;width:32px;height:32px;padding:0;border-radius:50%;border:0;background:#1b2333cc;color:#fff;font-size:20px;line-height:1}.add{min-height:64px}
+.again{border:0;background:none;color:var(--soft);font-size:14px;font-weight:600;padding:8px 0 0;text-decoration:underline}.again:hover{color:var(--ink)}
+.notice{color:var(--soft);font-size:14.5px;margin:10px 0 0}.notice.bad{color:var(--dmg)}.found{margin:12px 0 0}.result{background:var(--blue-t);border-radius:6px;padding:12px 14px;margin-top:12px}.result>b,.ai>b{font-size:17px}.reveal{margin-top:5px;font-size:15px}.reveal summary{font-weight:600;color:var(--blue);display:inline-block;padding:3px 0;font-size:14px}.reveal p{margin:4px 0}.conf{font-size:13px;font-weight:650;border-radius:4px;padding:3px 8px;margin:4px 0 4px 6px;white-space:nowrap;display:inline-block}.conf.high{background:#d9f0e6;color:#145331}.conf.medium{background:#fdeccf;color:#714509}.conf.low{background:#fbe0dc;color:#8d241f}
+.inbox .summary:empty{display:none}
+@media(max-width:730px){.item,.pane,.tabs{scroll-margin-top:92px}.itemhead{padding:14px 13px;gap:9px}.itemhead .scale{display:none}.itembody{padding:2px 13px 14px}.fold{font-size:16.5px}.split{display:block}.listbutton{display:block;width:100%;text-align:left;margin-bottom:12px;border-color:var(--ink)}.listbutton small{float:right;color:var(--blue);font-weight:650}.list{display:none;position:static;max-height:none;margin-bottom:14px}.list.open{display:block}.tabs button{flex:1;padding:11px 4px;font-size:14px}.steps small{display:none}.steps.later{position:static}}
 @media print{.tabs,.chips.always,.listbutton,.list{display:none!important}.part,.sheetroom{display:block}.roomhead{padding:8px 10px;margin:12px 0 7px;border-radius:5px;break-after:avoid;break-inside:avoid}.roomhead h2{font-size:15px}.roomhead small{font-size:11px}}
 </style>
 <header><div><div class="brand">UnitLens</div><nav id="nav"></nav><small id="saved">● Local workspace</small></div></header>
@@ -817,7 +823,7 @@ function visualCheck(id){
  const before=P[id+'b'],after=P[id+'a'];
  if(!before||!after){
    localChecks.delete(id);
-   return after?'<p class="muted">No move-in photo. This view alone cannot establish what changed.</p>':'';
+   return after?'<p class="notice">No move-in photo, so this can’t show what changed.</p>':'';
  }
  let entry=localChecks.get(id);
  if(!entry||entry.before!==before||entry.after!==after){
@@ -826,20 +832,20 @@ function visualCheck(id){
      if(localChecks.get(id)!==entry||P[id+'b']!==before||P[id+'a']!==after)return;
      entry.result=result;
      const target=$('compare'+id);
-     if(target)target.innerHTML=showDifference(result,after);
+     if(target)target.innerHTML=showDifference(result);
+     const spot=$('spot'+id);if(spot?.style)spot.style.cssText=outline(id);
    });
  }
- return '<div id="compare'+id+'" aria-live="polite">'+(entry.result?showDifference(entry.result,after):'Comparing photos locally…')+'</div>';
+ return '<div id="compare'+id+'" aria-live="polite">'+(entry.result?showDifference(entry.result):'<p class="notice">Comparing the photos…</p>')+'</div>';
 }
-function showDifference(result,url){
- let detail='';
- if(result.box){
-   const [x,y,w,h]=result.box;
-   detail=`<div style="position:relative;max-width:360px;margin:10px auto">
-    <img src="${esc(url)}" style="width:100%;height:auto;display:block" alt="Move-out photo. Check the ${result.zone}.">
-    <span aria-hidden="true" style="position:absolute;border:3px solid #ffbc31;box-shadow:0 0 0 1px #483818;border-radius:5px;left:${x}%;top:${y}%;width:${w}%;height:${h}%"></span></div>`;
- }
- return `<div class="line"><span class="tag ${result.kind==='quiet'?'':'warn'}">Local photo comparison</span><p>${esc(result.text)}</p>${detail}<small>Visual check only · No rating or label applied.</small></div>`;
+// One short sentence. The spot itself is outlined on the move-out photo.
+function showDifference(result){
+ if(result.kind==='retake')return '<p class="notice">'+esc(result.text)+'</p>';
+ return '<p class="notice">'+(result.box?'Something looks different in the outlined area.':'No clear change between the photos.')+'</p>';
+}
+function outline(id){
+ const entry=localChecks.get(id),box=entry?.after===P[id+'a']&&entry.before===P[id+'b']&&entry.result?.box;
+ return box?`left:${box[0]}%;top:${box[1]}%;width:${box[2]}%;height:${box[3]}%`:'display:none';
 }
 
 </script><script>
@@ -874,10 +880,7 @@ function evidenceConfidence(v,second,note,before,after){
  return medium('The text check could not strongly support the suggestion. Review the note.');
 }
 function confidenceBadge(value){
- if(!value)return '';
- const colors={High:['#dff5e8','#145331'],Medium:['#fff0c7','#714509'],Low:['#ffe5e2','#8d241f']};
- const [bg,fg]=colors[value.level];
- return '<div style="margin:8px 0"><b style="display:inline-block;border-radius:6px;padding:4px 8px;font-size:13px;background:'+bg+';color:'+fg+'">'+value.level+' confidence</b> <small style="display:block;margin-top:4px">'+esc(value.reason)+'</small></div>';
+ return value?` <span class="conf ${value.level.toLowerCase()}">${value.level} confidence</span>`:''
 }
 function combined(i,d){
  const t=assess(i,d),v=analyses[i.id];
@@ -891,19 +894,19 @@ function combined(i,d){
  if(v.conflict&&t.status!=='Cannot compare')t.check=true;
  return t;
 }
-function controls(i){
+function checkButton(i){
  const id=i.id,v=analyses[id],hasEvidence=P[id+'a']||D[id]?.note.trim()||D[id]?.a;
- const visual=visualCheck(id);
- if(!aiState.ready&&!v)return visual;
- return visual+`<div class="line">
- ${v?`<div class="kicker">${esc(v.model)} · Suggested findings</div>
- <p class="note">${esc(v.observation)}</p>
- ${assess(i,D[id]).status==='Worse'?'':'<p>'+esc(v.reason)+'</p>'}
- ${v.conflict?'<span class="tag warn">Check evidence against rating</span>':''}
- ${v.question?'<p class="note"><b>Follow-up</b> '+esc(v.question)+'</p>':''}`:''}
- ${aiState.errorId===id?'<p class="danger">'+esc(aiState.error)+'</p>':''}
- ${aiState.ready?`<small>${aiState.provider==='openai'?'Sends this item’s notes, ratings and attached photos to OpenAI. API charges may apply.':(aiState.busy===id?'Reading the photos and notes. The first one can take a few minutes while the model loads.':(link.phone?'Runs on your computer. Notes and photos stay on your Wi-Fi.':'Runs on this computer. Your notes and photos stay here.'))}</small>
- <button class="wide primary" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Analyzing…':v?'Analyze again':P[id+'a']?'Analyze with photos':'Analyze condition'}</button>`:''}</div>`
+ return aiState.ready?`<button class="${v?'again':'wide primary'}" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Checking…':v?'Check again with AI':'Check with AI'}</button>${aiState.provider==='openai'&&!v?'<small>Sends this item to OpenAI. Charges may apply.</small>':''}`:''
+}
+const recheck=i=>analyses[i.id]?checkButton(i):'';
+// What the AI saw, in one sentence. The full descriptions open on request.
+function controls(i){
+ const id=i.id,v=analyses[id];
+ const visual=visualCheck(id),error=aiState.errorId===id?'<p class="notice bad">'+esc(aiState.error)+'</p>':'';
+ if(!v)return visual+error+checkButton(i);
+ const lines=(v.observation||'').split('\n').filter(Boolean),found=lines.find(l=>l.startsWith('Check in person · '));
+ const main=(found?found.slice(18):lines.at(-1)||'').replace(/^(upper |lower |middle )?(left|centre|right) · /,'').replace(/^Move-(in|out) · /,'');
+ return `${main?`<p class="found"><b>The AI saw:</b> ${esc(main)}</p>`:''}${lines.length>1&&assess(i,D[id]).status!=='Worse'?why(seen(v),'More'):''}${error}`
 }
 async function analyze(id){
  if(!aiState.ready||aiState.busy)return;
@@ -950,14 +953,13 @@ function analysisSummary(){
  if(!worse.length)return '<p class="muted">No lower ratings to analyze.</p>';
  const suggested=worse.filter(x=>labels.includes(analyses[x.i.id]?.label)).length;
  const unclear=worse.length-suggested;
- return '<p class="muted">The AI suggested a label for '+suggested+' of '+worse.length+' items that got worse.'+
-   (unclear?' No clear suggestion for '+unclear+'.':'')+' Check each item and choose the final label.</p>';
+ return '<p class="muted">The AI suggested '+suggested+' of '+worse.length+' labels.'+(unclear?' No clear suggestion for '+unclear+'.':'')+'</p>';
 }
 function analyzePanel(){
- if(!aiState.ready)return `<p class="tag warn">${esc(aiState.message)}</p>`;
+ if(!aiState.ready)return (aiState.provider?`<p class="notice">${esc(aiState.message)}</p>`:'');
  const left=waiting().length;
- if(aiState.busy)return `<p><b>✧ ${esc(aiState.model)} is reading ${esc(itemOf(aiState.busy).name)}…</b> ${left} left</p><button onclick="aiState.stop=true;this.disabled=true;this.textContent='Stopping…'">Stop</button>`;
- return (aiState.errorId?'<p class="danger">'+esc(aiState.error)+'</p>':'')+(left?`<button class="primary" onclick="analyzeAll()">✧ Get AI labels for ${left} changed item${left>1?'s':''}</button>${aiState.provider==='openai'?'<p class="muted">Sends notes and photos to OpenAI. API charges may apply.</p>':''}`:analysisSummary())
+ if(aiState.busy)return `<p><b>The AI is checking ${esc(itemOf(aiState.busy).name.toLowerCase())}…</b> ${left} left</p><button onclick="aiState.stop=true;this.disabled=true;this.textContent='Stopping…'">Stop</button>`;
+ return (aiState.errorId?'<p class="danger">'+esc(aiState.error)+'</p>':'')+(left?`<button class="primary" onclick="analyzeAll()">Get AI labels for ${left} changed item${left>1?'s':''}</button>${aiState.provider==='openai'?'<p class="muted">Sends notes and photos to OpenAI. API charges may apply.</p>':''}`:analysisSummary())
 }
 async function connect(){
  if(typeof location==='undefined'||location.protocol!=='http:')return;
@@ -967,7 +969,7 @@ async function connect(){
    aiState.ready=cfg.ready===true;
    aiState.model=cfg.model;aiState.provider=cfg.provider;
    aiState.message=aiState.ready?cfg.model+(cfg.provider==='openai'?' · OpenAI':link.phone?' · Free, runs on your computer':' · Free, runs on this computer'):'AI is off. '+(cfg.help||'AI not configured.');
-   if(!page){$('audit').innerHTML=audit();for(const i of group(room))$('ai'+i.id).innerHTML=controls(i)}else render()
+   render()
  }catch{}
 }
 function departurePlan(rows,photos){
@@ -998,12 +1000,6 @@ function departurePlan(rows,photos){
  return {checks:checks.sort((a,b)=>a.priority-b.priority),tasks:tasks.sort((a,b)=>a.rank-b.rank)};
 }
 function jumpTo(i){return 'go(0,'+rooms.indexOf(i.room)+','+i.id+')'}
-function checklist(all){
- const {checks}=departurePlan(all,P);
- const next=all.find(x=>x.status==='Pending');
- return (next?`<button class="flag" onclick="${jumpTo(next.i)}">Next unfinished item<br>${next.i.room} · ${next.i.name} →</button>`:'')+
- (checks.map(({i,reasons,priority})=>`<button class="flag ${priority===0?'danger':'warn'}" onclick="${jumpTo(i)}">${i.room} · ${i.name}<br>${reasons.join(' · ')} ↗</button>`).join('')||'<p class="muted">No flags on recorded items.</p>');
-}
 function workList(all,report){
  const {tasks}=departurePlan(all,P);
  if(!tasks.length)return '';
@@ -1364,9 +1360,9 @@ async function photoJPEG(file){
  return canvas.toDataURL('image/jpeg',.76)
 }
 function photo(i,side){
- const k=i.id+side,v=P[k],name=side==='b'?'Move-in':'Move-out',input='<input type="file" accept="image/*" aria-label="'+name+' photo of '+i.name+'" onchange="upload(this,\''+k+'\')">';
- return v?'<div><small>'+name+(state.practice?.[k]?' · Practice photo':'')+'</small><img alt="'+name+' photo" src="'+esc(v)+'"><div class="flex"><label class="btn">Replace'+input+'</label><button class="btn" onclick="removePhoto(\''+k+'\')">Remove</button></div></div>'
- :'<label class="add"><b>＋ '+name+'</b><small>Add photo</small>'+input+'</label>'
+ const k=i.id+side,v=P[k],name=side==='b'?'Move-in':'Move-out',input='<input type="file" accept="image/*" aria-label="'+(v?'Change the ':'Add a ')+name.toLowerCase()+' photo of '+i.name+'" onchange="upload(this,\''+k+'\')">';
+ return v?'<div class="shot"><label title="Tap to change the photo"><span class="frame"><img alt="'+name+' photo" src="'+esc(v)+'">'+(side==='a'?'<i class="spot" id="spot'+i.id+'" style="'+outline(i.id)+'"></i>':'')+'</span>'+input+'</label><small>'+name+(state.practice?.[k]?', practice photo':'')+'</small><button class="remove" aria-label="Remove the '+name.toLowerCase()+' photo" title="Remove" onclick="removePhoto(\''+k+'\')">×</button></div>'
+ :'<label class="add"><b>＋ '+name+' photo</b>'+input+'</label>'
 }
 function removePhoto(k){invalidate(parseInt(k));delete P[k];if(state.practice)delete state.practice[k];save();render()}
 async function upload(el,k){
@@ -1404,37 +1400,34 @@ function scale(b,a){
 function editor(i){
  const id=i.id,d=D[id],t=combined(i,d),open=openItem===id,mates=group(room),after=mates[mates.indexOf(i)+1];
  return `<article id="i${id}" class="item edge ${d&&!d.needsRating?'rate'+(d.a||0):''} ${open?'open':''}"><div class="itemhead" onclick="toggle(${id})"><button class="fold" aria-expanded="${open}" aria-controls="body${id}">${i.name}</button>${!open&&d&&!d.needsRating&&d.a?scale(i.b,d.a):''}<span class="tag ${tone(t)||(d?.needsRating?'warn':d?'soft':'')}">${say(t,d)}</span></div><div class="itembody" id="body${id}">
- <div class="baseline"><span>Move-in</span>${scale(i.b)}<b>${mark(i.b)}</b><small>${i.bn?i.bn+'. ':''}Age at move-in: ${i.age.toLowerCase()}</small></div>
+ <div class="baseline"><span>At move-in</span>${scale(i.b)}<b>${mark(i.b)}</b><small>${i.bn?i.bn+'. ':''}${/year/.test(i.age)?i.age+' old':i.age}.</small></div>
  <div class="ask">How is it now?</div><div class="rating">${[1,2,3,4,5,null].map(v=>`<button class="r${v||0} ${d?.a===v&&!d?.needsRating?'on':''}" onclick="update(${id},{a:${v},note:$('note${id}').value})">${v?v+'<small>'+words[v]+'</small>':'–<small>Not rated</small>'}</button>`).join('')}</div>
  <textarea id="note${id}" aria-label="${i.name} move-out notes" rows="2" placeholder="What changed? For example: deep scratch by the door" oninput="writeNote(${id},this.value)">${esc(d?.note)}</textarea>
- <div class="photos">${photo(i,'b')}${photo(i,'a')}</div><div id="ai${id}">${controls(i)}</div><div id="hint${id}">${hint(i)}</div>${after?`<button class="wide" onclick="toggle(${after.id})">Next item: ${after.name}</button>`:''}</div></article>`
+ <div class="photos">${photo(i,'b')}${photo(i,'a')}</div><div id="ai${id}">${controls(i)}</div><div id="hint${id}">${hint(i)}</div><div id="again${id}">${recheck(i)}</div>${after?`<button class="wide ${!aiState.ready||analyses[id]?'primary':''}" onclick="toggle(${after.id})">Next item: ${after.name}</button>`:''}</div></article>`
 }
 function writeNote(id,note){
  invalidate(id);
  let d=D[id];if(!d){d=D[id]={a:null,note:'',needsRating:true}}
  Object.assign(d,{note,verified:false,decision:null});save();
- $('ai'+id).innerHTML=controls(itemOf(id));$('hint'+id).innerHTML=hint(itemOf(id));$('audit').innerHTML=audit();progress();
+ $('ai'+id).innerHTML=controls(itemOf(id));$('hint'+id).innerHTML=hint(itemOf(id));$('again'+id).innerHTML=recheck(itemOf(id));progress();
  const tag=$('i'+id).querySelector('.tag'),result=combined(itemOf(id),d);
  tag.textContent=say(result,d);
  tag.className='tag '+(tone(result)||(d.needsRating?'warn':'soft'));
  refreshCounts()
 }
+const why=(html,label='Why?')=>html?`<details class="reveal"><summary>${label}</summary>${html}</details>`:'';
+const para=(t,name='')=>t?`<p>${name?'<b>'+name+'</b> ':''}${esc(t)}</p>`:'';
+const seen=v=>(v.observation||'').split('\n').filter(l=>l&&!l.startsWith('Check in person')).map(l=>para(l.replace(' · ',': '))).join('');
+// The suggestion in one line. Reasons and follow-up questions open on request.
 function hint(i){
- const d=D[i.id],t=combined(i,d);
- return !t.why&&!t.check?'':`<div class="line"><b>✧ ${t.label?'Suggested: '+t.label:t.status==='Worse'&&analyses[i.id]?'No clear suggestion':say(t,d)}</b>${confidenceBadge(t.confidence)}<p>${esc(t.why)}</p>${t.question&&!analyses[i.id]?`<p class="muted"><b>Follow-up</b> ${esc(t.question)}</p>`:''}${t.check&&!d.verified?`<button onclick="verify(${i.id})">Keep the ${mark(d.a)} rating</button>`:''}</div>`
+ const d=D[i.id],t=combined(i,d),v=analyses[i.id];
+ if(t.status==='Worse')return !v?'':`<div class="result"><b>${t.label?'AI suggests: '+t.label:'The AI isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+para(v.question,'Worth asking:')+seen(v))}</div>`;
+ return !t.why&&!t.check||d?.needsRating?'':`<p class="notice">${esc(t.why)}</p>${t.check&&!d.verified?`<button onclick="verify(${i.id})">Keep the ${mark(d.a)} rating</button>`:''}`
 }
 function verify(id){stay=id;D[id].verified=true;save();render()}
 function summary(){
  const all=items.map(i=>({...combined(i,D[i.id]),i,d:D[i.id]}));
  return {all,issues:all.filter(x=>x.risk||x.check&&!x.d.verified||x.status==='Cannot compare'),pending:all.filter(x=>x.status==='Worse'&&!x.d.decision),pairs:items.filter(i=>P[i.id+'a']&&P[i.id+'b']).length}
-}
-function audit(){
- const {all,pending,pairs}=summary();
- return `<div class="flex"><span class="star">✧</span><h3>Inspection copilot</h3></div>
- <p class="muted">${esc(aiState.message)}</p>
- <div class="line"><b>Before you leave</b><p>${pending.length} label${pending.length===1?'':'s'} to review</p><p>${pairs} photo pairs · Minimum 3</p>
- ${checklist(all)}</div>
- <button class="wide primary" onclick="go(1)">Review changes</button>`
 }
 function progress(){
  $('progress').innerHTML=`<div class="row"><span>Items checked</span><b>${count(items)} / ${items.length}</b></div><progress value="${count(items)}" max="${items.length}"></progress>`
@@ -1495,16 +1488,15 @@ function checkReviewPhotos(all){
  return pending.length;
 }
 function reviewCard(x){
- const {i,d,status,why,label,check}=x,ask=analyses[x.i.id]?.question||x.question,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
+ const {i,d,status,why:reason,label,check}=x,ask=analyses[x.i.id]?.question||x.question,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
  let action='';
  if(status==='Worse')action=report?`<div class="verdict ${tint[d.decision]||''}"><b>Manager label · ${d.decision||'Awaiting review'}</b>${d.why&&d.decision&&d.decision!==label?`<p>${esc(d.why)}</p>`:''}</div>`
- :`<div class="ai ${analyses[id]?'':'none'}">${analyses[id]?`<b>✧ ${label?'Suggested: '+label:'No clear suggestion'}</b>${confidenceBadge(x.confidence)}
- <p>${esc(why)}</p>`:'<p class="muted">No AI suggestion yet.</p>'}${ask?`<p class="muted"><b>Follow-up</b> ${esc(ask)}</p>`:''}${x.other?`<div><p class="tag warn">Second check says ${x.other}. Please decide.</p></div>`:''}${analyses[id]?`<small>Source: ${esc(analyses[id].model)}</small>`:''}
- </div><div class="pick"><div class="ask">Your label</div><div class="choices">${labels.map(l=>`<button class="${tint[l]} ${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
- ${!d.decision?`<p class="muted">${label?'Tap a label to accept or correct the suggestion.':'Tap the label that fits.'}</p>`:!label?'<p class="ok">✓ Label saved</p>':d.decision===label?'<p class="ok">✓ Suggestion accepted</p>':'<p class="ok">✓ Your label replaces the suggestion</p>'}
+ :`${analyses[id]?`<div class="ai"><b>${label?'AI suggests: '+label:'The AI isn’t sure'}</b>${confidenceBadge(x.confidence)}
+ ${para(reason)}${x.confidence?.level==='Low'&&label?para(x.confidence.reason):''}${why((x.confidence?.level==='Low'&&label?'':para(x.confidence?.reason))+para(x.other?'Second check says '+x.other+'.':'')+para(ask,'Worth asking:'),'More')}</div>`:''}
+ <div class="pick"><div class="ask">Your label</div><div class="choices">${labels.map(l=>`<button class="${tint[l]} ${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
  ${d.decision&&d.decision!==label?`<input class="why" maxlength="200" aria-label="Reason for your label" placeholder="Why? Shown in the report (optional)" value="${esc(d.why)}" oninput="setWhy(${id},this.value)">`:''}</div>`;
- else if(check)action=`<div class="line"><p>${d.verified?'Manager checked this and kept the rating.':esc(why)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
- else if(why)action=`<div class="line"><p>${esc(why)}</p></div>`;
+ else if(check)action=`<div class="line"><p>${d.verified?'Manager checked this and kept the rating.':esc(reason)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
+ else if(reason)action=`<div class="line"><p>${esc(reason)}</p></div>`;
  return `<article data-item="${id}" class="edge ${itemState(x)[0]} ${id===current?'cur':''}"><div class="row head"><div><small>${swatch(i.room)}${i.room}</small><h3>${i.name}</h3></div><div class="drop">${i.b&&d?.a?scale(i.b,d.a):''}<span class="tag ${tone(x)}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>
  ${!report&&x.flags?.length?'<p class="tag warn">'+x.flags.join(' · ')+'</p>':''}
  ${sides(x)}${action}${!report&&status==='Worse'&&check&&!d.verified?`<button onclick="verify(${id})">Keep ${mark(d.a)} rating</button>`:''}${report?'':`<button class="link" onclick="${edit}">Edit inspection</button>`}</article>`
@@ -1546,7 +1538,7 @@ function overview(){
  <div class="flex wrap"><button class="primary big" onclick="${action}">${label}</button>${typeof location!=='undefined'&&location.protocol==='http:'&&!link.phone?'<button class="big" onclick="usePhone()">Use your phone</button>':''}</div></div>
  <div class="planwrap">${floorPlan(all)}</div></div>
  <div class="record"><h2>Move-in record</h2><p class="muted">${items.length} items in ${rooms.length} rooms, inspected Sep 1, 2024</p><div class="cols">
- ${rooms.map((r,j)=>`<div class="room"><h3 class="${floor(r)}"><span>${r}</span></h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div></div></section>`
+ ${rooms.map((r,j)=>`<div class="room"><h3 class="${floor(r)}"><span>${r}</span></h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div>${aiState.ready?`<p class="muted">AI labels by ${esc(aiState.model)}, ${aiState.provider==='openai'?'through OpenAI':'running on '+(link.phone?'your':'this')+' computer'}. Your notes and photos ${aiState.provider==='openai'?'are sent to OpenAI when you ask for a label':'stay with you'}.</p>`:''}</div></section>`
 }
 function render(){
  progress();$('nav').innerHTML=pages.map(([p,t])=>`<button class="${page===p?'on':''}" onclick="go(${p})">${t}</button>`).join('');
@@ -1555,10 +1547,10 @@ function render(){
  const last=room===rooms.length-1,here=group(room);
  // Open the first item that still needs a rating.
  if(openItem!==0&&!here.some(i=>i.id===openItem))openItem=(here.find(i=>!D[i.id]||D[i.id].needsRating)||here[0]).id;
- $('app').innerHTML=`<div class="grid"><div class="rooms" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="roomhead ${floor(rooms[room])}"><h2>${rooms[room]}</h2><small>Room ${room+1} of ${rooms.length}</small></div>
- <button class="wide dictate" onclick="openVoice()">Dictate or paste room notes</button>
- ${group(room).map(editor).join('')}<div class="row steps"><button ${room?'':'disabled'} onclick="go(0,${room-1})">Previous</button><button class="primary" onclick="${last?'go(1)':'go(0,'+(room+1)+')'}">${last?'Review changes':'Next: '+rooms[room+1]}</button></div></section>
- <aside><div class="panel copilot" id="audit">${audit()}</div><details class="panel practice"><summary>Practice mode</summary><p class="muted">Fill untouched items outside this room from the sample Move-out sheet. Your entries stay intact.</p><button class="wide" onclick="example()">Fill other rooms</button><p class="muted">Load illustrative pairs for the countertop, fridge and stove, and dishwasher. Items with photos are skipped.</p><button class="wide" onclick="loadPracticePhotos()">Load kitchen photos</button><details><summary>Photo credits</summary>${practiceCredits()}</details></details></aside></div>`;refreshCounts();return
+ $('app').innerHTML=`<div class="grid"><div class="rooms" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="roomhead ${floor(rooms[room])}"><h2>${rooms[room]}</h2><button class="dictate" onclick="openVoice()">Dictate notes</button></div>
+ ${aiState.provider&&!aiState.ready?'<p class="notice">'+esc(aiState.message)+'</p>':''}
+ ${group(room).map(editor).join('')}<div class="row steps ${openItem===here.at(-1).id||!openItem?'':'later'}"><button ${room?'':'disabled'} onclick="go(0,${room-1})">Previous</button><button class="primary" onclick="${last?'go(1)':'go(0,'+(room+1)+')'}">${last?'Review changes':'Next: '+rooms[room+1]}</button></div></section>
+ <aside><details class="practice"><summary>Practice mode</summary><p class="muted">Fill untouched items outside this room from the sample Move-out sheet. Your entries stay intact.</p><button class="wide" onclick="example()">Fill other rooms</button><p class="muted">Load illustrative pairs for the countertop, fridge and stove, and dishwasher. Items with photos are skipped.</p><button class="wide" onclick="loadPracticePhotos()">Load kitchen photos</button><details><summary>Photo credits</summary>${practiceCredits()}</details></details></aside></div>`;refreshCounts();return
  }
  const {all,issues,pending,pairs}=summary(),report=page===2,left=items.length-count(items),conflicts=issues.filter(x=>x.check&&!x.d.verified).length;
  const missing=[report&&left&&left+' items not checked',pending.length&&pending.length+' labels to choose',conflicts&&conflicts+' rating to confirm',pairs<3&&(3-pairs)+' more photo pairs needed'].filter(Boolean);
@@ -1592,8 +1584,7 @@ function render(){
   <button class="primary big" onclick="${resume}">Start in the ${start.i.room.toLowerCase()}</button></div></section>`;return
  }
  $('app').innerHTML=`<section class="review inbox"><div class="row top"><h2>Review changes</h2><button class="primary" onclick="go(2)">View report</button></div>
- <div class="summary"><p class="big">${headline}</p>${analyzePanel()}
- ${missing.length?`<p class="tag warn">Still to do: ${missing.join(', ')}</p>`:left?'':'<p class="ok">✓ Every item is reviewed</p>'}</div>
+ <div class="summary">${analyzePanel()}${missing.length||left?'':'<p class="ok">✓ Every item is reviewed</p>'}</div>
  ${left?`<p class="more">${left} item${left===1?' is':'s are'} not checked yet. <button class="link" onclick="${resume}">Continue in the ${start.i.room.toLowerCase()}</button></p>`:''}
  <div class="filter"><button aria-pressed="${!only}" class="${only?'':'on'}" onclick="only=false;render()">All items</button><button aria-pressed="${only}" class="${only?'on':''}" onclick="only=true;stay=null;render()">Needs attention (${flagged.length})</button></div>
  ${checking?'<p role="status">Checking photo pairs…</p>':only&&!order.length?'<p role="status" class="ok">No items match this filter.</p>':''}

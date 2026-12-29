@@ -368,7 +368,7 @@ function visualCheck(id){
  const before=P[id+'b'],after=P[id+'a'];
  if(!before||!after){
    localChecks.delete(id);
-   return after?'<p class="muted">No move-in photo. This view alone cannot establish what changed.</p>':'';
+   return after?'<p class="notice">No move-in photo, so this can’t show what changed.</p>':'';
  }
  let entry=localChecks.get(id);
  if(!entry||entry.before!==before||entry.after!==after){
@@ -377,18 +377,18 @@ function visualCheck(id){
      if(localChecks.get(id)!==entry||P[id+'b']!==before||P[id+'a']!==after)return;
      entry.result=result;
      const target=$('compare'+id);
-     if(target)target.innerHTML=showDifference(result,after);
+     if(target)target.innerHTML=showDifference(result);
+     const spot=$('spot'+id);if(spot?.style)spot.style.cssText=outline(id);
    });
  }
- return '<div id="compare'+id+'" aria-live="polite">'+(entry.result?showDifference(entry.result,after):'Comparing photos locally…')+'</div>';
+ return '<div id="compare'+id+'" aria-live="polite">'+(entry.result?showDifference(entry.result):'<p class="notice">Comparing the photos…</p>')+'</div>';
 }
-function showDifference(result,url){
- let detail='';
- if(result.box){
-   const [x,y,w,h]=result.box;
-   detail=`<div style="position:relative;max-width:360px;margin:10px auto">
-    <img src="${esc(url)}" style="width:100%;height:auto;display:block" alt="Move-out photo. Check the ${result.zone}.">
-    <span aria-hidden="true" style="position:absolute;border:3px solid #ffbc31;box-shadow:0 0 0 1px #483818;border-radius:5px;left:${x}%;top:${y}%;width:${w}%;height:${h}%"></span></div>`;
- }
- return `<div class="line"><span class="tag ${result.kind==='quiet'?'':'warn'}">Local photo comparison</span><p>${esc(result.text)}</p>${detail}<small>Visual check only · No rating or label applied.</small></div>`;
+// One short sentence. The spot itself is outlined on the move-out photo.
+function showDifference(result){
+ if(result.kind==='retake')return '<p class="notice">'+esc(result.text)+'</p>';
+ return '<p class="notice">'+(result.box?'Something looks different in the outlined area.':'No clear change between the photos.')+'</p>';
+}
+function outline(id){
+ const entry=localChecks.get(id),box=entry?.after===P[id+'a']&&entry.before===P[id+'b']&&entry.result?.box;
+ return box?`left:${box[0]}%;top:${box[1]}%;width:${box[2]}%;height:${box[3]}%`:'display:none';
 }
