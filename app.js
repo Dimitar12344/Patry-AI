@@ -3,6 +3,7 @@ const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const key='unitlens210-v1';
 let state={records:{},photos:{}},page=0,room=0;
 try{state=JSON.parse(localStorage.getItem(key))||state}catch{$('saved').textContent='Storage unavailable'}
+const analyses=state.analyses??={};
 const D=state.records,P=state.photos,group=r=>items.filter(i=>i.room===rooms[r]),count=list=>list.filter(i=>D[i.id]).length;
 function save(){
  try{localStorage.setItem(key,JSON.stringify(state));$('saved').textContent='● Saved locally'}
@@ -12,58 +13,60 @@ function go(p,r=room,id){
  page=p;room=r;render();window.scrollTo(0,0);if(id)$('i'+id)?.scrollIntoView({block:'center'})
 }
 function update(id,changes){
+ invalidate(id);
  D[id]={a:null,note:'',...D[id],...changes,decision:null,verified:false};
  save();render()
 }
 function decide(id,v){D[id].decision=v||null;save();render()}
 function example(){
- for(const i of items)if(!D[i.id]&&i.room!==rooms[room])D[i.id]={...i.sample};
+ for(const i of items)if(!D[i.id]&&!analyses[i.id]&&i.room!==rooms[room])D[i.id]={...i.sample};
  save();render()
 }
 function photo(i,side){
  const k=i.id+side,v=P[k],name=side==='b'?'Move-in':'Move-out';
  return '<div>'+(v?'<img alt="'+name+' evidence" src="'+esc(v)+'">':'')+'<label class="btn">＋ '+name+' photo<input type="file" accept="image/*" onchange="upload(this,\''+k+'\')"></label> '+(v?'<button onclick="removePhoto(\''+k+'\')">Remove</button>':'')+'</div>'
 }
-function removePhoto(k){delete P[k];save();render()}
+function removePhoto(k){invalidate(parseInt(k));delete P[k];save();render()}
 async function upload(el,k){
  const file=el.files[0];if(!file)return;
  try{
  const bitmap=await createImageBitmap(file),s=Math.min(1,1100/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');
  canvas.width=bitmap.width*s;canvas.height=bitmap.height*s;canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
- let old=P[k];P[k]=canvas.toDataURL('image/jpeg',.76);
+ invalidate(parseInt(k));let old=P[k];P[k]=canvas.toDataURL('image/jpeg',.76);
  if(!save()){P[k]=old;alert('Photo could not be saved. Try a smaller image.')}
  render()
  }catch{alert('Cannot open this image. Try JPEG or PNG.')}
 }
 const mark=x=>x?x+'/5':'Unrated';
 function editor(i){
- const id=i.id,d=D[id],t=assess(i,d);
+ const id=i.id,d=D[id],t=combined(i,d);
  return `<article id="i${id}"><div class="row"><h3>${i.name}</h3><span class="tag ${t.risk?'danger':d?'soft':''}">${t.status}</span></div>
  <div class="baseline"><div class="row"><b>Move-in · ${mark(i.b)}</b><small>Age at move-in · ${i.age}</small></div>${i.bn?'<p>'+i.bn+'</p>':''}</div>
  <b>Move-out rating</b><div class="rating">${[1,2,3,4,5,null].map(v=>`<button class="${d?.a===v?'on':''}" onclick="update(${id},{a:${v},note:$('note${id}').value})">${v||'Unrated'}</button>`).join('')}</div><div class="row"><small>1 · Unsafe</small><small>5 · Excellent</small></div>
  <textarea id="note${id}" aria-label="${i.name} move-out notes" rows="2" placeholder="What changed? Describe the condition…" oninput="writeNote(${id},this.value)">${esc(d?.note)}</textarea>
- <div class="photos">${photo(i,'b')}${photo(i,'a')}</div><div id="hint${id}">${hint(i)}</div></article>`
+ <div class="photos">${photo(i,'b')}${photo(i,'a')}</div><div id="ai${id}">${controls(i)}</div><div id="hint${id}">${hint(i)}</div></article>`
 }
 function writeNote(id,note){
+ invalidate(id);
  let d=D[id];if(!d){d=D[id]={a:null,note:''}}
  Object.assign(d,{note,verified:false,decision:null});save();
- $('hint'+id).innerHTML=hint(items[id-1]);$('audit').innerHTML=audit();progress();
- $('i'+id).querySelector('.tag').textContent=assess(items[id-1],d).status;
+ $('ai'+id).innerHTML=controls(items[id-1]);$('hint'+id).innerHTML=hint(items[id-1]);$('audit').innerHTML=audit();progress();
+ $('i'+id).querySelector('.tag').textContent=combined(items[id-1],d).status;
  refreshCounts()
 }
 function hint(i){
- const d=D[i.id],t=assess(i,d);
- return !t.why?'':`<div class="line"><b>✧ ${t.label||t.status}</b>${t.uncertain?' · Check evidence':''}<p>${t.why}</p>${t.check&&!d.verified?`<button onclick="verify(${i.id})">Confirm same rating</button>`:''}</div>`
+ const d=D[i.id],t=combined(i,d);
+ return !t.why&&!t.check?'':`<div class="line"><b>✧ ${t.label||t.status}</b>${t.uncertain?' · Check evidence':''}<p>${esc(t.why)}</p>${t.check&&!d.verified?`<button onclick="verify(${i.id})">Confirm recorded rating</button>`:''}</div>`
 }
 function verify(id){D[id].verified=true;save();render()}
 function summary(){
- const all=items.map(i=>({...assess(i,D[i.id]),i,d:D[i.id]}));
+ const all=items.map(i=>({...combined(i,D[i.id]),i,d:D[i.id]}));
  return {all,issues:all.filter(x=>x.risk||x.check&&!x.d.verified||x.status==='Cannot compare'),pending:all.filter(x=>x.status==='Worse'&&!x.d.decision),pairs:items.filter(i=>P[i.id+'a']&&P[i.id+'b']).length}
 }
 function audit(){
  const {issues,pending,pairs}=summary();
  return `<div class="flex"><span class="star">✧</span><h3>Inspection copilot</h3></div>
- <p class="muted">Local text model · Photos are evidence only.</p>
+ <p class="muted">${esc(aiState.message)}</p>
  <div class="line"><b>Before you leave</b><p>${pending.length} labels to review</p><p>${pairs} of 3 photo pairs required</p>
  ${issues.map(({i,risk,check})=>`<button class="flag ${risk?'danger':'warn'}" onclick="go(0,${rooms.indexOf(i.room)},${i.id})">${i.name}<br>${risk?'Unsafe rating':check?'Check notes':'Cannot compare'} ↗</button>`).join('')||'<p class="muted">I’ll flag unsafe ratings, missing comparisons and possible contradictions here.</p>'}</div>
  <button class="wide primary" onclick="go(1)">Review changes →</button>`
@@ -81,8 +84,10 @@ function reviewCard({i,d,status,why,risk,label,check,uncertain}){
  <p>Move-in <b>${mark(i.b)}</b> · ${i.bn||'No note'}</p>
  <p class="note">Move-out <b>${d?mark(d.a):'Pending'}</b> · ${esc(d?.note)||'No note'}</p>
  ${P[id+'b']||P[id+'a']?`<div class="photos">${['b','a'].map(s=>`<div><small>${s==='b'?'Move-in':'Move-out'}</small>${P[id+s]?`<img alt="Inspection photo" src="${esc(P[id+s])}">`:'<p>No photo</p>'}</div>`).join('')}</div>`:''}
- ${status==='Worse'?`<div class="line">${report?`<b>Manager label · ${d.decision||'Awaiting review'}</b>`:`<b>✧ ${label||'Insufficient evidence'}</b> ${uncertain?'· Verify evidence':''}<p>${why}</p>
- <div class="flex wrap">${label?`<button class="primary" onclick="decide(${id},'${label}')">Accept</button>`:''}<select aria-label="Manager label for ${i.name}" onchange="decide(${id},this.value)"><option value="">Choose label…</option>${labels.map(l=>`<option ${d.decision===l?'selected':''}>${l}</option>`).join('')}</select>${d.decision?'✓ Saved':''}</div>`}</div>`:why?`<p>${d.verified?'Manager confirmed the same rating despite the note.':why}</p>`:''}
+ ${!report&&status==='Worse'?`<small>${esc(analyses[id]?.model||'Local text match')}</small>`:''}
+ ${!report&&check&&!d?.verified?'<p class="warn">Review the evidence in Inspect.</p>':''}
+ ${status==='Worse'?`<div class="line">${report?`<b>Manager label · ${d.decision||'Awaiting review'}</b>`:`<b>✧ ${label||'Insufficient evidence'}</b> ${uncertain?'· Verify evidence':''}<p>${esc(why)}</p>
+ <div class="flex wrap">${label?`<button class="primary" onclick="decide(${id},'${label}')">Accept</button>`:''}<select aria-label="Manager label for ${i.name}" onchange="decide(${id},this.value)"><option value="">Choose label…</option>${labels.map(l=>`<option ${d.decision===l?'selected':''}>${l}</option>`).join('')}</select>${d.decision?'✓ Saved':''}</div>`}</div>`:why?`<p>${d.verified?'Manager confirmed the recorded rating.':why}</p>`:''}
  ${report?'':`<button class="wide" onclick="go(0,${rooms.indexOf(i.room)},${id})">Edit inspection</button>`}</article>`
 }
 function render(){
@@ -100,4 +105,5 @@ function render(){
  ${report?'':'<p class="muted">Accept a suggestion or choose a different label. Only your decisions appear in the report.</p>'}</div>
  ${all.map(reviewCard).join('')}</section>`
 }
-render()
+render();connect();
+
