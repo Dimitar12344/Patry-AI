@@ -103,6 +103,8 @@ function say(t,d){
  if(t.status==='Same rating')return t.check?(d?.verified?'Rating confirmed':'New mark, same rating'):'No change';
  return {Pending:'Not checked yet',Worse:'Got worse',Improved:'Got better','Cannot compare':'Can’t compare'}[t.status]
 }
+const floor=r=>'f-'+(planArea[r]||'oth');
+const swatch=r=>`<i class="sw ${floor(r)}"></i>`;
 const tone=t=>t.risk?'danger':t.check||t.status==='Cannot compare'?'warn':'';
 // Five cells: what remains is filled, what was lost since move-in is hatched.
 function scale(b,a){
@@ -111,7 +113,7 @@ function scale(b,a){
 }
 function editor(i){
  const id=i.id,d=D[id],t=combined(i,d);
- return `<article id="i${id}"><div class="row"><h3>${i.name}</h3><span class="tag ${tone(t)||(d?.needsRating?'warn':d?'soft':'')}">${say(t,d)}</span></div>
+ return `<article id="i${id}" class="edge ${d&&!d.needsRating?'rate'+(d.a||0):''}"><div class="row"><h3>${i.name}</h3><span class="tag ${tone(t)||(d?.needsRating?'warn':d?'soft':'')}">${say(t,d)}</span></div>
  <div class="baseline"><span>Move-in</span>${scale(i.b)}<b>${mark(i.b)}</b><small>${i.bn?i.bn+'. ':''}Age at move-in: ${i.age.toLowerCase()}</small></div>
  <div class="ask">How is it now?</div><div class="rating">${[1,2,3,4,5,null].map(v=>`<button class="r${v||0} ${d?.a===v&&!d?.needsRating?'on':''}" onclick="update(${id},{a:${v},note:$('note${id}').value})">${v?v+'<small>'+words[v]+'</small>':'–<small>Not rated</small>'}</button>`).join('')}</div>
  <textarea id="note${id}" aria-label="${i.name} move-out notes" rows="2" placeholder="What changed? For example: deep scratch by the door" oninput="writeNote(${id},this.value)">${esc(d?.note)}</textarea>
@@ -148,7 +150,7 @@ function progress(){
  $('progress').innerHTML=`<div class="row"><span>Items checked</span><b>${count(items)} / ${items.length}</b></div><progress value="${count(items)}" max="${items.length}"></progress>`
 }
 function refreshCounts(){
- $('rooms').innerHTML=rooms.map((r,j)=>`<button class="row ${room===j?'on':''}" onclick="go(0,${j})">${r}<small>${count(group(j))}/${group(j).length}</small></button>`).join('');
+ $('rooms').innerHTML=rooms.map((r,j)=>`<button class="row ${room===j?'on':''}" onclick="go(0,${j})"><span>${swatch(r)}${r}</span><small>${count(group(j))}/${group(j).length}</small></button>`).join('');
  const chips=$('mobile');
  chips.innerHTML=rooms.map((r,j)=>`<button class="${room===j?'on':''}" onclick="go(0,${j})">${r} <small>${count(group(j))}/${group(j).length}</small></button>`).join('');
  const on=chips.querySelector?.('.on');if(on)chips.scrollLeft=on.offsetLeft-60
@@ -166,6 +168,8 @@ function sides({i,d}){
 // A photo pair is optional for most items. Flag a missing half, not two absent photos.
 function attentionReasons(x){
  const id=x.i.id,b=P[id+'b'],a=P[id+'a'],reasons=[];
+ // The manager has decided, so nothing here still needs them. A missing move-in photo can never be retaken.
+ if(!x.d?.needsRating&&(x.status==='Worse'&&x.d?.decision&&!(x.check&&!x.d.verified)||x.status==='Same rating'&&x.check&&x.d?.verified))return reasons;
  if(x.status==='Worse'&&!x.d?.decision)reasons.push('Choose a label');
  if(x.confidence?.level==='Low')reasons.push('Low confidence');
  if(x.check&&!x.d?.verified)reasons.push('Confirm the rating');
@@ -211,7 +215,7 @@ function reviewCard(x){
  ${d.decision&&d.decision!==label?`<input class="why" maxlength="200" aria-label="Reason for your label" placeholder="Why? Shown in the report (optional)" value="${esc(d.why)}" oninput="setWhy(${id},this.value)">`:''}</div>`;
  else if(check)action=`<div class="line"><p>${d.verified?'Manager checked this and kept the rating.':esc(why)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
  else if(why)action=`<div class="line"><p>${esc(why)}</p></div>`;
- return `<article data-item="${id}"><div class="row"><div><small>${i.room}</small><h3>${i.name}</h3></div><div class="drop">${i.b&&d?.a?scale(i.b,d.a):''}<span class="tag ${tone(x)}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>
+ return `<article data-item="${id}" class="edge ${itemState(x)[0]}"><div class="row head"><div><small>${swatch(i.room)}${i.room}</small><h3>${i.name}</h3></div><div class="drop">${i.b&&d?.a?scale(i.b,d.a):''}<span class="tag ${tone(x)}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>
  ${!report&&x.flags?.length?'<p class="tag warn">'+x.flags.join(' · ')+'</p>':''}
  ${sides(x)}${action}${!report&&status==='Worse'&&check&&!d.verified?`<button onclick="verify(${id})">Keep ${mark(d.a)} rating</button>`:''}${report?'':`<button class="link" onclick="${edit}">Edit inspection</button>`}</article>`
 }
@@ -241,25 +245,25 @@ function itemState(x){
 function floorPlan(all){
  return `<div class="plan">${rooms.map((r,j)=>{
   const xs=all.filter(x=>x.i.room===r),done=count(group(j));
-  return `<button class="${planArea[r]||''} ${done===xs.length?'done':''}" style="grid-area:${planArea[r]||'auto'}" onclick="go(0,${j})"><b>${r}</b><small>${done===xs.length?'All '+xs.length+' checked':done+' of '+xs.length+' checked'}</small><span class="marks">${xs.map(x=>{const [c,t]=itemState(x);return `<i class="${c}" title="${x.i.name}: ${t}"></i>`}).join('')}</span></button>`}).join('')}</div>
+  return `<button class="${floor(r)}" style="grid-area:${planArea[r]||'auto'}" onclick="go(0,${j})"><b>${r}</b><small>${done===xs.length?'All '+xs.length+' checked':done+' of '+xs.length+' checked'}</small><span class="marks">${xs.map(x=>{const [c,t]=itemState(x);return `<i class="${c}" title="${x.i.name}: ${t}"></i>`}).join('')}</span></button>`}).join('')}</div>
  <p class="legend">${[['p','Not checked'],['s','No change or better'],['q','Needs you'],['wear','Normal wear'],['dmg','Damage'],['mnt','Maintenance'],['x','Can’t compare']].map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</p>`
 }
 function overview(){
  const {all,pending}=summary(),n=count(items),next=all.find(x=>x.status==='Pending');
  const [label,action]=!n?['Start in the '+rooms[0].toLowerCase(),'go(0,0)']:next?['Continue in the '+next.i.room.toLowerCase(),jumpTo(next.i)]:pending.length?['Review '+pending.length+' changes','go(1)']:['Open the report','go(2)'];
- return `<section class="home"><div class="lead"><h2>What changed in this apartment?</h2>
+ return `<section class="home"><div class="band"><div class="lead"><h2>What changed in this apartment?</h2>
  <p>Walk through each room and rate what you see. UnitLens compares it with the move-in record, and the AI suggests whether each change is normal wear, damage or maintenance. You make the final call.</p>
  <div class="flex wrap"><button class="primary big" onclick="${action}">${label}</button>${typeof location!=='undefined'&&location.protocol==='http:'&&!link.phone?'<button class="big" onclick="usePhone()">Use your phone</button>':''}</div></div>
- <div class="planwrap">${floorPlan(all)}</div>
- <div class="record"><h2>Move-in record</h2><p class="muted">${items.length} items in ${rooms.length} rooms, inspected Sep 1, 2024</p>
- ${rooms.map((r,j)=>`<div class="room"><h3>${r}</h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div></section>`
+ <div class="planwrap">${floorPlan(all)}</div></div>
+ <div class="record"><h2>Move-in record</h2><p class="muted">${items.length} items in ${rooms.length} rooms, inspected Sep 1, 2024</p><div class="cols">
+ ${rooms.map((r,j)=>`<div class="room"><h3 class="${floor(r)}"><span>${r}</span></h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div></div></section>`
 }
 function render(){
  progress();$('nav').innerHTML=pages.map(([p,t])=>`<button class="${page===p?'on':''}" onclick="go(${p})">${t}</button>`).join('');
  if(page===3){$('app').innerHTML=overview();return}
  if(!page){
  const last=room===rooms.length-1;
- $('app').innerHTML=`<div class="grid"><div class="rooms" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="row top"><h2>${rooms[room]}</h2><small>Room ${room+1} of ${rooms.length}</small></div>
+ $('app').innerHTML=`<div class="grid"><div class="rooms" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="roomhead ${floor(rooms[room])}"><h2>${rooms[room]}</h2><small>Room ${room+1} of ${rooms.length}</small></div>
  <button class="wide dictate" onclick="openVoice()">Dictate or paste room notes</button>
  ${group(room).map(editor).join('')}<div class="row steps"><button ${room?'':'disabled'} onclick="go(0,${room-1})">Previous</button><button class="primary" onclick="${last?'go(1)':'go(0,'+(room+1)+')'}">${last?'Review changes':'Next: '+rooms[room+1]}</button></div></section>
  <aside><div class="panel copilot" id="audit">${audit()}</div><details class="panel practice"><summary>Practice mode</summary><p class="muted">Fill untouched items outside this room from the sample Move-out sheet. Your entries stay intact.</p><button class="wide" onclick="example()">Fill other rooms</button><p class="muted">Load illustrative pairs for the countertop, fridge and stove, and dishwasher. Items with photos are skipped.</p><button class="wide" onclick="loadPracticePhotos()">Load kitchen photos</button><details><summary>Photo credits</summary>${practiceCredits()}</details></details></aside></div>`;refreshCounts();return

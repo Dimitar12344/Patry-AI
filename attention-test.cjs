@@ -18,11 +18,11 @@ vm.runInNewContext(code+`
  assert.equal(html().split('data-item=').length-1,5);
  for(const text of ['Low confidence','Choose a label','Add move-in photo','Same photo on both dates','Retake photos','Confirm the rating'])assert.ok(html().includes(text),text);
  verify(16);decide(2,'Normal wear');
- assert.ok(html().includes('Needs attention (4)'));
+ assert.ok(html().includes('Needs attention (3)'));
  assert.ok(!html().includes('Choose a label'));
  delete P['8a'];delete P['10a'];delete P['10b'];
  localChecks.get(12).result.kind='quiet';render();
- assert.ok(html().includes('Needs attention (1)'));
+ assert.ok(html().includes('Needs attention (0)'));
  go(2);assert.ok(!html().includes('Needs attention'));
  assert.equal(html().split('data-item=').length-1,items.length);
  only=false;go(1);assert.equal(html().split('data-item=').length-1,items.length);
