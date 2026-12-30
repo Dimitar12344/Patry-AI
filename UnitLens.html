@@ -60,6 +60,12 @@ textarea,.why,dialog select{width:100%;padding:11px;font:inherit;color:inherit;b
 .empty{background:var(--paper);border-radius:8px;padding:44px 28px;text-align:center;max-width:560px;margin:20px auto}.empty p{margin:12px auto 20px;max-width:420px}.more{font-weight:600}.more .link{padding:0;font-size:16px;color:var(--blue)}
 .review.inbox{max-width:none}.inbox .summary{margin-bottom:12px}.filter{flex-wrap:wrap;margin-bottom:16px}.split{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start}.listbutton{display:none}.list{display:block;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:0 0 6px}.list button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;border-left:4px solid transparent;border-radius:0;background:none;padding:9px 14px 9px 12px;align-self:auto;color:var(--ink);line-height:1.2;font-size:15px;font-weight:500}.list button:hover{background:#eef2f8;color:var(--ink)}.list button.on{background:var(--blue-t);border-left-color:var(--blue);color:var(--ink);font-weight:650}.list span{flex:1}.list small{font-size:13px;font-weight:500;color:var(--soft);white-space:nowrap}.list i{width:8px;height:8px;border-radius:50%;flex:none}.list i.todo{background:var(--blue)}.list .roomrow{padding:12px 14px 12px 12px;font-size:16px}.list .roomrow b{flex:1;font-weight:650}.list .roomrow:not(:first-child){border-top:1px solid var(--line)}.list button:not(.roomrow)+.roomrow{margin-top:6px}
 [hidden]{display:none!important}#record{scroll-margin-top:76px}.recordbar .link{margin:0;align-self:center}.recordbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px}.recordbox label{display:block;font-weight:650;margin:12px 0 4px}.recordbox input{width:100%;padding:11px;border:1px solid #aab3c3;border-radius:6px;font:inherit;background:#fff;color:var(--ink)}.recordbox .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.recordbox .flex{margin-top:18px}.plan.free{grid-template:none;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));grid-auto-rows:minmax(96px,auto)}.plan.free button{grid-area:auto!important}
+.n1{--c:#c0342b;--t:#fff}.n2{--c:#ee8434;--t:var(--ink)}.n3{--c:#f6c927;--t:var(--ink)}.n4{--c:#8fce86;--t:var(--ink)}.n5{--c:#237a4b;--t:#fff}
+.scale .f,.scale .gain{background:var(--c)}.scale .lost{background:repeating-linear-gradient(45deg,#8d96a8 0 2px,#fff 2px 4px)}
+.score{display:inline-block;padding:1px 7px;border-radius:4px;font-size:.92em;line-height:1.45;background:var(--c,#e4e7ec);color:var(--t,var(--ink));margin-right:3px}
+.rating .r1{background:#fdeeec;border-color:#e3a9a3}.rating .r2{background:#fef0e4;border-color:#eeb789}.rating .r3{background:#fff8dc;border-color:#e5cb67}.rating .r4,.rating .r5{background:#e9f6e8;border-color:#9fcb9a}
+.rating .on.r1{background:#c0342b;border-color:#c0342b;color:#fff}.rating .on.r2{background:#ee8434;border-color:#ee8434;color:var(--ink)}.rating .on.r3{background:#f6c927;border-color:#d6a800;color:var(--ink)}.rating .on.r4{background:#8fce86;border-color:#5fa655;color:var(--ink)}.rating .on.r5{background:#237a4b;border-color:#237a4b;color:#fff}
+.item.rate1{border-left-color:#c0342b}.item.rate2{border-left-color:#ee8434}.item.rate3{border-left-color:#f6c927}.item.rate4{border-left-color:#8fce86}.item.rate5{border-left-color:#237a4b}
 .inbox .edge{border-left:1px solid var(--line)}.inbox .ai{background:none;border-left:3px solid var(--blue);border-radius:0;padding:2px 0 2px 14px}.inbox .ai .conf.conf{background:none;color:var(--soft);padding:0;font-weight:500}.inbox .ai .conf.low{color:#7d4300}.inbox .compare{height:270px}.split .list{align-self:start;height:auto;min-height:0}@media(max-width:730px){.inbox .top{flex-wrap:wrap;gap:10px}.inbox .top h2{width:100%}.inbox .compare{height:230px}}.inbox .choices button:not(.on):not(:hover){background:#fff;border-color:var(--line);color:var(--ink)}.inbox .top .filter{margin:0}
 .pane{scroll-margin-top:76px}.pane .steps{margin:4px 0 0}.pane .steps small{white-space:nowrap}
 .tabs{display:flex;gap:4px;border-bottom:3px solid var(--ink);margin-bottom:22px;scroll-margin-top:76px}.tabs button{border:0;border-radius:7px 7px 0 0;background:#c6cfde;padding:12px 20px;font-size:16px}.tabs button:hover{background:#b5c1d5}.tabs .on,.tabs .on:hover{background:var(--ink);color:#fff}.report .where .plan{max-width:none}.chips.always{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:0;overflow:visible}.chips.always .on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -1501,6 +1507,7 @@ function recordForm(draft){
  box.innerHTML=`<div class="row"><h2>${loading?'Check the move-in record':'Address and dates'}</h2><button data-close>Close</button></div>
  ${loading?`<p>Found <b>${list.length} items in ${n} room${n===1?'':'s'}</b> in ${esc(draft.file)}.</p>`:''}
  ${lost?`<p class="tag danger">This replaces the current apartment. The move-out ratings and photos of ${lost} item${lost===1?'':'s'} will be deleted.</p>`:loading&&items.some(hasWork)?'<p class="muted">Your move-out ratings and photos stay.</p>':''}
+ ${loading?'':'<p class="muted">This only corrects the text. For a different apartment, load its Excel file.</p>'}
  <form><label for="homeName">Address</label><input id="homeName" required maxlength="80" value="${esc(draft.name)}">
  <div class="two"><div><label for="homeIn">Move-in date</label><input id="homeIn" type="date" required value="${esc(draft.moveIn)}"></div><div><label for="homeOut">Move-out date</label><input id="homeOut" type="date" required value="${esc(draft.moveOut)}"></div></div>
  <p class="tag danger" id="homeError" role="alert" hidden></p>
@@ -1628,9 +1635,11 @@ const floor=r=>'f-'+(planArea[r]||'oth');
 const swatch=r=>`<i class="sw ${floor(r)}"></i>`;
 const tone=t=>t.risk?'danger':t.check||t.status==='Cannot compare'?'warn':'';
 // Five cells: what remains is filled, what was lost since move-in is hatched.
+// The rating in the colour that shows how the item is: green, yellow, orange or red.
+const score=v=>`<b class="score n${v||0}">${mark(v)}</b>`;
 function scale(b,a){
  const text=(b?'Move-in '+b+' of 5':'No move-in rating')+(a?', move-out '+a+' of 5':'');
- return `<span class="scale" role="img" aria-label="${text}">${[1,2,3,4,5].map(n=>`<i class="${a&&b?n<=Math.min(a,b)?'f':n<=b?'lost':n<=a?'gain':'':n<=(b||0)?'f':''}"></i>`).join('')}</span>`
+ return `<span class="scale n${a||b||0}" role="img" aria-label="${text}">${[1,2,3,4,5].map(n=>`<i class="${a&&b?n<=Math.min(a,b)?'f':n<=b?'lost':n<=a?'gain':'':n<=(b||0)?'f':''}"></i>`).join('')}</span>`
 }
 function editor(i){
  const id=i.id,d=D[id],t=combined(i,d),open=openItems.includes(id);
@@ -1685,7 +1694,7 @@ function compare(i){
 }
 function sides({i,d}){
  const both=P[i.id+'b']&&P[i.id+'a'];
- return `<div class="sides"><div><small>Move-in, ${day(home().moveIn)}</small><p><b>${mark(i.b)}</b> ${i.bn||'No note'}</p></div><div><small>Move-out, ${day(home().moveOut)}</small><p class="note"><b>${d&&!d.needsRating?mark(d.a):'Not rated yet'}</b> ${esc(d?.note)||'No note'}</p></div></div>
+ return `<div class="sides"><div><small>Move-in, ${day(home().moveIn)}</small><p>${score(i.b)} ${i.bn||'No note'}</p></div><div><small>Move-out, ${day(home().moveOut)}</small><p class="note">${d&&!d.needsRating?score(d.a):'<b>Not rated yet</b>'} ${esc(d?.note)||'No note'}</p></div></div>
  ${both&&page===1?compare(i):both||P[i.id+'b']||P[i.id+'a']?`<div class="photos">${['b','a'].map(s=>P[i.id+s]?`<img alt="${s==='b'?'Move-in':'Move-out'} photo of ${i.name}" src="${esc(P[i.id+s])}">`:`<p class="nophoto">No ${s==='b'?'move-in':'move-out'} photo</p>`).join('')}</div>`:''}`
 }
 // A photo pair is optional for most items. Flag a missing half, not two absent photos.
@@ -1753,7 +1762,7 @@ function short(x){
  return {Improved:'Better','Cannot compare':'Can’t compare'}[x.status]||'Same'
 }
 const hasPhoto=x=>!!(P[x.i.id+'a']||P[x.i.id+'b']);
-const plainRow=x=>`<div class="plain" data-item="${x.i.id}"><span><b>${x.i.name}</b> <small>${x.i.room}</small></span><span>${mark(x.i.b)} → ${x.d&&!x.d.needsRating?mark(x.d.a):'–'}</span></div>`;
+const plainRow=x=>`<div class="plain" data-item="${x.i.id}"><span><b>${x.i.name}</b> <small>${x.i.room}</small></span><span>${score(x.i.b)} → ${x.d&&!x.d.needsRating?score(x.d.a):'–'}</span></div>`;
 // Changes first, unsafe items at the top. The order does not depend on decisions, so cards stay put while labelling.
 function sections(all){
  const worse=all.filter(x=>x.status==='Worse');

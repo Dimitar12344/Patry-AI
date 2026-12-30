@@ -83,6 +83,7 @@ function recordForm(draft){
  box.innerHTML=`<div class="row"><h2>${loading?'Check the move-in record':'Address and dates'}</h2><button data-close>Close</button></div>
  ${loading?`<p>Found <b>${list.length} items in ${n} room${n===1?'':'s'}</b> in ${esc(draft.file)}.</p>`:''}
  ${lost?`<p class="tag danger">This replaces the current apartment. The move-out ratings and photos of ${lost} item${lost===1?'':'s'} will be deleted.</p>`:loading&&items.some(hasWork)?'<p class="muted">Your move-out ratings and photos stay.</p>':''}
+ ${loading?'':'<p class="muted">This only corrects the text. For a different apartment, load its Excel file.</p>'}
  <form><label for="homeName">Address</label><input id="homeName" required maxlength="80" value="${esc(draft.name)}">
  <div class="two"><div><label for="homeIn">Move-in date</label><input id="homeIn" type="date" required value="${esc(draft.moveIn)}"></div><div><label for="homeOut">Move-out date</label><input id="homeOut" type="date" required value="${esc(draft.moveOut)}"></div></div>
  <p class="tag danger" id="homeError" role="alert" hidden></p>
@@ -210,9 +211,11 @@ const floor=r=>'f-'+(planArea[r]||'oth');
 const swatch=r=>`<i class="sw ${floor(r)}"></i>`;
 const tone=t=>t.risk?'danger':t.check||t.status==='Cannot compare'?'warn':'';
 // Five cells: what remains is filled, what was lost since move-in is hatched.
+// The rating in the colour that shows how the item is: green, yellow, orange or red.
+const score=v=>`<b class="score n${v||0}">${mark(v)}</b>`;
 function scale(b,a){
  const text=(b?'Move-in '+b+' of 5':'No move-in rating')+(a?', move-out '+a+' of 5':'');
- return `<span class="scale" role="img" aria-label="${text}">${[1,2,3,4,5].map(n=>`<i class="${a&&b?n<=Math.min(a,b)?'f':n<=b?'lost':n<=a?'gain':'':n<=(b||0)?'f':''}"></i>`).join('')}</span>`
+ return `<span class="scale n${a||b||0}" role="img" aria-label="${text}">${[1,2,3,4,5].map(n=>`<i class="${a&&b?n<=Math.min(a,b)?'f':n<=b?'lost':n<=a?'gain':'':n<=(b||0)?'f':''}"></i>`).join('')}</span>`
 }
 function editor(i){
  const id=i.id,d=D[id],t=combined(i,d),open=openItems.includes(id);
@@ -267,7 +270,7 @@ function compare(i){
 }
 function sides({i,d}){
  const both=P[i.id+'b']&&P[i.id+'a'];
- return `<div class="sides"><div><small>Move-in, ${day(home().moveIn)}</small><p><b>${mark(i.b)}</b> ${i.bn||'No note'}</p></div><div><small>Move-out, ${day(home().moveOut)}</small><p class="note"><b>${d&&!d.needsRating?mark(d.a):'Not rated yet'}</b> ${esc(d?.note)||'No note'}</p></div></div>
+ return `<div class="sides"><div><small>Move-in, ${day(home().moveIn)}</small><p>${score(i.b)} ${i.bn||'No note'}</p></div><div><small>Move-out, ${day(home().moveOut)}</small><p class="note">${d&&!d.needsRating?score(d.a):'<b>Not rated yet</b>'} ${esc(d?.note)||'No note'}</p></div></div>
  ${both&&page===1?compare(i):both||P[i.id+'b']||P[i.id+'a']?`<div class="photos">${['b','a'].map(s=>P[i.id+s]?`<img alt="${s==='b'?'Move-in':'Move-out'} photo of ${i.name}" src="${esc(P[i.id+s])}">`:`<p class="nophoto">No ${s==='b'?'move-in':'move-out'} photo</p>`).join('')}</div>`:''}`
 }
 // A photo pair is optional for most items. Flag a missing half, not two absent photos.
@@ -335,7 +338,7 @@ function short(x){
  return {Improved:'Better','Cannot compare':'Can’t compare'}[x.status]||'Same'
 }
 const hasPhoto=x=>!!(P[x.i.id+'a']||P[x.i.id+'b']);
-const plainRow=x=>`<div class="plain" data-item="${x.i.id}"><span><b>${x.i.name}</b> <small>${x.i.room}</small></span><span>${mark(x.i.b)} → ${x.d&&!x.d.needsRating?mark(x.d.a):'–'}</span></div>`;
+const plainRow=x=>`<div class="plain" data-item="${x.i.id}"><span><b>${x.i.name}</b> <small>${x.i.room}</small></span><span>${score(x.i.b)} → ${x.d&&!x.d.needsRating?score(x.d.a):'–'}</span></div>`;
 // Changes first, unsafe items at the top. The order does not depend on decisions, so cards stay put while labelling.
 function sections(all){
  const worse=all.filter(x=>x.status==='Worse');
