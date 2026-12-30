@@ -85,6 +85,7 @@ textarea,.why,dialog select{width:100%;padding:11px;font:inherit;color:inherit;b
 .list{overflow-x:hidden}.list .roomrow{padding:0 14px 0 12px;border-left:0;min-height:48px;gap:10px}.roomicon{display:flex;justify-content:center;flex:none;width:42px}.list .roomrow .roomicon{flex:none}.roomicon svg{height:29px;max-width:42px}.roomicon *{animation:none!important}.list .roomrow.here{background:#dfe6f3}.withicon{display:flex;align-items:center;gap:8px}.rooms .roomicon{width:36px}.rooms .roomicon svg{height:24px;max-width:36px}
 @media screen and (min-width:731px){.roomhead{min-height:70px;padding:0 16px;justify-content:flex-start;align-items:center;gap:12px}.roomhead .art{height:56px;bottom:6px}.roomhead .roomtools,.roomhead small{position:relative;left:0;bottom:0}.inbox .roomhead{min-height:64px}.inbox .roomhead .art{height:52px;bottom:5px}.inbox .roomhead h2{font-size:21px}}
 @media(max-width:730px){.roomhead{min-height:92px;padding:9px 11px}.roomhead .roomtools,.roomhead small{left:11px;bottom:9px}.roomhead .art{height:62px}.inbox .roomhead{min-height:80px}.inbox .roomhead h2{font-size:19px}.inbox .roomhead .tag{font-size:13px;padding:3px 7px}.inbox .roomhead .art{height:48px}}
+.lens{display:inline-block;background:var(--ink);color:var(--q);font-weight:750;letter-spacing:-.2px;border-radius:4px;padding:0 6px;line-height:1.4}.primary .lens,.band .lead .lens{background:none;padding:0}.primary .lens{color:#ffd34a}.primary:disabled .lens{color:inherit}.itembody .again .lens{font-size:.95em}
 @media print{.art *{animation:none!important}.roomhead{min-height:0}.roomhead .art{height:34px;bottom:3px;right:150px}.roomhead small{position:static}.where .plan .art{height:42%!important;right:5px;bottom:4px}}
 .inbox .edge{border-left:1px solid var(--line)}.inbox .ai{background:none;border-left:3px solid var(--blue);border-radius:0;padding:2px 0 2px 14px}.inbox .ai .conf.conf{background:none;color:var(--soft);padding:0;font-weight:500}.inbox .ai .conf.low{color:#7d4300}.inbox .compare{height:270px}.split .list{align-self:start;height:auto;min-height:0}@media(max-width:730px){.inbox .top{flex-wrap:wrap;gap:10px}.inbox .top h2{width:100%}.inbox .compare{height:230px}}.inbox .choices button:not(.on):not(:hover){background:#fff;border-color:var(--line);color:var(--ink)}.inbox .top .filter{margin:0}
 .pane{scroll-margin-top:76px}.pane .steps{margin:4px 0 0}.pane .steps small{white-space:nowrap}
@@ -1033,7 +1034,9 @@ function outline(id){
 }
 
 </script><script>
-const aiState={ready:false,busy:null,message:'AI is off. Run Start-UnitLens to get suggested labels. You can still choose labels yourself.'};
+// Lens is the name of our AI on screen, written like the logo.
+const lens='<span class="lens">Lens</span>';
+const aiState={ready:false,busy:null,message:'Lens is off. Run Start-UnitLens to get suggested labels. You can still choose labels yourself.'};
 
 let generation=0;
 function invalidate(id){
@@ -1048,7 +1051,7 @@ function evidenceConfidence(v,second,note,before,after){
  const medium=reason=>({level:'Medium',reason});
  if(v.conflict)return low('The evidence may contradict the rating. Verify the original records.');
  if(!v.label)return low('No clear label. Add evidence or choose a label after inspection.');
- if(second.label&&second.label!==v.label)return low('The AI and the text check disagree. Review the cause.');
+ if(second.label&&second.label!==v.label)return low('Lens and the text check disagree. Review the cause.');
  if(before&&after&&before===after)return low('The same photo was used twice. Take a separate move-out photo.');
  if(v.visualStatus==='unclear'||(before&&after&&v.visualStatus==='unavailable'))
    return low('The photos do not establish a reliable comparison. Retake them from the same angle.');
@@ -1060,7 +1063,7 @@ function evidenceConfidence(v,second,note,before,after){
  }
  if(!note.trim())return medium('Only the images support this suggestion. Confirm the cause on site.');
  if(second.label===v.label&&!second.uncertain)
-   return {level:'High',reason:'The AI and the text check agree on the note. Confirm the label before saving.'};
+   return {level:'High',reason:'Lens and the text check agree on the note. Confirm the label before saving.'};
  return medium('The text check could not strongly support the suggestion. Review the note.');
 }
 function confidenceBadge(value){
@@ -1080,7 +1083,7 @@ function combined(i,d){
 }
 function checkButton(i){
  const id=i.id,v=analyses[id],hasEvidence=P[id+'a']||D[id]?.note.trim()||D[id]?.a;
- return aiState.ready?`<button class="${v?'again':'wide primary'}" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Checking…':v?'Check again with AI':'Check with AI'}</button>${aiState.provider==='openai'&&!v?'<small>Sends this item to OpenAI. Charges may apply.</small>':''}`:''
+ return aiState.ready?`<button class="${v?'again':'wide primary'}" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Checking…':(v?'Check again with ':'Check with ')+lens}</button>${aiState.provider==='openai'&&!v?'<small>Sends this item to OpenAI. Charges may apply.</small>':''}`:''
 }
 const recheck=i=>analyses[i.id]?checkButton(i):'';
 // What the AI saw, in one sentence. The full descriptions open on request.
@@ -1090,7 +1093,7 @@ function controls(i){
  if(!v)return visual+error+checkButton(i);
  const lines=(v.observation||'').split('\n').filter(Boolean),found=lines.find(l=>l.startsWith('Check in person · '));
  const main=(found?found.slice(18):lines.at(-1)||'').replace(/^(upper |lower |middle )?(left|centre|right) · /,'').replace(/^Move-(in|out) · /,'');
- return `${main?`<p class="found"><b>The AI saw:</b> ${esc(main)}</p>`:''}${lines.length>1&&assess(i,D[id]).status!=='Worse'?why(seen(v),'More'):''}${error}`
+ return `${main?`<p class="found"><b>${lens} saw:</b> ${esc(main)}</p>`:''}${lines.length>1&&assess(i,D[id]).status!=='Worse'?why(seen(v),'More'):''}${error}`
 }
 async function analyze(id){
  if(!aiState.ready||aiState.busy)return;
@@ -1139,13 +1142,13 @@ function analysisSummary(){
  if(!worse.length)return '<p class="muted">No lower ratings to analyze.</p>';
  const suggested=worse.filter(x=>labels.includes(analyses[x.i.id]?.label)).length;
  const unclear=worse.length-suggested;
- return '<p class="muted">The AI suggested '+suggested+' of '+worse.length+' labels.'+(unclear?' No clear suggestion for '+unclear+'.':'')+'</p>';
+ return '<p class="muted">'+lens+' suggested '+suggested+' of '+worse.length+' labels.'+(unclear?' No clear suggestion for '+unclear+'.':'')+'</p>';
 }
 function analyzePanel(){
  if(!aiState.ready)return (aiState.provider?`<p class="notice">${esc(aiState.message)}</p>`:'');
  const left=waiting().length;
- if(aiState.busy)return `<p><b>The AI is checking ${esc(itemOf(aiState.busy).name.toLowerCase())}…</b> ${left} left</p><button onclick="aiState.stop=true;this.disabled=true;this.textContent='Stopping…'">Stop</button>`;
- return (aiState.errorId?'<p class="danger">'+esc(aiState.error)+'</p>':'')+(left?`<button class="primary" onclick="analyzeAll()">Get AI labels for ${left} changed item${left>1?'s':''}</button>${aiState.provider==='openai'?'<p class="muted">Sends notes and photos to OpenAI. API charges may apply.</p>':''}`:analysisSummary())
+ if(aiState.busy)return `<p><b>${lens} is checking ${esc(itemOf(aiState.busy).name.toLowerCase())}…</b> ${left} left</p><button onclick="aiState.stop=true;this.disabled=true;this.textContent='Stopping…'">Stop</button>`;
+ return (aiState.errorId?'<p class="danger">'+esc(aiState.error)+'</p>':'')+(left?`<button class="primary" onclick="analyzeAll()">Get ${lens} labels for ${left} changed item${left>1?'s':''}</button>${aiState.provider==='openai'?'<p class="muted">Sends notes and photos to OpenAI. API charges may apply.</p>':''}`:analysisSummary())
 }
 async function connect(){
  if(typeof location==='undefined'||location.protocol!=='http:')return;
@@ -1154,7 +1157,7 @@ async function connect(){
    const cfg=await r.json();
    aiState.ready=cfg.ready===true;
    aiState.model=cfg.model;aiState.provider=cfg.provider;
-   aiState.message=aiState.ready?cfg.model+(cfg.provider==='openai'?' · OpenAI':link.phone?' · Free, runs on your computer':' · Free, runs on this computer'):'AI is off. '+(cfg.help||'AI not configured.');
+   aiState.message=aiState.ready?cfg.model+(cfg.provider==='openai'?' · OpenAI':link.phone?' · Free, runs on your computer':' · Free, runs on this computer'):'Lens is off. '+(cfg.help||'Lens isn’t configured.');
    render()
  }catch{}
 }
@@ -1856,7 +1859,7 @@ const seen=v=>(v.observation||'').split('\n').filter(l=>l&&!l.startsWith('Check 
 // The suggestion in one line. Reasons and follow-up questions open on request.
 function hint(i){
  const d=D[i.id],t=combined(i,d),v=analyses[i.id];
- if(t.status==='Worse')return !v?'':`<div class="result"><b>${t.label?'AI suggests: '+t.label:'The AI isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+para(v.question,'Worth asking:')+seen(v))}</div>`;
+ if(t.status==='Worse')return !v?'':`<div class="result"><b>${lens} ${t.label?'suggests: '+t.label:'isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+para(v.question,'Worth asking:')+seen(v))}</div>`;
  const calm=t.status==='Improved'||t.status==='Same rating',open=t.check&&!d.verified;
  if(calm&&!d.needsRating&&(v||!t.check)){
   const title=open?(t.why?'Something new was noted':'Check this rating'):t.status==='Improved'?'Got better, no label needed':'Same as at move-in, no label needed';
@@ -1931,12 +1934,12 @@ function reviewCard(x){
  const {i,d,status,why:reason,label,check}=x,ask=analyses[x.i.id]?.question||x.question,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
  let action='';
  if(status==='Worse')action=report?`<div class="verdict ${tint[d.decision]||''}"><b>Manager label · ${d.decision||'Awaiting review'}</b>${d.why&&d.decision&&d.decision!==label?`<p>${esc(d.why)}</p>`:''}</div>`
- :`${analyses[id]?`<div class="ai"><h4>AI suggestion</h4><b>${label?label:'Not sure'}</b>${confidenceBadge(x.confidence)}
+ :`${analyses[id]?`<div class="ai"><h4>What ${lens} suggests</h4><b>${label?label:'Not sure'}</b>${confidenceBadge(x.confidence)}
  ${para(reason)}${x.confidence?.level==='Low'&&label?para(x.confidence.reason):''}${why((x.confidence?.level==='Low'&&label?'':para(x.confidence?.reason))+para(x.other?'Second check says '+x.other+'.':'')+para(ask,'Worth asking:'),'More')}</div>`:''}
  <div class="pick ${tint[d.decision]||'open'}"><h4>${d.decision?'Your label':'Choose a label'}</h4><div class="choices">${labels.map(l=>`<button class="${tint[l]} ${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
  ${d.decision&&d.decision!==label?`<input class="why" maxlength="200" aria-label="Reason for your label" placeholder="Why? Shown in the report (optional)" value="${esc(d.why)}" oninput="setWhy(${id},this.value)">`:''}</div>`;
  else if(check)action=`<div class="line ${report?'':'pick '+(d.verified?'wear':'open')}">${report?'':`<h4>${d.verified?'Rating confirmed':'Confirm the rating'}</h4>`}<p>${d.verified?'Manager checked this and kept the rating.':esc(reason||analyses[id]?.reason)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
- else if(!report&&analyses[id]?.reason&&status!=='Cannot compare')action=`<div class="ai"><h4>What the AI says</h4>${para(analyses[id].reason)}</div>`;
+ else if(!report&&analyses[id]?.reason&&status!=='Cannot compare')action=`<div class="ai"><h4>What ${lens} says</h4>${para(analyses[id].reason)}</div>`;
  else if(reason)action=`<div class="line">${report?'':`<h4>${say(x,d)}</h4>`}<p>${esc(reason)}</p></div>`;
  return `<article data-item="${id}" class="edge ${itemState(x)[0]} ${id===current?'cur':''}">${report?`<div class="row head"><div><small>${swatch(i.room)}${i.room}</small><h3>${i.name}</h3></div><div class="drop">${i.b&&d?.a?scale(i.b,d.a):''}<span class="tag ${tone(x)}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>`:`<div class="roomhead ${floor(i.room)}">${roomArt(i.room)}<h2>${i.name}</h2><div class="roomtools"><span class="tag">${i.room}</span><span class="tag ${x.risk?'danger':''}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>`}
  ${report?'':para(notes(x).join('. '),'To do:')}
@@ -1987,7 +1990,7 @@ function about(){
  <div class="band"><div class="lead">
  <h1>What is UnitLens?</h1>
  <p>UnitLens helps property managers compare move-in and move-out inspections. See what changed in each room without sorting through separate notes and photos.</p>
- <p>AI can suggest normal wear, damage or maintenance. You decide what goes in the report.</p>
+ <p>${lens}, our AI, can suggest normal wear, damage or maintenance. You decide what goes in the report.</p>
  <div class="flex wrap"><button class="primary big" onclick="tryDemo()">Try a Demo</button>
  <button class="big" onclick="${next?jumpTo(next):'go(0,0)'}">${Object.keys(D).length?'Resume Inspection':'Start Inspection'}</button></div>
  </div>
@@ -1995,18 +1998,18 @@ function about(){
  <small>Sample inspection · Kitchen</small><h2 id="caseTitle">Countertop</h2>
  <div class="observation"><b>Move-in</b><strong>5 / 5</strong><p>Clean surface with no visible marks.</p></div>
  <div class="observation"><b>Move-out</b><strong>3 / 5</strong><p>Round burn mark beside the stove.</p></div>
- <div class="exampleAI"><b>Example AI suggestion · Damage</b><p>The move-in record shows no marks. A single burn suggests a specific incident.</p></div>
+ <div class="exampleAI"><b>Example of what ${lens} suggests · Damage</b><p>The move-in record shows no marks. A single burn suggests a specific incident.</p></div>
  <div id="choices" hidden><h3>What would you report?</h3>
  <div class="flex wrap">${Object.keys(tint).map(t=>`<button aria-pressed="false" onclick="demoChoice(this)">${t}</button>`).join('')}</div>
  <p id="preview" role="status">Your choice only affects this demo.</p></div>
  </article></div>
  <div class="guide"><h2>How an inspection works</h2><ol>
  <li><h3>Walk through each room</h3><p>Use the sample or import a move-in record from Excel on Overview. Rate each item and add notes or photos.</p></li>
- <li><h3>Review changes</h3><p>Compare photos side by side. Ask for an AI suggestion, check its reasoning and choose your own label.</p></li>
+ <li><h3>Review changes</h3><p>Compare photos side by side. Ask ${lens} for a suggestion, check its reasoning and choose your own label.</p></li>
  <li><h3>Prepare the report</h3><p>Resolve missing ratings and open decisions, then print the report with your final labels.</p></li>
  </ol><h2>Where does the data go?</h2>
- <p>UnitLens saves the inspection in this browser. With local AI, Ollama processes notes and photos on the computer running UnitLens. A linked phone shares inspection data with that computer.</p>
- <p>If you enable the optional OpenAI provider, requests for AI labels send notes and photos to OpenAI. You can also complete an inspection without AI.</p></div></section>`
+ <p>UnitLens saves the inspection in this browser. ${lens} is our AI. By default it runs on this computer through Ollama, which processes the notes and photos there. A linked phone shares inspection data with that computer.</p>
+ <p>If you enable the optional OpenAI provider, requests to ${lens} send notes and photos to OpenAI. You can also complete an inspection without ${lens}.</p></div></section>`
 }
 function tryDemo(){
  $('choices').hidden=false;
@@ -2021,11 +2024,11 @@ function overview(){
  const {all,pending}=summary(),n=count(items),next=all.find(x=>x.status==='Pending');
  const [label,action]=!n?['Start in the '+rooms[0].toLowerCase(),'go(0,0)']:next?['Continue in the '+next.i.room.toLowerCase(),jumpTo(next.i)]:pending.length?['Review '+pending.length+' changes','go(1)']:['Open the report','go(2)'];
  return `<section class="home"><div class="band"><div class="lead"><h2>What changed in this apartment?</h2>
- <p>Walk through each room and rate what you see. UnitLens compares it with the move-in record, and the AI suggests whether each change is normal wear, damage or maintenance. You make the final call.</p>
+ <p>Walk through each room and rate what you see. UnitLens compares it with the move-in record, and ${lens}, our AI, suggests whether each change is normal wear, damage or maintenance. You make the final call.</p>
  <div class="flex wrap"><button class="primary big" onclick="${action}">${label}</button>${typeof location!=='undefined'&&location.protocol==='http:'&&!link.phone?'<button class="big" onclick="usePhone()">Use your phone</button>':''}</div></div>
  <div class="planwrap">${floorPlan(all)}</div></div>
  <div class="record" id="record"><h2>Move-in record</h2><p class="muted">${items.length} items in ${rooms.length} rooms, inspected ${day(home().moveIn)}${home().file?'. Loaded from '+home().file:''}</p>${recordBar()}<div class="cols">
- ${rooms.map((r,j)=>`<div class="room"><h3 class="${floor(r)}"><span>${r}</span></h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div>${aiState.ready?`<p class="muted">AI labels by ${esc(aiState.model)}, ${aiState.provider==='openai'?'through OpenAI':'running on '+(link.phone?'your':'this')+' computer'}. Your notes and photos ${aiState.provider==='openai'?'are sent to OpenAI when you ask for a label':'stay with you'}.</p>`:''}</div></section>`
+ ${rooms.map((r,j)=>`<div class="room"><h3 class="${floor(r)}"><span>${r}</span></h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div>${aiState.ready?`<p class="muted">${lens} is our AI. It uses ${esc(aiState.model)}, ${aiState.provider==='openai'?'through OpenAI':'running on '+(link.phone?'your':'this')+' computer'}. Your notes and photos ${aiState.provider==='openai'?'are sent to OpenAI when you ask for a label':'stay with you'}.</p>`:''}</div></section>`
 }
 function render(){
  progress();$('place').innerHTML=`<h1>${esc(home().name)}</h1><div class="muted">Move-in ${day(home().moveIn)}. Move-out ${day(home().moveOut)}.</div>`;document.title=home().name;
@@ -2071,7 +2074,7 @@ function render(){
  const at=order.findIndex(x=>x.i.id===current),now=order[at],before=order[at-1],next=order[at+1];
  const start=all.find(x=>x.status==='Pending'),resume=start?jumpTo(start.i):'';
  if(!count(items)&&!order.length&&!flagged.length){
-  $('app').innerHTML=`<section class="review"><div class="empty"><h2>Nothing to review yet</h2><p>Rate the rooms first. Everything that got worse will appear here, with a label suggested by the AI for you to accept or change.</p>
+  $('app').innerHTML=`<section class="review"><div class="empty"><h2>Nothing to review yet</h2><p>Rate the rooms first. Everything that got worse will appear here, with a label suggested by ${lens} for you to accept or change.</p>
   <button class="primary big" onclick="${resume}">Start in the ${start.i.room.toLowerCase()}</button></div></section>`;return
  }
  $('app').innerHTML=`<section class="review inbox"><div class="row top"><h2>Review changes</h2><div class="filter"><button aria-pressed="${!only}" class="${only?'':'on'}" onclick="only=false;render()">All</button><button aria-pressed="${only}" class="${only?'on':''}" onclick="only=true;stay=null;render()">Needs attention (${flagged.length})</button></div></div>

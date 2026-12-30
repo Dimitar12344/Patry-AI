@@ -250,7 +250,7 @@ const seen=v=>(v.observation||'').split('\n').filter(l=>l&&!l.startsWith('Check 
 // The suggestion in one line. Reasons and follow-up questions open on request.
 function hint(i){
  const d=D[i.id],t=combined(i,d),v=analyses[i.id];
- if(t.status==='Worse')return !v?'':`<div class="result"><b>${t.label?'AI suggests: '+t.label:'The AI isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+para(v.question,'Worth asking:')+seen(v))}</div>`;
+ if(t.status==='Worse')return !v?'':`<div class="result"><b>${lens} ${t.label?'suggests: '+t.label:'isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+para(v.question,'Worth asking:')+seen(v))}</div>`;
  const calm=t.status==='Improved'||t.status==='Same rating',open=t.check&&!d.verified;
  if(calm&&!d.needsRating&&(v||!t.check)){
   const title=open?(t.why?'Something new was noted':'Check this rating'):t.status==='Improved'?'Got better, no label needed':'Same as at move-in, no label needed';
@@ -325,12 +325,12 @@ function reviewCard(x){
  const {i,d,status,why:reason,label,check}=x,ask=analyses[x.i.id]?.question||x.question,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
  let action='';
  if(status==='Worse')action=report?`<div class="verdict ${tint[d.decision]||''}"><b>Manager label · ${d.decision||'Awaiting review'}</b>${d.why&&d.decision&&d.decision!==label?`<p>${esc(d.why)}</p>`:''}</div>`
- :`${analyses[id]?`<div class="ai"><h4>AI suggestion</h4><b>${label?label:'Not sure'}</b>${confidenceBadge(x.confidence)}
+ :`${analyses[id]?`<div class="ai"><h4>What ${lens} suggests</h4><b>${label?label:'Not sure'}</b>${confidenceBadge(x.confidence)}
  ${para(reason)}${x.confidence?.level==='Low'&&label?para(x.confidence.reason):''}${why((x.confidence?.level==='Low'&&label?'':para(x.confidence?.reason))+para(x.other?'Second check says '+x.other+'.':'')+para(ask,'Worth asking:'),'More')}</div>`:''}
  <div class="pick ${tint[d.decision]||'open'}"><h4>${d.decision?'Your label':'Choose a label'}</h4><div class="choices">${labels.map(l=>`<button class="${tint[l]} ${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
  ${d.decision&&d.decision!==label?`<input class="why" maxlength="200" aria-label="Reason for your label" placeholder="Why? Shown in the report (optional)" value="${esc(d.why)}" oninput="setWhy(${id},this.value)">`:''}</div>`;
  else if(check)action=`<div class="line ${report?'':'pick '+(d.verified?'wear':'open')}">${report?'':`<h4>${d.verified?'Rating confirmed':'Confirm the rating'}</h4>`}<p>${d.verified?'Manager checked this and kept the rating.':esc(reason||analyses[id]?.reason)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
- else if(!report&&analyses[id]?.reason&&status!=='Cannot compare')action=`<div class="ai"><h4>What the AI says</h4>${para(analyses[id].reason)}</div>`;
+ else if(!report&&analyses[id]?.reason&&status!=='Cannot compare')action=`<div class="ai"><h4>What ${lens} says</h4>${para(analyses[id].reason)}</div>`;
  else if(reason)action=`<div class="line">${report?'':`<h4>${say(x,d)}</h4>`}<p>${esc(reason)}</p></div>`;
  return `<article data-item="${id}" class="edge ${itemState(x)[0]} ${id===current?'cur':''}">${report?`<div class="row head"><div><small>${swatch(i.room)}${i.room}</small><h3>${i.name}</h3></div><div class="drop">${i.b&&d?.a?scale(i.b,d.a):''}<span class="tag ${tone(x)}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>`:`<div class="roomhead ${floor(i.room)}">${roomArt(i.room)}<h2>${i.name}</h2><div class="roomtools"><span class="tag">${i.room}</span><span class="tag ${x.risk?'danger':''}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>`}
  ${report?'':para(notes(x).join('. '),'To do:')}
@@ -381,7 +381,7 @@ function about(){
  <div class="band"><div class="lead">
  <h1>What is UnitLens?</h1>
  <p>UnitLens helps property managers compare move-in and move-out inspections. See what changed in each room without sorting through separate notes and photos.</p>
- <p>AI can suggest normal wear, damage or maintenance. You decide what goes in the report.</p>
+ <p>${lens}, our AI, can suggest normal wear, damage or maintenance. You decide what goes in the report.</p>
  <div class="flex wrap"><button class="primary big" onclick="tryDemo()">Try a Demo</button>
  <button class="big" onclick="${next?jumpTo(next):'go(0,0)'}">${Object.keys(D).length?'Resume Inspection':'Start Inspection'}</button></div>
  </div>
@@ -389,18 +389,18 @@ function about(){
  <small>Sample inspection · Kitchen</small><h2 id="caseTitle">Countertop</h2>
  <div class="observation"><b>Move-in</b><strong>5 / 5</strong><p>Clean surface with no visible marks.</p></div>
  <div class="observation"><b>Move-out</b><strong>3 / 5</strong><p>Round burn mark beside the stove.</p></div>
- <div class="exampleAI"><b>Example AI suggestion · Damage</b><p>The move-in record shows no marks. A single burn suggests a specific incident.</p></div>
+ <div class="exampleAI"><b>Example of what ${lens} suggests · Damage</b><p>The move-in record shows no marks. A single burn suggests a specific incident.</p></div>
  <div id="choices" hidden><h3>What would you report?</h3>
  <div class="flex wrap">${Object.keys(tint).map(t=>`<button aria-pressed="false" onclick="demoChoice(this)">${t}</button>`).join('')}</div>
  <p id="preview" role="status">Your choice only affects this demo.</p></div>
  </article></div>
  <div class="guide"><h2>How an inspection works</h2><ol>
  <li><h3>Walk through each room</h3><p>Use the sample or import a move-in record from Excel on Overview. Rate each item and add notes or photos.</p></li>
- <li><h3>Review changes</h3><p>Compare photos side by side. Ask for an AI suggestion, check its reasoning and choose your own label.</p></li>
+ <li><h3>Review changes</h3><p>Compare photos side by side. Ask ${lens} for a suggestion, check its reasoning and choose your own label.</p></li>
  <li><h3>Prepare the report</h3><p>Resolve missing ratings and open decisions, then print the report with your final labels.</p></li>
  </ol><h2>Where does the data go?</h2>
- <p>UnitLens saves the inspection in this browser. With local AI, Ollama processes notes and photos on the computer running UnitLens. A linked phone shares inspection data with that computer.</p>
- <p>If you enable the optional OpenAI provider, requests for AI labels send notes and photos to OpenAI. You can also complete an inspection without AI.</p></div></section>`
+ <p>UnitLens saves the inspection in this browser. ${lens} is our AI. By default it runs on this computer through Ollama, which processes the notes and photos there. A linked phone shares inspection data with that computer.</p>
+ <p>If you enable the optional OpenAI provider, requests to ${lens} send notes and photos to OpenAI. You can also complete an inspection without ${lens}.</p></div></section>`
 }
 function tryDemo(){
  $('choices').hidden=false;
@@ -415,11 +415,11 @@ function overview(){
  const {all,pending}=summary(),n=count(items),next=all.find(x=>x.status==='Pending');
  const [label,action]=!n?['Start in the '+rooms[0].toLowerCase(),'go(0,0)']:next?['Continue in the '+next.i.room.toLowerCase(),jumpTo(next.i)]:pending.length?['Review '+pending.length+' changes','go(1)']:['Open the report','go(2)'];
  return `<section class="home"><div class="band"><div class="lead"><h2>What changed in this apartment?</h2>
- <p>Walk through each room and rate what you see. UnitLens compares it with the move-in record, and the AI suggests whether each change is normal wear, damage or maintenance. You make the final call.</p>
+ <p>Walk through each room and rate what you see. UnitLens compares it with the move-in record, and ${lens}, our AI, suggests whether each change is normal wear, damage or maintenance. You make the final call.</p>
  <div class="flex wrap"><button class="primary big" onclick="${action}">${label}</button>${typeof location!=='undefined'&&location.protocol==='http:'&&!link.phone?'<button class="big" onclick="usePhone()">Use your phone</button>':''}</div></div>
  <div class="planwrap">${floorPlan(all)}</div></div>
  <div class="record" id="record"><h2>Move-in record</h2><p class="muted">${items.length} items in ${rooms.length} rooms, inspected ${day(home().moveIn)}${home().file?'. Loaded from '+home().file:''}</p>${recordBar()}<div class="cols">
- ${rooms.map((r,j)=>`<div class="room"><h3 class="${floor(r)}"><span>${r}</span></h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div>${aiState.ready?`<p class="muted">AI labels by ${esc(aiState.model)}, ${aiState.provider==='openai'?'through OpenAI':'running on '+(link.phone?'your':'this')+' computer'}. Your notes and photos ${aiState.provider==='openai'?'are sent to OpenAI when you ask for a label':'stay with you'}.</p>`:''}</div></section>`
+ ${rooms.map((r,j)=>`<div class="room"><h3 class="${floor(r)}"><span>${r}</span></h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div>${aiState.ready?`<p class="muted">${lens} is our AI. It uses ${esc(aiState.model)}, ${aiState.provider==='openai'?'through OpenAI':'running on '+(link.phone?'your':'this')+' computer'}. Your notes and photos ${aiState.provider==='openai'?'are sent to OpenAI when you ask for a label':'stay with you'}.</p>`:''}</div></section>`
 }
 function render(){
  progress();$('place').innerHTML=`<h1>${esc(home().name)}</h1><div class="muted">Move-in ${day(home().moveIn)}. Move-out ${day(home().moveOut)}.</div>`;document.title=home().name;
@@ -465,7 +465,7 @@ function render(){
  const at=order.findIndex(x=>x.i.id===current),now=order[at],before=order[at-1],next=order[at+1];
  const start=all.find(x=>x.status==='Pending'),resume=start?jumpTo(start.i):'';
  if(!count(items)&&!order.length&&!flagged.length){
-  $('app').innerHTML=`<section class="review"><div class="empty"><h2>Nothing to review yet</h2><p>Rate the rooms first. Everything that got worse will appear here, with a label suggested by the AI for you to accept or change.</p>
+  $('app').innerHTML=`<section class="review"><div class="empty"><h2>Nothing to review yet</h2><p>Rate the rooms first. Everything that got worse will appear here, with a label suggested by ${lens} for you to accept or change.</p>
   <button class="primary big" onclick="${resume}">Start in the ${start.i.room.toLowerCase()}</button></div></section>`;return
  }
  $('app').innerHTML=`<section class="review inbox"><div class="row top"><h2>Review changes</h2><div class="filter"><button aria-pressed="${!only}" class="${only?'':'on'}" onclick="only=false;render()">All</button><button aria-pressed="${only}" class="${only?'on':''}" onclick="only=true;stay=null;render()">Needs attention (${flagged.length})</button></div></div>

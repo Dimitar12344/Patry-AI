@@ -1,4 +1,6 @@
-const aiState={ready:false,busy:null,message:'AI is off. Run Start-UnitLens to get suggested labels. You can still choose labels yourself.'};
+// Lens is the name of our AI on screen, written like the logo.
+const lens='<span class="lens">Lens</span>';
+const aiState={ready:false,busy:null,message:'Lens is off. Run Start-UnitLens to get suggested labels. You can still choose labels yourself.'};
 
 let generation=0;
 function invalidate(id){
@@ -13,7 +15,7 @@ function evidenceConfidence(v,second,note,before,after){
  const medium=reason=>({level:'Medium',reason});
  if(v.conflict)return low('The evidence may contradict the rating. Verify the original records.');
  if(!v.label)return low('No clear label. Add evidence or choose a label after inspection.');
- if(second.label&&second.label!==v.label)return low('The AI and the text check disagree. Review the cause.');
+ if(second.label&&second.label!==v.label)return low('Lens and the text check disagree. Review the cause.');
  if(before&&after&&before===after)return low('The same photo was used twice. Take a separate move-out photo.');
  if(v.visualStatus==='unclear'||(before&&after&&v.visualStatus==='unavailable'))
    return low('The photos do not establish a reliable comparison. Retake them from the same angle.');
@@ -25,7 +27,7 @@ function evidenceConfidence(v,second,note,before,after){
  }
  if(!note.trim())return medium('Only the images support this suggestion. Confirm the cause on site.');
  if(second.label===v.label&&!second.uncertain)
-   return {level:'High',reason:'The AI and the text check agree on the note. Confirm the label before saving.'};
+   return {level:'High',reason:'Lens and the text check agree on the note. Confirm the label before saving.'};
  return medium('The text check could not strongly support the suggestion. Review the note.');
 }
 function confidenceBadge(value){
@@ -45,7 +47,7 @@ function combined(i,d){
 }
 function checkButton(i){
  const id=i.id,v=analyses[id],hasEvidence=P[id+'a']||D[id]?.note.trim()||D[id]?.a;
- return aiState.ready?`<button class="${v?'again':'wide primary'}" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Checking…':v?'Check again with AI':'Check with AI'}</button>${aiState.provider==='openai'&&!v?'<small>Sends this item to OpenAI. Charges may apply.</small>':''}`:''
+ return aiState.ready?`<button class="${v?'again':'wide primary'}" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Checking…':(v?'Check again with ':'Check with ')+lens}</button>${aiState.provider==='openai'&&!v?'<small>Sends this item to OpenAI. Charges may apply.</small>':''}`:''
 }
 const recheck=i=>analyses[i.id]?checkButton(i):'';
 // What the AI saw, in one sentence. The full descriptions open on request.
@@ -55,7 +57,7 @@ function controls(i){
  if(!v)return visual+error+checkButton(i);
  const lines=(v.observation||'').split('\n').filter(Boolean),found=lines.find(l=>l.startsWith('Check in person · '));
  const main=(found?found.slice(18):lines.at(-1)||'').replace(/^(upper |lower |middle )?(left|centre|right) · /,'').replace(/^Move-(in|out) · /,'');
- return `${main?`<p class="found"><b>The AI saw:</b> ${esc(main)}</p>`:''}${lines.length>1&&assess(i,D[id]).status!=='Worse'?why(seen(v),'More'):''}${error}`
+ return `${main?`<p class="found"><b>${lens} saw:</b> ${esc(main)}</p>`:''}${lines.length>1&&assess(i,D[id]).status!=='Worse'?why(seen(v),'More'):''}${error}`
 }
 async function analyze(id){
  if(!aiState.ready||aiState.busy)return;
@@ -104,13 +106,13 @@ function analysisSummary(){
  if(!worse.length)return '<p class="muted">No lower ratings to analyze.</p>';
  const suggested=worse.filter(x=>labels.includes(analyses[x.i.id]?.label)).length;
  const unclear=worse.length-suggested;
- return '<p class="muted">The AI suggested '+suggested+' of '+worse.length+' labels.'+(unclear?' No clear suggestion for '+unclear+'.':'')+'</p>';
+ return '<p class="muted">'+lens+' suggested '+suggested+' of '+worse.length+' labels.'+(unclear?' No clear suggestion for '+unclear+'.':'')+'</p>';
 }
 function analyzePanel(){
  if(!aiState.ready)return (aiState.provider?`<p class="notice">${esc(aiState.message)}</p>`:'');
  const left=waiting().length;
- if(aiState.busy)return `<p><b>The AI is checking ${esc(itemOf(aiState.busy).name.toLowerCase())}…</b> ${left} left</p><button onclick="aiState.stop=true;this.disabled=true;this.textContent='Stopping…'">Stop</button>`;
- return (aiState.errorId?'<p class="danger">'+esc(aiState.error)+'</p>':'')+(left?`<button class="primary" onclick="analyzeAll()">Get AI labels for ${left} changed item${left>1?'s':''}</button>${aiState.provider==='openai'?'<p class="muted">Sends notes and photos to OpenAI. API charges may apply.</p>':''}`:analysisSummary())
+ if(aiState.busy)return `<p><b>${lens} is checking ${esc(itemOf(aiState.busy).name.toLowerCase())}…</b> ${left} left</p><button onclick="aiState.stop=true;this.disabled=true;this.textContent='Stopping…'">Stop</button>`;
+ return (aiState.errorId?'<p class="danger">'+esc(aiState.error)+'</p>':'')+(left?`<button class="primary" onclick="analyzeAll()">Get ${lens} labels for ${left} changed item${left>1?'s':''}</button>${aiState.provider==='openai'?'<p class="muted">Sends notes and photos to OpenAI. API charges may apply.</p>':''}`:analysisSummary())
 }
 async function connect(){
  if(typeof location==='undefined'||location.protocol!=='http:')return;
@@ -119,7 +121,7 @@ async function connect(){
    const cfg=await r.json();
    aiState.ready=cfg.ready===true;
    aiState.model=cfg.model;aiState.provider=cfg.provider;
-   aiState.message=aiState.ready?cfg.model+(cfg.provider==='openai'?' · OpenAI':link.phone?' · Free, runs on your computer':' · Free, runs on this computer'):'AI is off. '+(cfg.help||'AI not configured.');
+   aiState.message=aiState.ready?cfg.model+(cfg.provider==='openai'?' · OpenAI':link.phone?' · Free, runs on your computer':' · Free, runs on this computer'):'Lens is off. '+(cfg.help||'Lens isn’t configured.');
    render()
  }catch{}
 }

@@ -50,16 +50,16 @@ async function main(){
  (async()=>{
   assert.match(analysisSummary(),/No lower ratings/);
   for(const i of items)D[i.id]={...i.sample};
-  go(1);assert.ok(!$('app').innerHTML.includes('AI suggests'));
+  go(1);assert.ok(!$('app').innerHTML.includes(' suggests</h4>'));
   aiState.ready=true;aiState.model='test-ai';aiState.provider='ollama';render();
-  assert.ok($('app').innerHTML.includes('Get AI labels for 18 changed items'));
+  assert.ok($('app').innerHTML.includes('Get '+lens+' labels for 18 changed items'));
   await analyzeAll();
   assert.equal(waiting().length,0);assert.equal(Object.keys(analyses).length,18);
   assert.equal(summary().pending.length,18);
   assert.equal(combined(items[3],D[4]).other,null);
   assert.equal(combined(items[1],D[2]).other,'Normal wear');assert.equal(combined(items[1],D[2]).uncertain,true);
   assert.ok($('app').innerHTML.includes('Second check says Normal wear'));
-  assert.ok(!$('app').innerHTML.includes('test-ai'));go(3);assert.ok($('app').innerHTML.includes('AI labels by test-ai'));go(1);
+  assert.ok(!$('app').innerHTML.includes('test-ai'));go(3);assert.ok($('app').innerHTML.includes('It uses test-ai'));go(1);
   assert.match(analyzePanel(),/18 of 18/);
   assert.match(hint(items[1]),/Low confidence/);
   assert.match($('app').innerHTML,/Low confidence/);
@@ -81,7 +81,7 @@ async function main(){
   assert.doesNotMatch(analyzePanel(),/different-model/);
   update(2,{a:4,note:'Edited after the run'});
   assert.equal(analyses[2],undefined);
-  assert.match(analyzePanel(),/Get AI labels for 1 changed item/);
+  assert.match(analyzePanel(),/labels for 1 changed item/);
  })()`,{assert,document:{getElementById:id=>el[id]??={}},window:{scrollTo(){}},localStorage:{getItem(){},setItem(){}},
   fetch:async()=>({ok:true,json:async()=>({...answer,model:'test-ai',observation:'',uncertain:false,conflict:false})})});
  assert.ok(report([{item:'x',note:'a|b',expected:'Damage',ai:'Damage',backup:'none',reason:'r'}]).includes('AI: 1 of 1'));
