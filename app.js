@@ -177,9 +177,13 @@ async function photoJPEG(file){
  canvas.width=bitmap.width*s;canvas.height=bitmap.height*s;canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
  return canvas.toDataURL('image/jpeg',.76)
 }
+function zoomButton(i,side=''){
+ const label=side?(side==='a'?'move-out photo':'move-in photo'):'comparison';
+ return `<button class="zoomPhoto" aria-label="Zoom ${label} for ${esc(i.name)}" onclick="openZoom(this,${i.id},'${side}')"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg>Zoom${side?'':' comparison'}</button>`
+}
 function photo(i,side){
  const k=i.id+side,v=P[k],name=side==='b'?'Move-in':'Move-out',input='<input type="file" accept="image/*" aria-label="'+(v?'Change the ':'Add a ')+name.toLowerCase()+' photo of '+i.name+'" onchange="upload(this,\''+k+'\')">';
- return v?'<div class="shot"><label title="Tap to change the photo"><span class="frame"><img alt="'+name+' photo" src="'+esc(v)+'">'+(side==='a'?'<i class="spot" id="spot'+i.id+'" style="'+outline(i.id)+'"></i>':'')+'</span>'+input+'</label><small>'+name+(state.practice?.[k]?', practice photo':'')+'</small><button class="remove" aria-label="Remove the '+name.toLowerCase()+' photo" title="Remove" onclick="removePhoto(\''+k+'\')">×</button></div>'
+ return v?'<div class="shot"><label title="Tap to change the photo"><span class="frame"><img alt="'+name+' photo" src="'+esc(v)+'">'+(side==='a'?'<i class="spot" id="spot'+i.id+'" style="'+outline(i.id)+'"></i>':'')+'</span>'+input+'</label><small>'+name+(state.practice?.[k]?', practice photo':'')+'</small>'+zoomButton(i,side)+'<button class="remove" aria-label="Remove the '+name.toLowerCase()+' photo" title="Remove" onclick="removePhoto(\''+k+'\')">×</button></div>'
  :'<label class="add"><b>＋ '+name+' photo</b>'+input+'</label>'
 }
 function removePhoto(k){invalidate(parseInt(k));delete P[k];if(state.practice)delete state.practice[k];save();render()}
@@ -271,7 +275,7 @@ function compare(i){
 function sides({i,d}){
  const both=P[i.id+'b']&&P[i.id+'a'];
  return `<div class="sides"><div><small>Move-in, ${day(home().moveIn)}</small><p>${score(i.b)} ${i.bn||'No note'}</p></div><div><small>Move-out, ${day(home().moveOut)}</small><p class="note">${d&&!d.needsRating?score(d.a):'<b>Not rated yet</b>'} ${esc(d?.note)||'No note'}</p></div></div>
- ${both&&page===1?compare(i):both||P[i.id+'b']||P[i.id+'a']?`<div class="photos">${['b','a'].map(s=>P[i.id+s]?`<img alt="${s==='b'?'Move-in':'Move-out'} photo of ${i.name}" src="${esc(P[i.id+s])}">`:`<p class="nophoto">No ${s==='b'?'move-in':'move-out'} photo</p>`).join('')}</div>`:''}`
+ ${both&&page===1?compare(i)+zoomButton(i):both||P[i.id+'b']||P[i.id+'a']?`<div class="photos">${['b','a'].map(s=>P[i.id+s]?`<div><img alt="${s==='b'?'Move-in':'Move-out'} photo of ${i.name}" src="${esc(P[i.id+s])}">${zoomButton(i,s)}</div>`:`<p class="nophoto">No ${s==='b'?'move-in':'move-out'} photo</p>`).join('')}</div>`:''}`
 }
 // A photo pair is optional for most items. Flag a missing half, not two absent photos.
 function attentionReasons(x){

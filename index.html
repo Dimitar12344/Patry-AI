@@ -116,7 +116,27 @@ main:has(.about)>.hero{display:none}
  #nav button{flex-direction:column;gap:4px;padding:5px 0 7px;font-size:clamp(11px,3.15vw,14px)}
  #saved{font-size:12px}
 }
+
+.zoomPhoto{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px auto 0;color:var(--blue);padding:8px 12px}
+.zoomPhoto{border-color:transparent;background:none}.shot .zoomPhoto{position:absolute;right:0;bottom:0;margin:0;padding:2px 4px;font-size:14px;min-height:0}.shot>small{display:block;min-height:26px;line-height:26px}
+body:has(.viewer[open]){overflow:hidden}
+.viewer[open]{display:flex;flex-direction:column;gap:10px;position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:100%;margin:0;padding:14px;border-radius:0;background:#111827;color:white}
+.viewer .row{gap:10px}.viewer strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.viewer button{min-width:44px;min-height:42px;background:#26355c;color:white;border-color:#62708d}
+.viewer button:hover{border-color:var(--q)}.viewer .done{background:var(--q);border-color:var(--q);color:var(--ink)}
+.viewport{position:relative;overflow:hidden;flex:1;min-height:90px;touch-action:none;user-select:none;background:#080e19}
+.viewport:focus-visible{outline:2px solid var(--q)}
+.viewport img,.viewport .overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:0;object-fit:contain;background:transparent}
+.viewport .overlay{clip-path:inset(0 0 0 var(--split));background:#080e19}
+.viewport i{position:absolute;inset:0 auto 0 var(--split);width:2px;background:var(--q);pointer-events:none}
+.viewer .wipe,.viewer .tools{display:flex;align-items:center;justify-content:center;gap:10px}
+.viewer .wipe{font-size:14px;font-weight:600}
+.viewer input{accent-color:var(--q);width:60%;min-width:0;max-width:600px;height:34px;flex:1;cursor:ew-resize}
+.viewer output{min-width:56px;text-align:center;font-weight:700}
+.viewer small{color:#c6cddd;text-align:center}
+@media(max-height:500px){.viewer[open]{padding:6px;gap:4px}.viewer small{display:none}}
+@media print{.zoomPhoto,.viewer[open]{display:none!important}}
 </style>
 <header><div><div class="brand"><svg aria-hidden="true" width="36" height="36" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none"><g stroke="#f2b705"><path d="M27 27l9 9" stroke-width="6" stroke-linecap="round"/><circle cx="17" cy="17" r="14.5" stroke-width="3.5" fill="#1b2333"/></g><path fill="white" d="M8 16.5 17 9l9 7.5v1.7h-2V25h-5v-6h-4v6h-5v-6.8H8Z"/></svg><span>Unit<span>Lens</span></span></div><nav id="nav" aria-label="Main"></nav><small id="saved">● Local workspace</small></div></header>
 <main><div class="hero"><div id="place"></div><div class="progress" id="progress"></div></div><div id="app"></div><footer class="muted">Saved in this browser. Use fictional data and permitted photos without people.</footer></main>
-<script src="data.js"></script><script src="record.js"></script><script src="model.js"></script><script src="vision.js"></script><script src="copilot.js"></script><script src="voice.js"></script><script src="sync.js"></script><script src="app.js"></script></html>
+<script src="data.js"></script><script src="record.js"></script><script src="model.js"></script><script src="vision.js"></script><script src="copilot.js"></script><script src="voice.js"></script><script src="sync.js"></script><script src="zoom.js"></script><script src="app.js"></script></html>
