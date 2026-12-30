@@ -73,6 +73,11 @@ function validDetail(d){
   [d.before,d.after].every(s=>typeof s==='string' && s.length<=500000 &&
    /^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]*={0,2}$/.test(s));
 }
+// True when most of the longer words in one description also appear in the other.
+function repeats(text,earlier){
+ const words=t=>new Set(t.toLowerCase().match(/[a-z]{4,}/g)||[]),now=words(text),old=words(earlier);
+ return now.size>0&&[...now].filter(w=>old.has(w)).length>=now.size*.7;
+}
 async function inspectPair(ask,item,photos,detail,comparable){
  const moving=/\b(fans?|washers?|dryers?|washing machines?|dishwashers?|taps?|faucets?|showers?|windows?|blinds?|curtains?)\b/i.test(item.name);
  const focus=checklists.find(([pattern])=>pattern.test(item.name))?.[1]||'breakage, marks or missing parts';
@@ -113,6 +118,9 @@ async function inspectPair(ask,item,photos,detail,comparable){
     findings.some(v=>v.condition==='unclear')||
     (!close&&findings[1].condition!=='visible defect')||
     (close&&detail.before===detail.after)))status='unclear';
+ // The model sometimes reports an old mark as new, repeating its own description of the move-in photo.
+ // Without a localized change between the photos, that is the same mark on both dates.
+ if(status==='new'&&(!close||detail.zone==='overlap')&&findings.every(v=>v.condition==='visible defect')&&repeats(finding,findings[0].description))status='existing';
  if(status==='unchanged'&&(findings.some(v=>v.condition==='unclear')||findings[1].condition==='visible defect'&&findings[0].condition!==findings[1].condition))status='unclear';
  // A crop may isolate a moving part or reflection and lose the context that explains it.
  // Verify ambiguous differences against the original views without suggesting a defect.

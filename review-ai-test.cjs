@@ -102,6 +102,18 @@ async function main(){
  })()`,{assert,document:{getElementById:id=>el[id]??={}},window:{scrollTo(){}},localStorage:{getItem(){},setItem(){}},
   fetch:async()=>({ok:true,json:async()=>({...answer,model:'test-ai',observation:'',uncertain:false,conflict:false})})});
  assert.ok(report([{item:'x',note:'a|b',expected:'Damage',ai:'Damage',backup:'none',reason:'r'}]).includes('AI: 1 of 1'));
+ // The same crack on both dates is not new, even when the model says so. Another mark, or a clean move-in photo, still counts.
+ const crack='A long, dark crack runs horizontally across the white wall';
+ const pair=(move,first,finding,detail)=>localAnalysis({id:2,a:5,note:'',before:'data:image/jpeg;base64,/9j/'+Math.random().toString(36).slice(2),after:'data:image/jpeg;base64,/9j/BBBB',comparable:true,detail},'qwen3.5:4b',async(u,o)=>{
+  const b=JSON.parse(o.body),need=b.format.required;let v;
+  if(need.includes('condition')){const before=b.messages[1].images[0]!=='/9j/BBBB';v={condition:before?move:'visible defect',description:before?first:crack}}
+  else if(need.includes('status'))v={comparison:'Compared',status:'new',finding};
+  else v={evidence:'e',verdict:'changed',kind:'physical',summary:'s',fits:'yes',change:''};
+  return Response.json({done:true,message:{content:JSON.stringify(v)}})});
+ assert.equal((await pair('visible defect',crack,crack)).visualStatus,'existing');
+ assert.equal((await pair('visible defect',crack,crack,{before:'data:image/jpeg;base64,/9j/CCCC',after:'data:image/jpeg;base64,/9j/DDDD',zone:'overlap'})).visualStatus,'existing');
+ assert.equal((await pair('visible defect',crack,'Fist-sized hole beside the window frame')).visualStatus,'new');
+ assert.equal((await pair('no obvious defect','Plain white wall',crack)).visualStatus,'new');
  // Something that is simply gone gets no label, unless the note explains it.
  const gone=note=>localAnalysis({id:3,a:1,note},'qwen3.5:4b',async(u,o)=>Response.json({done:true,message:{content:JSON.stringify({label:'Damage',reason:'Loss',question:'q'})}}));
  const lost=await gone('Alarm is gone, only the bracket is left');assert.equal(lost.label,null);assert.match(lost.reason,/nothing here shows why/);assert.match(lost.question,/maintenance records/);
