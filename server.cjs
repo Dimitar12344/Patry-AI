@@ -14,7 +14,7 @@ function itemFor(data){
   if(i.id!==data.id)throw Error('input');
   return i;
 }
-const assess = runInNewContext(read('model.js')+'\nassess');
+const {assess,unexplainedLoss,lossReason} = runInNewContext(read('model.js')+'\n({assess,unexplainedLoss,lossReason})');
 const model = process.env.OPENAI_MODEL || 'gpt-5.4-mini';
 const labels = ['Normal wear','Damage','Maintenance'];
 const fields = {
@@ -222,6 +222,8 @@ async function localAnalysis(data, name, send) {
       );
       if (better.question.trim()) result.question = better.question.trim();
     } catch {}
+    // A label needs a cause. The AI is not asked to guess one for an item that simply disappeared.
+    if (unexplainedLoss(note)) Object.assign(result,{label:null,uncertain:true,reason:lossReason,question:'Do the maintenance records show that it was removed for service or replacement?'});
   } else {
     const note=data.note.trim(),better=assessment.status==='Improved',same=assessment.status==='Same rating';
     if (!result.reason) result.reason = better

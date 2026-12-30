@@ -37,6 +37,8 @@ function combined(i,d){
  const t=assess(i,d),v=analyses[i.id];
  if(!v||!d||d.needsRating)return t;
  if(t.status==='Worse'){
+  // Also covers suggestions saved before this rule existed.
+  if(unexplainedLoss(d.note))return {...t,label:null,why:lossReason,uncertain:true,confidence:{level:'Low',reason:'Check the maintenance records before choosing a label.'},check:v.conflict};
   // Second check: a separate text matcher reads the note. Disagreement asks the manager to look closer.
   const second=localAdvice(i,d.note),match=second.label,other=match&&v.label&&match!==v.label?match:null;
   const confidence=evidenceConfidence(v,second,d.note,P[i.id+'b'],P[i.id+'a']);
@@ -104,7 +106,7 @@ async function analyzeAll(){
 function analysisSummary(){
  const worse=summary().all.filter(x=>x.status==='Worse');
  if(!worse.length)return '<p class="muted">No lower ratings to analyze.</p>';
- const suggested=worse.filter(x=>labels.includes(analyses[x.i.id]?.label)).length;
+ const suggested=worse.filter(x=>labels.includes(x.label)).length;
  const unclear=worse.length-suggested;
  return '<p class="muted">'+lens+' suggested '+suggested+' of '+worse.length+' labels.'+(unclear?' No clear suggestion for '+unclear+'.':'')+'</p>';
 }

@@ -637,6 +637,18 @@ function localAdvice(i,n){
  return {label:labels[k],uncertain:scores[k]<.3||k===1,why,question:follow};
 }
 
+// Rule from Dimitar12344: when something is simply gone, the note alone cannot show whether it was taken, broken or removed for service.
+// It does not apply when the note explains the loss, or when a surface such as paint has worn away.
+function unexplainedLoss(note){
+ const n=note||'';
+ if(!/\bmissing\b|\bgone\b|\b(?:was|were|been) removed\b|\bonly (?:the )?(?:mounting )?(?:bracket|mount|plate)\b/i.test(n))return false;
+ if(/\b(?:not|nothing|no|isn.t) (?:is )?(?:missing|gone)\b|\b(?:torn|ripped|pulled|snapped|broken|smashed|shattered|punched)\b/i.test(n))return false;
+ if(/\b(?:paint|finish|varnish|sheen|shine|colou?r|grout|caulk\w*|stain|smell|marks?)\b[^.,;]{0,25}\b(?:gone|missing|removed)\b/i.test(n))return false;
+ const unsure=/\b(?:unclear|unknown|unsure|not sure|don.t know|no record)\b/i.test(n);
+ return unsure||!/\b(?:service|servicing|repairs?|replac\w+|maintenance|landlord|building staff|tenant|took|stolen)\b/i.test(n)
+}
+const lossReason='It is gone, but nothing here shows why. It may have been removed for service.';
+
 </script><script>
 // A local screening aid for near-aligned views. No inference about cause or liability.
 const gridSize=128;
@@ -1073,6 +1085,8 @@ function combined(i,d){
  const t=assess(i,d),v=analyses[i.id];
  if(!v||!d||d.needsRating)return t;
  if(t.status==='Worse'){
+  // Also covers suggestions saved before this rule existed.
+  if(unexplainedLoss(d.note))return {...t,label:null,why:lossReason,uncertain:true,confidence:{level:'Low',reason:'Check the maintenance records before choosing a label.'},check:v.conflict};
   // Second check: a separate text matcher reads the note. Disagreement asks the manager to look closer.
   const second=localAdvice(i,d.note),match=second.label,other=match&&v.label&&match!==v.label?match:null;
   const confidence=evidenceConfidence(v,second,d.note,P[i.id+'b'],P[i.id+'a']);
@@ -1140,7 +1154,7 @@ async function analyzeAll(){
 function analysisSummary(){
  const worse=summary().all.filter(x=>x.status==='Worse');
  if(!worse.length)return '<p class="muted">No lower ratings to analyze.</p>';
- const suggested=worse.filter(x=>labels.includes(analyses[x.i.id]?.label)).length;
+ const suggested=worse.filter(x=>labels.includes(x.label)).length;
  const unclear=worse.length-suggested;
  return '<p class="muted">'+lens+' suggested '+suggested+' of '+worse.length+' labels.'+(unclear?' No clear suggestion for '+unclear+'.':'')+'</p>';
 }

@@ -61,3 +61,15 @@ function localAdvice(i,n){
  const [why,follow]=details?details.slice(2):context;
  return {label:labels[k],uncertain:scores[k]<.3||k===1,why,question:follow};
 }
+
+// Rule from Dimitar12344: when something is simply gone, the note alone cannot show whether it was taken, broken or removed for service.
+// It does not apply when the note explains the loss, or when a surface such as paint has worn away.
+function unexplainedLoss(note){
+ const n=note||'';
+ if(!/\bmissing\b|\bgone\b|\b(?:was|were|been) removed\b|\bonly (?:the )?(?:mounting )?(?:bracket|mount|plate)\b/i.test(n))return false;
+ if(/\b(?:not|nothing|no|isn.t) (?:is )?(?:missing|gone)\b|\b(?:torn|ripped|pulled|snapped|broken|smashed|shattered|punched)\b/i.test(n))return false;
+ if(/\b(?:paint|finish|varnish|sheen|shine|colou?r|grout|caulk\w*|stain|smell|marks?)\b[^.,;]{0,25}\b(?:gone|missing|removed)\b/i.test(n))return false;
+ const unsure=/\b(?:unclear|unknown|unsure|not sure|don.t know|no record)\b/i.test(n);
+ return unsure||!/\b(?:service|servicing|repairs?|replac\w+|maintenance|landlord|building staff|tenant|took|stolen)\b/i.test(n)
+}
+const lossReason='It is gone, but nothing here shows why. It may have been removed for service.';
