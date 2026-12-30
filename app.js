@@ -211,7 +211,12 @@ function say(t,d){
  if(t.status==='Same rating')return t.check?(d?.verified?'Rating confirmed':'New mark, same rating'):'No change';
  return {Pending:'Not checked yet',Worse:'Got worse',Improved:'Got better','Cannot compare':'Can’t compare'}[t.status]
 }
-const floor=r=>'f-'+(planArea[r]||'oth');
+// Each room has its own floor. A room with another name gets a floor that no other room is using.
+function floor(r){
+ if(planArea[r])return 'f-'+planArea[r];
+ const free=Object.values(planArea).filter(f=>!rooms.some(x=>planArea[x]===f));
+ return 'f-'+(free[rooms.filter(x=>!planArea[x]).indexOf(r)]||'oth')
+}
 const swatch=r=>`<i class="sw ${floor(r)}"></i>`;
 const tone=t=>t.risk?'danger':t.check||t.status==='Cannot compare'?'warn':'';
 // Five cells: what remains is filled, what was lost since move-in is hatched.
