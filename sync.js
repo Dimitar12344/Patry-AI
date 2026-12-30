@@ -32,6 +32,8 @@ async function exchange(){
  if(!link.on)return;
  if(link.busy){link.again=true;return}
  link.busy=true;
+ // Phones can freeze a request while the camera is open. Give up on it and send again, so nothing waits forever.
+ const stop=new AbortController();link.stop=stop;
  try{
   // Send in small parts so several photos never make one huge request.
   const changes={},sent=[];let size=0;
@@ -40,9 +42,10 @@ async function exchange(){
    if(sent.length&&size+text.length>2500000)break;
    changes[k]=readKey(k)??null;sent.push([k,text]);size+=text.length;
   }
-  const r=await fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json',...auth()},body:JSON.stringify({since:link.rev,changes})});
+  const wait=setTimeout(()=>stop.abort(),size>20000?30000:6000);
+  const r=await fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json',...auth()},body:JSON.stringify({since:link.rev,changes}),signal:stop.signal});
   if(!r.ok)throw Object.assign(Error('sync'),{status:r.status});
-  const v=await r.json();
+  const v=await r.json();clearTimeout(wait);
   for(const [k,text] of sent)if(pack(k,readKey(k))===text)link.dirty.delete(k);
   let changed=false;
   if(v.session!==link.session){
@@ -124,3 +127,8 @@ async function startLink(){
   if(v.on){link.session=v.session;await beginLink(false)}else{link.dirty.clear();remember()}
  }catch{}
 }
+// Back from the camera or another app: drop any frozen request and sync right away.
+document.addEventListener?.('visibilitychange',()=>{
+ if(document.hidden||!link.on)return;
+ if(link.busy){link.again=true;link.stop?.abort()}else exchange()
+});
