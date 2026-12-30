@@ -1288,16 +1288,24 @@ function keep(){
  catch{$('saved').textContent='Storage full · unsaved';return false}return true
 }
 function save(){const ok=keep();if(ok)share();return ok}
-// One thing at a time: the open item in a room, the item under review, and the report section on screen.
-let openItem=null,current=null,stay=null,listOpen=false,part='summary',reportRoom=0;
+// What is on screen: the open items in a room, the item under review, and the report section on screen.
+let openItems=null,current=null,stay=null,listOpen=false,part='summary',reportRoom=0;
 const toStart=el=>el?.scrollIntoView?.({block:'start'});
 function go(p,r=room,id){
  page=p;room=r;listOpen=false;stay=null;
- if(p===0)openItem=id||null;
+ if(p===0)openItems=id?[id]:null;
  if(p===1&&id)current=id;
  render();window.scrollTo(0,0);if(id)toStart($('i'+id))
 }
-function toggle(id){openItem=openItem===id?0:id;render();toStart($('i'+id))}
+// Items stay open until they are closed, so two or more can be compared.
+function toggle(id){
+ const opening=!openItems.includes(id);
+ openItems=opening?[...openItems,id]:openItems.filter(x=>x!==id);
+ render();
+ // Move the page as little as possible, so the items being compared stay on screen.
+ if(opening)$('i'+id)?.scrollIntoView?.({block:openItems.length>1?'nearest':'start'})
+}
+function closeAll(){openItems=[];render();window.scrollTo(0,0)}
 function pick(id){current=id;stay=null;listOpen=false;render();toStart($('pane'))}
 function showPart(p,r=reportRoom){part=p;reportRoom=r;render();toStart($('tabs'))}
 function update(id,changes){
@@ -1398,7 +1406,7 @@ function scale(b,a){
  return `<span class="scale" role="img" aria-label="${text}">${[1,2,3,4,5].map(n=>`<i class="${a&&b?n<=Math.min(a,b)?'f':n<=b?'lost':n<=a?'gain':'':n<=(b||0)?'f':''}"></i>`).join('')}</span>`
 }
 function editor(i){
- const id=i.id,d=D[id],t=combined(i,d),open=openItem===id;
+ const id=i.id,d=D[id],t=combined(i,d),open=openItems.includes(id);
  return `<article id="i${id}" class="item edge ${d&&!d.needsRating?'rate'+(d.a||0):''} ${open?'open':''}"><div class="itemhead" onclick="toggle(${id})"><button class="fold" aria-expanded="${open}" aria-controls="body${id}">${i.name}</button>${!open&&d&&!d.needsRating&&d.a?scale(i.b,d.a):''}<span class="tag ${tone(t)||(d?.needsRating?'warn':d?'soft':'')}">${say(t,d)}</span></div><div class="itembody" id="body${id}">
  <div class="baseline"><span>At move-in</span>${scale(i.b)}<b>${mark(i.b)}</b><small>${i.bn?i.bn+'. ':''}${/year/.test(i.age)?i.age+' old':i.age}.</small></div>
  <div class="ask">How is it now?</div><div class="rating">${[1,2,3,4,5,null].map(v=>`<button class="r${v||0} ${d?.a===v&&!d?.needsRating?'on':''}" onclick="update(${id},{a:${v},note:$('note${id}').value})">${v?v+'<small>'+words[v]+'</small>':'–<small>Not rated</small>'}</button>`).join('')}</div>
@@ -1552,10 +1560,10 @@ function render(){
  if(!page){
  const last=room===rooms.length-1,here=group(room);
  // Open the first item that still needs a rating.
- if(openItem!==0&&!here.some(i=>i.id===openItem))openItem=(here.find(i=>!D[i.id]||D[i.id].needsRating)||here[0]).id;
- $('app').innerHTML=`<div class="grid"><div class="rooms" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="roomhead ${floor(rooms[room])}"><h2>${rooms[room]}</h2><button class="dictate" onclick="openVoice()">Dictate notes</button></div>
+ if(!openItems)openItems=[(here.find(i=>!D[i.id]||D[i.id].needsRating)||here[0]).id];
+ $('app').innerHTML=`<div class="grid"><div class="rooms" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="roomhead ${floor(rooms[room])}"><h2>${rooms[room]}</h2>${openItems.length>1?'<button class="dictate" onclick="closeAll()">Close all</button>':''}<button class="dictate" onclick="openVoice()">Dictate notes</button></div>
  ${aiState.provider&&!aiState.ready?'<p class="notice">'+esc(aiState.message)+'</p>':''}
- ${group(room).map(editor).join('')}<div class="row steps ${openItem===here.at(-1).id||!openItem?'':'later'}"><button ${room?'':'disabled'} onclick="go(0,${room-1})">Previous</button><button class="primary" onclick="${last?'go(1)':'go(0,'+(room+1)+')'}">${last?'Review changes':'Next: '+rooms[room+1]}</button></div></section>
+ ${group(room).map(editor).join('')}<div class="row steps ${openItems.includes(here.at(-1).id)||!openItems.length?'':'later'}"><button ${room?'':'disabled'} onclick="go(0,${room-1})">Previous</button><button class="primary" onclick="${last?'go(1)':'go(0,'+(room+1)+')'}">${last?'Review changes':'Next: '+rooms[room+1]}</button></div></section>
  <aside><details class="practice"><summary>Practice mode</summary><p class="muted">Fill untouched items outside this room from the sample Move-out sheet. Your entries stay intact.</p><button class="wide" onclick="example()">Fill other rooms</button><p class="muted">Load illustrative pairs for the countertop, fridge and stove, and dishwasher. Items with photos are skipped.</p><button class="wide" onclick="loadPracticePhotos()">Load kitchen photos</button><details><summary>Photo credits</summary>${practiceCredits()}</details></details></aside></div>`;refreshCounts();return
  }
  const {all,issues,pending,pairs}=summary(),report=page===2,left=items.length-count(items),conflicts=issues.filter(x=>x.check&&!x.d.verified).length;
