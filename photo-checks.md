@@ -86,4 +86,17 @@ A last set of prepared pairs, run on the real Qwen 3.5 4B with ratings of 4 on b
 
 In the first run Lens reported three old cracks as new, by repeating its own description of the move-in photo. The app now treats that as the same mark on both dates, unless the photos differ in one specific place. In every pair where an outline was drawn, it was on the damage. Two long cracks had no outline in the first run. The app now outlines a thin crack when it can and says so when it can't.
 
-This is a small, prepared set, so it does not show how accurate Lens is on real apartments. The crack photos come from the DeepCrack dataset, which allows non-commercial research use, and are not included in this project.
+### Final set
+
+Ten more prepared pairs, run once on the finished version. Nothing was changed afterwards.
+
+| Group | Result |
+|---|---|
+| New damage: a crack, scratches, a stain, a missing smoke alarm | 4 of 4 |
+| The same crack on both dates | 2 of 2 |
+| An old crack plus a new hole | 1 of 1 |
+| Nothing changed, only light and framing | 1 of 3 |
+
+Both misses were false alarms. Lens pointed to a small dark mark on an unchanged smoke alarm and on an unchanged floor seam. We measured whether a stricter filter could remove them. It would have come too close to hiding the real wall damage in our own inspection, so we left it. When the ratings are equal, a false alarm shows "Check this rating" and no label, so a person looks again.
+
+These are small, prepared sets, so they do not show how accurate Lens is on real apartments. The crack photos come from the DeepCrack dataset, which allows non-commercial research use, and are not included in this project.
