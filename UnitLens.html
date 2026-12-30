@@ -574,7 +574,7 @@ async function readMoveIn(buffer){
 
 </script><script>
 const labels=['Normal wear','Damage','Maintenance'];
-// Small text matcher. It never labels an item: it only double-checks the AI's label (see combined in copilot.js).
+// Double-check model output and provide provisional suggestions when the model abstains.
 const examples=[
  ['minor scuffs around hooks','tiny nail holes from hanging pictures','light scratches on surface','faded grout and discolouration','dull patch from repeated use','worn thin in high traffic walkway','ordinary fading from age','small marks and scuffs'],
  ['burn mark','scorched melted surface','snapped slats broken off','door torn off missing hardware','impact dents or deep gouges','punched hole fist sized hole','pulled out leaving large holes','chipped edge after impact','missing alarm removed bracket left behind','shattered glass cracked from impact'],
@@ -647,7 +647,26 @@ function unexplainedLoss(note){
  const unsure=/\b(?:unclear|unknown|unsure|not sure|don.t know|no record)\b/i.test(n);
  return unsure||!/\b(?:service|servicing|repairs?|replac\w+|maintenance|landlord|building staff|tenant|took|stolen)\b/i.test(n)
 }
-const lossReason='It is gone, but nothing here shows why. It may have been removed for service.';
+
+// Apply the same policy to both providers and previously saved checks.
+// Suggestions never replace a manager's recorded decision.
+function suggest(i,d,v){
+ if(!i.b||!d.a||d.a>=i.b||d.needsRating)return v;
+ const note=(d.note||'').trim();
+ const provisional=(label,reason,question)=>({...v,label,uncertain:true,reason:'Provisional suggestion. '+reason,question});
+ if(unexplainedLoss(note))return provisional('Maintenance',
+  'The item needs checking or replacement. Its absence alone does not explain why it is gone.',
+  'Do the maintenance records show that it was removed for service or replacement?');
+ if(/\b(?:pulled|ripped|torn)\b[^.]{0,30}\b(?:out|off)\b/i.test(note)&&/\b(?:large|torn|gaping)\s+holes?\b/i.test(note)
+    &&!/\b(?:not|never|no|already|failed|faulty|loose|rotten|improperly)\b/i.test(note)&&note.toLowerCase()!==i.bn.trim().toLowerCase())
+  return provisional('Damage','The fitting pulled away and left large holes. This suggests more than ordinary wear, but the cause is unclear.',
+    'Was there excessive force, or did the anchors or installation fail?');
+ if(labels.includes(v.label))return v;
+ const match=localAdvice(i,note);
+ if(match.label&&!v.conflict&&v.visualStatus!=='existing')return provisional(match.label,match.why,match.question);
+ return provisional('Maintenance','The lower rating calls for an inspection. There is too little evidence to identify the cause.',
+  v.question||'What changed since move-in?');
+}
 
 </script><script>
 // A local screening aid for near-aligned views. No inference about cause or liability.
@@ -1082,15 +1101,14 @@ function confidenceBadge(value){
  return value?` <span class="conf ${value.level.toLowerCase()}">${value.level} confidence</span>`:''
 }
 function combined(i,d){
- const t=assess(i,d),v=analyses[i.id];
- if(!v||!d||d.needsRating)return t;
+ const t=assess(i,d),saved=analyses[i.id];
+ if(!saved||!d||d.needsRating)return t;
+ const v=suggest(i,d,saved);
  if(t.status==='Worse'){
-  // Also covers suggestions saved before this rule existed.
-  if(unexplainedLoss(d.note))return {...t,label:null,why:lossReason,uncertain:true,confidence:{level:'Low',reason:'Check the maintenance records before choosing a label.'},check:v.conflict};
   // Second check: a separate text matcher reads the note. Disagreement asks the manager to look closer.
-  const second=localAdvice(i,d.note),match=second.label,other=match&&v.label&&match!==v.label?match:null;
+  const second=unexplainedLoss(d.note)?{label:null}:localAdvice(i,d.note),match=second.label,other=match&&v.label&&match!==v.label?match:null;
   const confidence=evidenceConfidence(v,second,d.note,P[i.id+'b'],P[i.id+'a']);
-  Object.assign(t,{label:v.label,why:v.reason,uncertain:confidence.level==='Low',other,confidence})
+  Object.assign(t,{label:v.label,why:v.reason,question:v.question,uncertain:confidence.level==='Low',other,confidence})
  }
  if(v.conflict&&t.status!=='Cannot compare')t.check=true;
  return t;
@@ -1190,7 +1208,7 @@ function departurePlan(rows,photos){
      priority=Math.min(priority,2)
    }
    if(before!==after)reasons.push(before?'Missing move-out photo':'Missing move-in photo');
-   if(status==='Worse'&&!d.decision&&x.label===null)reasons.push('Clarify the cause');
+   if(status==='Worse'&&!d.decision&&x.uncertain)reasons.push('Clarify the cause');
    if(reasons.length)checks.push({i,reasons,priority});
    // Never turn a suggested classification into a manager-approved repair.
    if(!risk&&!(status==='Worse'&&d.decision==='Maintenance'))continue;
@@ -1873,7 +1891,7 @@ const seen=v=>(v.observation||'').split('\n').filter(l=>l&&!l.startsWith('Check 
 // The suggestion in one line. Reasons and follow-up questions open on request.
 function hint(i){
  const d=D[i.id],t=combined(i,d),v=analyses[i.id];
- if(t.status==='Worse')return !v?'':`<div class="result"><b>${lens} ${t.label?'suggests: '+t.label:'isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+para(v.question,'Worth asking:')+seen(v))}</div>`;
+ if(t.status==='Worse')return !v?'':`<div class="result"><b>${lens} ${t.label?'suggests: '+t.label:'isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+para(t.question,'Worth asking:')+seen(v))}</div>`;
  const calm=t.status==='Improved'||t.status==='Same rating',open=t.check&&!d.verified;
  if(calm&&!d.needsRating&&(v||!t.check)){
   const title=open?(t.why?'Something new was noted':'Check this rating'):t.status==='Improved'?'Got better, no label needed':'Same as at move-in, no label needed';
@@ -1945,7 +1963,7 @@ function checkReviewPhotos(all){
  return pending.length;
 }
 function reviewCard(x){
- const {i,d,status,why:reason,label,check}=x,ask=analyses[x.i.id]?.question||x.question,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
+ const {i,d,status,why:reason,label,check}=x,ask=x.question||analyses[x.i.id]?.question,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
  let action='';
  if(status==='Worse')action=report?`<div class="verdict ${tint[d.decision]||''}"><b>Manager label · ${d.decision||'Awaiting review'}</b>${d.why&&d.decision&&d.decision!==label?`<p>${esc(d.why)}</p>`:''}</div>`
  :`${analyses[id]?`<div class="ai"><h4>What ${lens} suggests</h4><b>${label?label:'Not sure'}</b>${confidenceBadge(x.confidence)}

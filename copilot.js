@@ -34,15 +34,14 @@ function confidenceBadge(value){
  return value?` <span class="conf ${value.level.toLowerCase()}">${value.level} confidence</span>`:''
 }
 function combined(i,d){
- const t=assess(i,d),v=analyses[i.id];
- if(!v||!d||d.needsRating)return t;
+ const t=assess(i,d),saved=analyses[i.id];
+ if(!saved||!d||d.needsRating)return t;
+ const v=suggest(i,d,saved);
  if(t.status==='Worse'){
-  // Also covers suggestions saved before this rule existed.
-  if(unexplainedLoss(d.note))return {...t,label:null,why:lossReason,uncertain:true,confidence:{level:'Low',reason:'Check the maintenance records before choosing a label.'},check:v.conflict};
   // Second check: a separate text matcher reads the note. Disagreement asks the manager to look closer.
-  const second=localAdvice(i,d.note),match=second.label,other=match&&v.label&&match!==v.label?match:null;
+  const second=unexplainedLoss(d.note)?{label:null}:localAdvice(i,d.note),match=second.label,other=match&&v.label&&match!==v.label?match:null;
   const confidence=evidenceConfidence(v,second,d.note,P[i.id+'b'],P[i.id+'a']);
-  Object.assign(t,{label:v.label,why:v.reason,uncertain:confidence.level==='Low',other,confidence})
+  Object.assign(t,{label:v.label,why:v.reason,question:v.question,uncertain:confidence.level==='Low',other,confidence})
  }
  if(v.conflict&&t.status!=='Cannot compare')t.check=true;
  return t;
@@ -142,7 +141,7 @@ function departurePlan(rows,photos){
      priority=Math.min(priority,2)
    }
    if(before!==after)reasons.push(before?'Missing move-out photo':'Missing move-in photo');
-   if(status==='Worse'&&!d.decision&&x.label===null)reasons.push('Clarify the cause');
+   if(status==='Worse'&&!d.decision&&x.uncertain)reasons.push('Clarify the cause');
    if(reasons.length)checks.push({i,reasons,priority});
    // Never turn a suggested classification into a manager-approved repair.
    if(!risk&&!(status==='Worse'&&d.decision==='Maintenance'))continue;

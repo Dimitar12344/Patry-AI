@@ -61,8 +61,8 @@ async function main(){
   assert.ok($('app').innerHTML.includes('Second check says Normal wear'));
   assert.ok(!$('app').innerHTML.includes('test-ai'));go(3);assert.ok($('app').innerHTML.includes('It uses test-ai'));go(1);
   // The stub answers Damage every time, but the missing alarm has no known cause.
-  assert.equal(combined(items[2],D[3]).label,null);assert.equal(combined(items[8],D[9]).label,'Damage');
-  assert.match(analyzePanel(),/17 of 18/);
+  assert.equal(combined(items[2],D[3]).label,'Maintenance');assert.equal(combined(items[8],D[9]).label,'Damage');
+  assert.match(analyzePanel(),/18 of 18/);
   assert.match(hint(items[1]),/Low confidence/);
   assert.match($('app').innerHTML,/Low confidence/);
   const pred={label:'Maintenance',uncertain:false},same={...pred};
@@ -78,8 +78,14 @@ async function main(){
   go(2);assert.doesNotMatch($('app').innerHTML,/High confidence|Low confidence|Medium confidence/);go(1);
   analyses[2].label=null;
   aiState.model='different-model';
-  assert.match(analyzePanel(),/16 of 18/);
-  assert.match(analyzePanel(),/No clear suggestion for 2/);
+  assert.match(analyzePanel(),/18 of 18/);
+  assert.equal(combined(items[1],D[2]).confidence.level,'Low');
+  analyses[17].label=null;
+  assert.match(hint(items[16]),/suggests: Damage/);
+  assert.match(hint(items[16]),/Low confidence/);
+  assert.match(hint(items[16]),/anchors/);
+  assert.equal(analyses[17].label,null);
+  assert.ok(!D[17].decision);
   assert.doesNotMatch(analyzePanel(),/different-model/);
   update(2,{a:4,note:'Edited after the run'});
   assert.equal(analyses[2],undefined);
@@ -87,9 +93,9 @@ async function main(){
  })()`,{assert,document:{getElementById:id=>el[id]??={}},window:{scrollTo(){}},localStorage:{getItem(){},setItem(){}},
   fetch:async()=>({ok:true,json:async()=>({...answer,model:'test-ai',observation:'',uncertain:false,conflict:false})})});
  assert.ok(report([{item:'x',note:'a|b',expected:'Damage',ai:'Damage',backup:'none',reason:'r'}]).includes('AI: 1 of 1'));
- // Something that is simply gone gets no label, unless the note explains it.
+ // Unexplained absence needs a provisional maintenance check.
  const gone=note=>localAnalysis({id:3,a:1,note},'qwen3.5:4b',async(u,o)=>Response.json({done:true,message:{content:JSON.stringify({label:'Damage',reason:'Loss',question:'q'})}}));
- const lost=await gone('Alarm is gone, only the bracket is left');assert.equal(lost.label,null);assert.match(lost.reason,/nothing here shows why/);assert.match(lost.question,/maintenance records/);
+ const lost=await gone('Alarm is gone, only the bracket is left');assert.equal(lost.label,'Maintenance');assert.equal(lost.uncertain,true);assert.match(lost.reason,/absence alone/);assert.match(lost.question,/maintenance records/);
  assert.equal((await gone('Alarm smashed, only the bracket is left')).label,'Damage');
  assert.equal((await gone('Alarm was removed by building staff for replacement')).label,'Damage');
  assert.equal(cases.length,12);

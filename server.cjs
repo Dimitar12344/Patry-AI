@@ -14,7 +14,7 @@ function itemFor(data){
   if(i.id!==data.id)throw Error('input');
   return i;
 }
-const {assess,unexplainedLoss,lossReason} = runInNewContext(read('model.js')+'\n({assess,unexplainedLoss,lossReason})');
+const {assess,suggest} = runInNewContext(read('model.js')+'\n({assess,suggest})');
 const model = process.env.OPENAI_MODEL || 'gpt-5.4-mini';
 const labels = ['Normal wear','Damage','Maintenance'];
 const fields = {
@@ -52,8 +52,8 @@ function validate(result,data,source=model){
     ||!v.reason.trim()||![...labels,'Unclassified'].includes(v.label))throw Error('invalid');
   const b=itemFor(data).b;
   const label=b&&data.a&&data.a<b&&labels.includes(v.label)?v.label:null;
-  return {model:source,label,reason:v.reason,observation:v.observation,question:v.question,
-    uncertain:v.uncertain||(!label&&!!data.a&&data.a<b),conflict:v.conflict};
+  return suggest(itemFor(data),data,{model:source,label,reason:v.reason,observation:v.observation,question:v.question,
+    uncertain:v.uncertain||(!label&&!!data.a&&data.a<b),conflict:v.conflict});
 }
 const localURL='http://127.0.0.1:11434/api/';
 const defaultLocalModel='qwen3.5:4b';
@@ -200,7 +200,7 @@ async function localAnalysis(data, name, send) {
     if (!change && (!note || note.toLowerCase()===item.bn.trim().toLowerCase())) {
       result.reason = 'The lower rating needs supporting evidence.';
       result.question = 'What changed since move-in?';
-      return result;
+      return suggest(item,data,result);
     }
     const evidence = {moveInNote:item.bn, moveOutNote:note, possiblePhotoChange:change};
     const decision = await ask(
@@ -222,8 +222,6 @@ async function localAnalysis(data, name, send) {
       );
       if (better.question.trim()) result.question = better.question.trim();
     } catch {}
-    // A label needs a cause. The AI is not asked to guess one for an item that simply disappeared.
-    if (unexplainedLoss(note)) Object.assign(result,{label:null,uncertain:true,reason:lossReason,question:'Do the maintenance records show that it was removed for service or replacement?'});
   } else {
     const note=data.note.trim(),better=assessment.status==='Improved',same=assessment.status==='Same rating';
     if (!result.reason) result.reason = better
@@ -245,7 +243,7 @@ async function localAnalysis(data, name, send) {
       result.question = 'What condition can you verify in person before scoring this item?';
     }
   }
-  return result;
+  return suggest(item,data,result);
 }
 function server(key=process.env.OPENAI_API_KEY,send=fetch,local=process.env.UNITLENS_LOCAL_MODEL,phonePort=4179,phoneIps){
  if(local&&!localModels.includes(local))throw Error('Choose a local model from '+localModels.join(', '));

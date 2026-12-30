@@ -1,5 +1,5 @@
 const labels=['Normal wear','Damage','Maintenance'];
-// Small text matcher. It never labels an item: it only double-checks the AI's label (see combined in copilot.js).
+// Double-check model output and provide provisional suggestions when the model abstains.
 const examples=[
  ['minor scuffs around hooks','tiny nail holes from hanging pictures','light scratches on surface','faded grout and discolouration','dull patch from repeated use','worn thin in high traffic walkway','ordinary fading from age','small marks and scuffs'],
  ['burn mark','scorched melted surface','snapped slats broken off','door torn off missing hardware','impact dents or deep gouges','punched hole fist sized hole','pulled out leaving large holes','chipped edge after impact','missing alarm removed bracket left behind','shattered glass cracked from impact'],
@@ -72,4 +72,23 @@ function unexplainedLoss(note){
  const unsure=/\b(?:unclear|unknown|unsure|not sure|don.t know|no record)\b/i.test(n);
  return unsure||!/\b(?:service|servicing|repairs?|replac\w+|maintenance|landlord|building staff|tenant|took|stolen)\b/i.test(n)
 }
-const lossReason='It is gone, but nothing here shows why. It may have been removed for service.';
+
+// Apply the same policy to both providers and previously saved checks.
+// Suggestions never replace a manager's recorded decision.
+function suggest(i,d,v){
+ if(!i.b||!d.a||d.a>=i.b||d.needsRating)return v;
+ const note=(d.note||'').trim();
+ const provisional=(label,reason,question)=>({...v,label,uncertain:true,reason:'Provisional suggestion. '+reason,question});
+ if(unexplainedLoss(note))return provisional('Maintenance',
+  'The item needs checking or replacement. Its absence alone does not explain why it is gone.',
+  'Do the maintenance records show that it was removed for service or replacement?');
+ if(/\b(?:pulled|ripped|torn)\b[^.]{0,30}\b(?:out|off)\b/i.test(note)&&/\b(?:large|torn|gaping)\s+holes?\b/i.test(note)
+    &&!/\b(?:not|never|no|already|failed|faulty|loose|rotten|improperly)\b/i.test(note)&&note.toLowerCase()!==i.bn.trim().toLowerCase())
+  return provisional('Damage','The fitting pulled away and left large holes. This suggests more than ordinary wear, but the cause is unclear.',
+    'Was there excessive force, or did the anchors or installation fail?');
+ if(labels.includes(v.label))return v;
+ const match=localAdvice(i,note);
+ if(match.label&&!v.conflict&&v.visualStatus!=='existing')return provisional(match.label,match.why,match.question);
+ return provisional('Maintenance','The lower rating calls for an inspection. There is too little evidence to identify the cause.',
+  v.question||'What changed since move-in?');
+}
