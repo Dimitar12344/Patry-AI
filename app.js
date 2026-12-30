@@ -347,7 +347,7 @@ function short(x){
  return {Improved:'Better','Cannot compare':'Can’t compare'}[x.status]||'Same'
 }
 const hasPhoto=x=>!!(P[x.i.id+'a']||P[x.i.id+'b']);
-const plainRow=x=>`<div class="plain" data-item="${x.i.id}"><span><b>${x.i.name}</b> <small>${x.i.room}</small></span><span>${score(x.i.b)} → ${x.d&&!x.d.needsRating?score(x.d.a):'–'}</span></div>`;
+const plainRow=x=>`<div class="plain" data-item="${x.i.id}"><span><b>${x.i.name}</b> <small class="where-room">${x.i.room}</small>${x.i.bn||x.d?.note?`<small class="notes">${x.i.bn||'No note'} → ${esc(x.d?.note)||'No note'}</small>`:''}</span><span>${score(x.i.b)} → ${x.d&&!x.d.needsRating?score(x.d.a):'–'}</span></div>`;
 // Changes first, unsafe items at the top. The order does not depend on decisions, so cards stay put while labelling.
 function sections(all){
  const worse=all.filter(x=>x.status==='Worse');
