@@ -1,0 +1,17 @@
+[
+ {"id": 9, "a": 3, "note": "Finish rubbed thin around the handles from years of opening and closing.", "expected": "Normal wear", "type": "Normal wear"},
+ {"id": 1, "a": 4, "note": "Metal around the keyhole has gone dull, with faint scratches from keys.", "expected": "Normal wear", "type": "Normal wear"},
+ {"id": 24, "a": 4, "note": "Lettering on the control buttons has faded, everything still works.", "expected": "Normal wear", "type": "Normal wear"},
+ {"id": 14, "a": 2, "note": "Two tiles at shoulder height cracked in a star shape.", "expected": "Damage", "type": "Damage"},
+ {"id": 21, "a": 2, "note": "Rod bent in the middle and one bracket ripped out of the wall.", "expected": "Damage", "type": "Damage"},
+ {"id": 10, "a": 3, "note": "Glass shelf inside the fridge snapped in two.", "expected": "Damage", "type": "Damage"},
+ {"id": 24, "a": 3, "note": "Dryer runs a full cycle but the clothes come out damp.", "expected": "Maintenance", "type": "Maintenance"},
+ {"id": 23, "a": 3, "note": "Latch is jammed, so the window will not lock.", "expected": "Maintenance", "type": "Maintenance"},
+ {"id": 13, "a": 2, "note": "Floor feels spongy beside the dishwasher and the edge is lifting from water underneath.", "expected": "Maintenance", "type": "Maintenance"},
+ {"id": 26, "a": 3, "note": "Small crack by the door, same as at move-in. Nothing new.", "expected": "Not sure", "type": "Pre-existing"},
+ {"id": 8, "a": 2, "note": "Light scratches that were already recorded at move-in, no other change.", "expected": "Not sure", "type": "Pre-existing"},
+ {"id": 17, "a": 1, "note": "Towel bar is gone.", "expected": "Not sure", "type": "Uncertain"},
+ {"id": 5, "a": 3, "note": "Looks a bit different from before, could not tell what changed.", "expected": "Not sure", "type": "Uncertain"},
+ {"id": 11, "a": 2, "note": "Tap leaks all the time. Tap is completely dry and has never leaked.", "expected": "Not sure", "type": "Contradictory"},
+ {"id": 20, "a": 2, "note": "Door is in perfect condition with no marks and closes properly.", "expected": "Not sure", "type": "Contradictory"}
+]
