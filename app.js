@@ -1,4 +1,17 @@
-const $=s=>document.getElementById(s),rooms=[...new Set(items.map(i=>i.room))],sampleItems=[...items],pages=[[3,'Overview'],[0,'Walk through'],[1,'Review'],[2,'Report'],[4,'About UnitLens']];
+const $=s=>document.getElementById(s),rooms=[...new Set(items.map(i=>i.room))],sampleItems=[...items];
+const pages=[
+ [3,'Overview','M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
+ [0,'Walk through','M4 21h16 M6 21V4l11-2v19 M14 12h.1'],
+ [1,'Review','M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3 M9 3h6v4H9z M8 14l3 3 5-6'],
+ [2,'Report','M14 2H5v20h14V7z M14 2v6h5 M9 12h6 M9 16h6'],
+ [4,'About UnitLens','M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M11 11h1v6 M10.5 17h3 M12 7v.25']
+];
+function navButton([id,label,path]){
+ const active=page===id;
+ return `<button class="${active?'on':''}" onclick="go(${id})" aria-label="${label}"${active?' aria-current="page"':''}>
+  <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>
+  <span>${id===4?'About<span> UnitLens</span>':label}</span></button>`
+}
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const key='unitlens210-v1';
 let state={records:{},photos:{}},page=3,room=0,only=false;
@@ -397,7 +410,8 @@ function overview(){
  ${rooms.map((r,j)=>`<div class="room"><h3 class="${floor(r)}"><span>${r}</span></h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div>${aiState.ready?`<p class="muted">AI labels by ${esc(aiState.model)}, ${aiState.provider==='openai'?'through OpenAI':'running on '+(link.phone?'your':'this')+' computer'}. Your notes and photos ${aiState.provider==='openai'?'are sent to OpenAI when you ask for a label':'stay with you'}.</p>`:''}</div></section>`
 }
 function render(){
- progress();$('place').innerHTML=`<h1>${esc(home().name)}</h1><div class="muted">Move-in ${day(home().moveIn)}. Move-out ${day(home().moveOut)}.</div>`;document.title=home().name;$('nav').innerHTML=pages.map(([p,t])=>`<button class="${page===p?'on':''}" onclick="go(${p})" aria-label="${t}"${page===p?' aria-current="page"':''}>${p===4?'About<span> UnitLens</span>':t}</button>`).join('');
+ progress();$('place').innerHTML=`<h1>${esc(home().name)}</h1><div class="muted">Move-in ${day(home().moveIn)}. Move-out ${day(home().moveOut)}.</div>`;document.title=home().name;
+ $('nav').innerHTML=pages.map(navButton).join('');
  if(page===4){$('app').innerHTML=about();return}
  if(page===3){$('app').innerHTML=overview();return}
  if(!page){

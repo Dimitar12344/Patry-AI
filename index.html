@@ -1,4 +1,5 @@
 <!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>UnitLens</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%20fill%3D%22none%22%3E%3Cg%20stroke%3D%22%23f2b705%22%3E%3Cpath%20d%3D%22M27%2027l9%209%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2217%22%20r%3D%2214.5%22%20stroke-width%3D%223.5%22%20fill%3D%22%231b2333%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M8%2016.5%2017%209l9%207.5v1.7h-2V25h-5v-6h-4v6h-5v-6.8H8Z%22%2F%3E%3C%2Fsvg%3E">
 <style>
 @font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--ink:#1b2333;--soft:#5a6478;--line:#d5d9e0;--wall:#1b2333;--floor:#eceef1;--paper:#fff;--blue:#2447c5;--blue-t:#e9edfb;--wear:#22756f;--wear-t:#dff0ee;--dmg:#b8322a;--dmg-t:#fbe6e3;--mnt:#a85b00;--mnt-t:#fdeccf;--q:#f2b705}
@@ -87,9 +88,29 @@ main:has(.about)>.hero{display:none}
 .guide li{border-top:2px solid var(--line);padding-top:14px;counter-increment:step}
 .guide li h3:before{content:counter(step) ". ";color:var(--blue)}
 .guide p{max-width:78ch;color:var(--soft)}
-@media(max-width:960px){#nav span{display:none}#nav button{padding-inline:7px}.about .band{grid-template-columns:1fr;gap:24px;padding:28px 0}.guide ol{grid-template-columns:1fr;gap:12px}}
-@media(max-width:800px){header>div{flex-wrap:wrap;gap:0 10px;padding-top:8px}#nav{order:3;width:100%}#nav button{padding:10px 1px;flex:auto;font-size:clamp(12px,3.65vw,15px)}.case{padding:16px}.about .big{font-size:15px;padding:12px}}
+@media(max-width:960px){.about .band{grid-template-columns:1fr;gap:24px;padding:28px 0}.guide ol{grid-template-columns:1fr;gap:12px}}
+@media(max-width:800px){.case{padding:16px}.about .big{font-size:15px;padding:12px}}
+
+.brand{display:flex;align-items:center;gap:9px;letter-spacing:-.8px;font-size:22px}
+.brand span span,#nav .on svg{color:var(--q)}
+#nav button{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;padding-inline:12px}
+#nav svg{flex:none}
+@media(max-width:1100px){
+ header>div{gap:14px}#nav button{padding-inline:7px}#nav span span{display:none}
+}
+@media(max-width:960px){
+ header>div{flex-wrap:wrap;gap:3px 10px;padding-top:8px}
+ .brand{font-size:19px;gap:7px}.brand svg{width:29px;height:29px}
+ #nav{order:3;width:100%;gap:0}
+ #nav button{padding:9px 0;flex:1 0 auto;font-size:14px}
+ .item,.pane,.tabs,#record,.case{scroll-margin-top:108px}
+ .list{top:96px;max-height:calc(100vh - 112px)}
+}
+@media(max-width:600px){
+ #nav button{flex-direction:column;gap:4px;padding:5px 0 7px;font-size:clamp(11px,3.15vw,14px)}
+ #saved{font-size:12px}
+}
 </style>
-<header><div><div class="brand">UnitLens</div><nav id="nav"></nav><small id="saved">● Local workspace</small></div></header>
+<header><div><div class="brand"><svg aria-hidden="true" width="36" height="36" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none"><g stroke="#f2b705"><path d="M27 27l9 9" stroke-width="6" stroke-linecap="round"/><circle cx="17" cy="17" r="14.5" stroke-width="3.5" fill="#1b2333"/></g><path fill="white" d="M8 16.5 17 9l9 7.5v1.7h-2V25h-5v-6h-4v6h-5v-6.8H8Z"/></svg><span>Unit<span>Lens</span></span></div><nav id="nav" aria-label="Main"></nav><small id="saved">● Local workspace</small></div></header>
 <main><div class="hero"><div id="place"></div><div class="progress" id="progress"></div></div><div id="app"></div><footer class="muted">Saved in this browser. Use fictional data and permitted photos without people.</footer></main>
 <script src="data.js"></script><script src="record.js"></script><script src="model.js"></script><script src="vision.js"></script><script src="copilot.js"></script><script src="voice.js"></script><script src="sync.js"></script><script src="app.js"></script></html>
