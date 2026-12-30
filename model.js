@@ -66,7 +66,8 @@ function localAdvice(i,n){
 // It does not apply when the note explains the loss, or when a surface such as paint has worn away.
 function unexplainedLoss(note){
  const n=note||'';
- if(!/\bmissing\b|\bgone\b|\b(?:was|were|been) removed\b|\bonly (?:the )?(?:mounting )?(?:bracket|mount|plate)\b/i.test(n))return false;
+ // "Gone dull" or "gone yellow" describes a change, not a missing item.
+ if(!/\bmissing\b|\bgone\b(?=\s*(?:$|[.,;:!?)]|(?:and|but|with|from|since|now|only|when|because|after|at|so)\b))|\b(?:was|were|been) removed\b|\bonly (?:the )?(?:mounting )?(?:bracket|mount|plate)\b/i.test(n))return false;
  if(/\b(?:not|nothing|no|isn.t) (?:is )?(?:missing|gone)\b|\b(?:torn|ripped|pulled|snapped|broken|smashed|shattered|punched)\b/i.test(n))return false;
  if(/\b(?:paint|finish|varnish|sheen|shine|colou?r|grout|caulk\w*|stain|smell|marks?)\b[^.,;]{0,25}\b(?:gone|missing|removed)\b/i.test(n))return false;
  const unsure=/\b(?:unclear|unknown|unsure|not sure|don.t know|no record)\b/i.test(n);

@@ -99,6 +99,8 @@ async function main(){
  const gone=note=>localAnalysis({id:3,a:1,note},'qwen3.5:4b',async(u,o)=>Response.json({done:true,message:{content:JSON.stringify({label:'Damage',reason:'Loss',question:'q'})}}));
  const lost=await gone('Alarm is gone, only the bracket is left');assert.equal(lost.label,null);assert.match(lost.reason,/nothing here shows why/);assert.match(lost.question,/maintenance records/);
  assert.equal((await gone('Alarm smashed, only the bracket is left')).label,'Damage');
+ for(const n of ['Metal has gone dull','Plastic gone yellow and brittle','Hinge has gone rusty'])assert.equal((await gone(n)).label,'Damage',n);
+ for(const n of ['Alarm gone','It is completely gone with only a bracket','Alarm is gone and nobody knows why'])assert.equal((await gone(n)).label,null,n);
  assert.equal((await gone('Alarm was removed by building staff for replacement')).label,'Damage');
  assert.equal(cases.length,12);
  console.log('Batch labels, second check, retry and accuracy report passed with a simulated model.');
