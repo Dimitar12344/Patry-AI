@@ -1,4 +1,4 @@
-const $=s=>document.getElementById(s),rooms=[...new Set(items.map(i=>i.room))],sampleItems=[...items],pages=[[3,'Overview'],[0,'Walk through'],[1,'Review'],[2,'Report']];
+const $=s=>document.getElementById(s),rooms=[...new Set(items.map(i=>i.room))],sampleItems=[...items],pages=[[3,'Overview'],[0,'Walk through'],[1,'Review'],[2,'Report'],[4,'About UnitLens']];
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const key='unitlens210-v1';
 let state={records:{},photos:{}},page=3,room=0,only=false;
@@ -350,6 +350,42 @@ function floorPlan(all,inReport){
   return `<button class="${floor(r)}" style="grid-area:${planArea[r]||'auto'}" onclick="${inReport?`showPart('rooms',${j})`:`go(0,${j})`}"><b>${r}</b><small>${done===xs.length?'All '+xs.length+' checked':done+' of '+xs.length+' checked'}</small><span class="marks">${xs.map(x=>{const [c,t]=itemState(x);return `<i class="${c}" title="${x.i.name}: ${t}"></i>`}).join('')}</span></button>`}).join('')}</div>
  <p class="legend">${[['p','Not checked'],['s','No change or better'],['q','Needs you'],['wear','Normal wear'],['dmg','Damage'],['mnt','Maintenance'],['x','Can’t compare']].map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</p>`
 }
+function about(){
+ const next=items.find(i=>!D[i.id]||D[i.id].needsRating);
+ return `<section class="home about">
+ <div class="band"><div class="lead">
+ <h1>What is UnitLens?</h1>
+ <p>UnitLens helps property managers compare move-in and move-out inspections. See what changed in each room without sorting through separate notes and photos.</p>
+ <p>AI can suggest normal wear, damage or maintenance. You decide what goes in the report.</p>
+ <div class="flex wrap"><button class="primary big" onclick="tryDemo()">Try a Demo</button>
+ <button class="big" onclick="${next?jumpTo(next):'go(0,0)'}">${Object.keys(D).length?'Resume Inspection':'Start Inspection'}</button></div>
+ </div>
+ <article class="case" id="demo" aria-labelledby="caseTitle">
+ <small>Sample inspection · Kitchen</small><h2 id="caseTitle">Countertop</h2>
+ <div class="observation"><b>Move-in</b><strong>5 / 5</strong><p>Clean surface with no visible marks.</p></div>
+ <div class="observation"><b>Move-out</b><strong>3 / 5</strong><p>Round burn mark beside the stove.</p></div>
+ <div class="exampleAI"><b>Example AI suggestion · Damage</b><p>The move-in record shows no marks. A single burn suggests a specific incident.</p></div>
+ <div id="choices" hidden><h3>What would you report?</h3>
+ <div class="flex wrap">${Object.keys(tint).map(t=>`<button aria-pressed="false" onclick="demoChoice(this)">${t}</button>`).join('')}</div>
+ <p id="preview" role="status">Your choice only affects this demo.</p></div>
+ </article></div>
+ <div class="guide"><h2>How an inspection works</h2><ol>
+ <li><h3>Walk through each room</h3><p>Use the sample or import a move-in record from Excel on Overview. Rate each item and add notes or photos.</p></li>
+ <li><h3>Review changes</h3><p>Compare photos side by side. Ask for an AI suggestion, check its reasoning and choose your own label.</p></li>
+ <li><h3>Prepare the report</h3><p>Resolve missing ratings and open decisions, then print the report with your final labels.</p></li>
+ </ol><h2>Where does the data go?</h2>
+ <p>UnitLens saves the inspection in this browser. With local AI, Ollama processes notes and photos on the computer running UnitLens. A linked phone shares inspection data with that computer.</p>
+ <p>If you enable the optional OpenAI provider, requests for AI labels send notes and photos to OpenAI. You can also complete an inspection without AI.</p></div></section>`
+}
+function tryDemo(){
+ $('choices').hidden=false;
+ $('choices').querySelector('button').focus({preventScroll:true});
+ $('demo').scrollIntoView({block:'nearest'})
+}
+function demoChoice(button){
+ for(const option of $('choices').querySelectorAll('button'))option.setAttribute('aria-pressed',String(option===button));
+ $('preview').textContent='Sample report · Kitchen · Countertop · '+button.textContent+' — Round burn mark beside the stove.'
+}
 function overview(){
  const {all,pending}=summary(),n=count(items),next=all.find(x=>x.status==='Pending');
  const [label,action]=!n?['Start in the '+rooms[0].toLowerCase(),'go(0,0)']:next?['Continue in the '+next.i.room.toLowerCase(),jumpTo(next.i)]:pending.length?['Review '+pending.length+' changes','go(1)']:['Open the report','go(2)'];
@@ -361,7 +397,8 @@ function overview(){
  ${rooms.map((r,j)=>`<div class="room"><h3 class="${floor(r)}"><span>${r}</span></h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div>${aiState.ready?`<p class="muted">AI labels by ${esc(aiState.model)}, ${aiState.provider==='openai'?'through OpenAI':'running on '+(link.phone?'your':'this')+' computer'}. Your notes and photos ${aiState.provider==='openai'?'are sent to OpenAI when you ask for a label':'stay with you'}.</p>`:''}</div></section>`
 }
 function render(){
- progress();$('place').innerHTML=`<h1>${esc(home().name)}</h1><div class="muted">Move-in ${day(home().moveIn)}. Move-out ${day(home().moveOut)}.</div>`;document.title=home().name;$('nav').innerHTML=pages.map(([p,t])=>`<button class="${page===p?'on':''}" onclick="go(${p})">${t}</button>`).join('');
+ progress();$('place').innerHTML=`<h1>${esc(home().name)}</h1><div class="muted">Move-in ${day(home().moveIn)}. Move-out ${day(home().moveOut)}.</div>`;document.title=home().name;$('nav').innerHTML=pages.map(([p,t])=>`<button class="${page===p?'on':''}" onclick="go(${p})" aria-label="${t}"${page===p?' aria-current="page"':''}>${p===4?'About<span> UnitLens</span>':t}</button>`).join('');
+ if(page===4){$('app').innerHTML=about();return}
  if(page===3){$('app').innerHTML=overview();return}
  if(!page){
  const last=room===rooms.length-1,here=group(room);

@@ -8,6 +8,18 @@ const tests=async function(){
  for(const w of [320,390,768,1280]){
   const frame=document.querySelector('iframe');frame.width=w;
   const win=frame.contentWindow,doc=win.document,find=s=>doc.querySelector(s);
+  find('#nav button:last-child').click();
+  check(find('.about h1')?.textContent==='What is UnitLens?','About navigation');
+  find('.about .primary').click();
+  check(!find('#choices').hidden,'demo opens');
+  for(const button of doc.querySelectorAll('#choices button')){
+   button.click();
+   check(find('#preview').textContent.includes(button.textContent),'demo decision');
+  }
+  check(doc.documentElement.scrollWidth<=w,'About overflow '+w);
+  check(!localStorage.getItem(storageKey),'demo stays isolated');
+  find('.about .big:not(.primary)').click();
+  check(find('#i1'),'start inspection');
   for(let j=0;j<7;j++){
    win.go(0,j);
    check(doc.documentElement.scrollWidth<=w,'Overflow '+w+' '+j+' '+doc.documentElement.scrollWidth);
@@ -21,6 +33,15 @@ const tests=async function(){
  check(find('#i1 .rating .on')===null,'missing rating');
  find('#i1 .rating button:nth-child(5)').click();
  check(win.summary().all[0].status==='Same rating','confirm rating');
+ const beforeDemo=win.localStorage.getItem(storageKey);
+ win.go(4);
+ find('.about .primary').click();
+ find('#choices button').click();
+ check(beforeDemo===win.localStorage.getItem(storageKey),'demo preserves entries');
+ const resume=find('.about .big:not(.primary)');
+ check(resume.textContent==='Resume Inspection','resume shown');
+ resume.click();
+ check(find('#i2 .rating'),'resume at next item');
  find('#i2 .rating button:nth-child(4)').click();
  const note=find('#note2');note.value='A few small scuffs near the hooks';note.dispatchEvent(new win.Event('input'));
  find('#i3 .rating button').click();

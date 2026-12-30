@@ -72,6 +72,23 @@ textarea,.why,dialog select{width:100%;padding:11px;font:inherit;color:inherit;b
 .inbox .summary:empty{display:none}
 @media(max-width:730px){.item,.pane,.tabs{scroll-margin-top:92px}.itemhead{padding:14px 13px;gap:9px}.itemhead .scale{display:none}.itembody{padding:2px 13px 14px}.fold{font-size:16.5px}.split{display:block}.listbutton{display:block;width:100%;text-align:left;margin-bottom:12px;border-color:var(--ink)}.listbutton small{float:right;color:var(--blue);font-weight:650}.list{display:none;position:static;max-height:none;margin-bottom:14px}.list.open{display:block}.tabs button{flex:1;padding:11px 4px;font-size:14px}.steps small{display:none}.steps.later{position:static}}
 @media print{.tabs,.chips.always,.listbutton,.list{display:none!important}.part,.sheetroom{display:block}.roomhead{padding:8px 10px;margin:12px 0 7px;border-radius:5px;break-after:avoid;break-inside:avoid}.roomhead h2{font-size:15px}.roomhead small{font-size:11px}}
+
+main:has(.about)>.hero{display:none}
+.about .band{padding:48px 0;grid-template-columns:1fr 1fr}
+.about h1{font-size:clamp(34px,4vw,48px);letter-spacing:-1.3px}
+.case{background:white;color:var(--ink);border-radius:12px;padding:26px;scroll-margin-top:100px}
+.case small{font-weight:650;color:var(--blue)}.case h2{margin:4px 0 16px}
+.observation{border-top:1px solid var(--line);padding:12px 0}
+.observation strong{float:right;font-size:15px}.observation p,.case .exampleAI p{color:var(--soft);margin:3px 0 0}
+.exampleAI{background:var(--blue-t);padding:14px;border-radius:6px}
+#choices h3{margin:16px 0 10px}#choices button[aria-pressed=true]{background:var(--blue);color:white}
+#preview{font-size:14px;margin-top:12px}
+.guide{padding:34px 0}.guide ol{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;padding:0;margin:22px 0 32px;counter-reset:step}
+.guide li{border-top:2px solid var(--line);padding-top:14px;counter-increment:step}
+.guide li h3:before{content:counter(step) ". ";color:var(--blue)}
+.guide p{max-width:78ch;color:var(--soft)}
+@media(max-width:960px){#nav span{display:none}#nav button{padding-inline:7px}.about .band{grid-template-columns:1fr;gap:24px;padding:28px 0}.guide ol{grid-template-columns:1fr;gap:12px}}
+@media(max-width:800px){header>div{flex-wrap:wrap;gap:0 10px;padding-top:8px}#nav{order:3;width:100%}#nav button{padding:10px 1px;flex:auto;font-size:clamp(12px,3.65vw,15px)}.case{padding:16px}.about .big{font-size:15px;padding:12px}}
 </style>
 <header><div><div class="brand">UnitLens</div><nav id="nav"></nav><small id="saved">● Local workspace</small></div></header>
 <main><div class="hero"><div id="place"></div><div class="progress" id="progress"></div></div><div id="app"></div><footer class="muted">Saved in this browser. Use fictional data and permitted photos without people.</footer></main>
