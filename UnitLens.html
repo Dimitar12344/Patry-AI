@@ -2106,7 +2106,7 @@ function render(){
     return `<div class="sheetroom ${reportRoom===j?'cur':''}"><div class="roomhead ${floor(r)}">${roomArt(r)}<h2>${r}</h2><small>${k?k+' of '+xs.length+' got worse':'Nothing got worse'}</small></div>${cards.map(reviewCard).join('')}${plain.length?'<div class="panel">'+plain.map(plainRow).join('')+'</div>':''}</div>`}).join('')}${credits}`)}</section>`;return
  }
  // Keep the item on screen after a decision, so a reason can still be added.
- const shown=all.map(x=>flagged.find(f=>f.i.id===x.i.id)||x).filter(x=>only?x.i.id===stay||x.flags:x.status!=='Pending');
+ const shown=all.map(x=>flagged.find(f=>f.i.id===x.i.id)||x).filter(x=>only?x.i.id===stay||x.flags:x.status!=='Pending'||x.flags);
  // Grouped by room, like the walk through. Inside a room, changes come first.
  const list=rooms.map(r=>[r,sections(shown.filter(x=>x.i.room===r)).flatMap(s=>s[1])]).filter(s=>s[1].length),order=list.flatMap(s=>s[1]);
  if(!order.some(x=>x.i.id===current))current=(order.find(x=>flagged.some(f=>f.i.id===x.i.id))||order[0])?.i.id??null;
