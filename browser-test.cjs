@@ -61,13 +61,54 @@ const tests=async function(){
  }
  check(win.summary().pairs===3,'pairs');
  await Promise.all([...doc.images].map(i=>i.decode()));check(doc.images.length===6,'6 images');
- results.push('6 synthetic images resized and decoded');
+
+ const dismissZoom=()=>{find('.viewer[open] .done').click();check(!find('.viewer[open]'),'close viewer')};
+ const zoomSaved=win.localStorage.getItem(storageKey);
+ find('.shot .zoomPhoto').click();
+ const single=find('.viewer[open]');
+ check(single.querySelectorAll('img').length===1,'single photo');
+ single.querySelector('[aria-label="Zoom in"]').click();
+ check(single.querySelector('output').textContent==='150%','zoom in');
+ single.querySelector('.viewport').dispatchEvent(new win.WheelEvent('wheel',{deltaY:-2000}));
+ check(single.querySelector('output').textContent==='800%','wheel limit');
+ single.querySelector('.tools button:last-child').click();
+ check(single.querySelector('output').textContent==='100%','fit');
+ dismissZoom();
+ check(zoomSaved===win.localStorage.getItem(storageKey),'zoom leaves stored data unchanged');
+ results.push('Single photo, wheel zoom, reset and storage');
  win.go(0,3);win.openVoice();
  find('#transcript').value='Ceiling water stain two out of five, exhaust fan barely turns rating two, towel bar broken 2/5';
  find('#parseVoice').click();check(doc.querySelectorAll('dialog select').length===3,'voice selections');
  check(!find('#use15').checked,'existing record');
  find('#dismissVoice').click();results.push('transcript review');
  win.verify(16);win.go(1);
+ const compareButton=find('.compare + .zoomPhoto');
+ const wipe=compareButton.previousElementSibling.querySelector('input');
+ wipe.value='45';compareButton.click();
+ const viewer=find('.viewer[open]'),slider=viewer.querySelector('input'),photos=viewer.querySelectorAll('img');
+ await Promise.all([...photos].map(img=>img.decode()));
+ check(slider.value==='45'&&photos.length===2,'comparison opens at same split');
+ slider.value='72';slider.dispatchEvent(new win.Event('input'));
+ viewer.querySelector('.viewport').dispatchEvent(new win.MouseEvent('dblclick'));
+ check(photos[0].style.transform.includes('scale(2)')&&photos[0].style.transform===photos[1].style.transform,'synchronized zoom');
+ const surface=viewer.querySelector('.viewport'),bounds=surface.getBoundingClientRect();
+ // Synthetic events have no OS pointer for the browser to capture.
+ surface.setPointerCapture=()=>{};
+ const touch=(type,pointerId,dx)=>surface.dispatchEvent(new win.PointerEvent('pointer'+type,{
+  pointerId,pointerType:'touch',clientX:bounds.left+bounds.width/2+dx,clientY:bounds.top+bounds.height/2
+ }));
+ touch('down',1,-30);touch('down',2,30);
+ touch('move',1,-60);touch('move',2,60);
+ check(viewer.querySelector('output').textContent==='400%','pinch zoom');
+ touch('up',2,60);
+ const prior=photos[0].style.transform;
+ touch('move',1,-20);touch('up',1,-20);
+ check(photos[0].style.transform!==prior&&photos[0].style.transform===photos[1].style.transform,'paired pan');
+ check(viewer.scrollWidth<=viewer.clientWidth,'viewer fits on phone');
+ dismissZoom();
+ check(wipe.value==='72','split preserved');
+ results.push('Zoom comparison');
+
  for(const x of win.summary().pending){
    check(!x.label,'suggestion before analysis');
    win.decide(x.i.id,'Normal wear');
@@ -82,7 +123,9 @@ const tests=async function(){
  win.showPart('rooms',0);check(doc.body.innerText.includes('Manager label · Maintenance'),'override');
  check(!doc.body.innerText.includes('Towel bar'),'one room at a time');
  check(doc.documentElement.scrollWidth<=390,'report overflow');
- results.push('report, overrides, 3 pairs');
+ find('.sheetroom.cur .zoomPhoto').click();
+ check(find('.viewer[open] img'),'report zoom');dismissZoom();
+ results.push('report, overrides, 3 pairs and zoom');
  const saved=JSON.parse(win.localStorage.getItem(storageKey));
  check(saved.records[2].decision==='Maintenance'&&Object.keys(saved.photos).length===6,'saved state');
  results.push('stored photos and decision');
