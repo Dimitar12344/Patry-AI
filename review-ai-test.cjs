@@ -79,7 +79,7 @@ async function main(){
   analyses[2].label=null;
   aiState.model='different-model';
   assert.match(analyzePanel(),/16 of 18/);
-  assert.match(analyzePanel(),/No clear suggestion for 1/);
+  assert.match(analyzePanel(),/No clear suggestion for 2/);
   assert.doesNotMatch(analyzePanel(),/different-model/);
   update(2,{a:4,note:'Edited after the run'});
   assert.equal(analyses[2],undefined);
