@@ -73,3 +73,10 @@ function unexplainedLoss(note){
  return unsure||!/\b(?:service|servicing|repairs?|replac\w+|maintenance|landlord|building staff|tenant|took|stolen)\b/i.test(n)
 }
 const lossReason='It is gone, but nothing here shows why. It may have been removed for service.';
+
+// Idea from Dimitar12344: every item that got worse needs one suggestion. When the AI gives no firm label, offer a best guess,
+// always shown with low confidence. A missing or unchanged item is never guessed to be tenant damage.
+function bestGuess(i,note){
+ const old=/\b(?:already|same as|as before|unchanged|at move.?in|pre.?existing)\b/i.test(note);
+ return !unexplainedLoss(note)&&!old&&localAdvice(i,note).label||'Maintenance'
+}

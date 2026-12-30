@@ -61,8 +61,8 @@ async function main(){
   assert.ok($('app').innerHTML.includes('Second check says Normal wear'));
   assert.ok(!$('app').innerHTML.includes('test-ai'));go(3);assert.ok($('app').innerHTML.includes('It uses test-ai'));go(1);
   // The stub answers Damage every time, but the missing alarm has no known cause.
-  assert.equal(combined(items[2],D[3]).label,null);assert.equal(combined(items[8],D[9]).label,'Damage');
-  assert.match(analyzePanel(),/17 of 18/);
+  assert.equal(combined(items[2],D[3]).label,'Maintenance');assert.equal(combined(items[2],D[3]).guess,true);assert.equal(combined(items[2],D[3]).confidence.level,'Low');assert.equal(combined(items[8],D[9]).guess,undefined);assert.match($('app').innerHTML,/This is a best guess/);assert.equal(combined(items[8],D[9]).label,'Damage');
+  assert.match(analyzePanel(),/18 of 18 labels. 1 is a best guess/);
   assert.match(hint(items[1]),/Low confidence/);
   assert.match($('app').innerHTML,/Low confidence/);
   const pred={label:'Maintenance',uncertain:false},same={...pred};
@@ -75,9 +75,10 @@ async function main(){
   assert.equal(level({...pred,conflict:true}),'Low');
   assert.equal(level({...pred,uncertain:true}),'Low');
   assert.equal(level({...pred,label:null}),'Low');
-  // No label: say how to fix the note. A missing item gets the records advice instead.
-  assert.match(revise({note:'Tap leaks. Tap is dry.'},null),/Revise it/);
-  assert.equal(revise({note:'Tap leaks'},'Maintenance'),'');assert.equal(revise({note:'Alarm is gone'},null),'');assert.equal(revise({note:''},null),'');
+  // A best guess says what to do next. A firm suggestion says nothing extra.
+  assert.match(revise({note:'Tap leaks. Tap is dry.'},{guess:true}),/Revise it/);assert.match(revise({note:'Alarm is gone'},{guess:true}),/maintenance records/);
+  assert.match(revise({note:''},{guess:true}),/Add a note/);assert.equal(revise({note:'Tap leaks'},{}),'');
+  assert.equal(bestGuess(items[16],'Towel bar is missing'),'Maintenance');assert.equal(bestGuess(items[25],'Small crack, same as at move-in'),'Maintenance');assert.equal(bestGuess(items[16],items[16].sample.note),'Damage');
   const fresh={...pred,visualStatus:'new',uncertain:true};
   assert.equal(level(fresh,'one','two'),'High');
   assert.equal(evidenceConfidence(fresh,{label:null},'Loose hinge','one','two').level,'Medium');
@@ -86,8 +87,7 @@ async function main(){
   go(2);assert.doesNotMatch($('app').innerHTML,/High confidence|Low confidence|Medium confidence/);go(1);
   analyses[2].label=null;
   aiState.model='different-model';
-  assert.match(analyzePanel(),/16 of 18/);
-  assert.match(analyzePanel(),/No clear suggestion for 2/);
+  assert.match(analyzePanel(),/18 of 18 labels. 2 are best guesses/);
   assert.doesNotMatch(analyzePanel(),/different-model/);
   update(2,{a:4,note:'Edited after the run'});
   assert.equal(analyses[2],undefined);

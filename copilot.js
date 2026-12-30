@@ -42,8 +42,9 @@ function combined(i,d){
  const t=assess(i,d),v=analyses[i.id];
  if(!v||!d||d.needsRating)return t;
  if(t.status==='Worse'){
-  // Also covers suggestions saved before this rule existed.
-  if(unexplainedLoss(d.note))return {...t,label:null,why:lossReason,uncertain:true,confidence:{level:'Low',reason:'Check the maintenance records before choosing a label.'},check:v.conflict};
+  // No firm label from the AI, or an item that is gone for no known reason: show a best guess and say so.
+  const lost=unexplainedLoss(d.note);
+  if(lost||!v.label)return {...t,label:bestGuess(i,d.note),guess:true,why:lost?lossReason:v.reason,uncertain:true,check:v.conflict,confidence:{level:'Low',reason:'This is only a best guess. Check the item or the records before choosing a label.'}};
   // Second check: a separate text matcher reads the note. Disagreement asks the manager to look closer.
   const second=localAdvice(i,d.note),match=second.label,other=match&&v.label&&match!==v.label?match:null;
   const confidence=evidenceConfidence(v,second,d.note,P[i.id+'b'],P[i.id+'a']);
@@ -56,8 +57,8 @@ function checkButton(i){
  const id=i.id,v=analyses[id],hasEvidence=P[id+'a']||D[id]?.note.trim()||D[id]?.a;
  return aiState.ready?`<button class="${v?'again':'wide primary'}" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Checking…':(v?'Check again with ':'Check with ')+lens}</button>${aiState.provider==='openai'&&!v?'<small>Sends this item to OpenAI. Charges may apply.</small>':''}`:''
 }
-// Without a label, tell the manager what to do next. A missing item has its own advice.
-const revise=(d,label)=>!label&&d?.note.trim()&&!unexplainedLoss(d.note)?'<p class="revise"><b>The note may be unclear or may not match the rating.</b> Revise it, then check again.</p>':'';
+// A best guess comes with what to do next.
+const revise=(d,x)=>!x.guess?'':`<p class="revise"><b>This is a best guess.</b> ${unexplainedLoss(d.note)?'Check the maintenance records to see why it is gone.':d.note.trim()?'The note may be unclear or may not match the rating. Revise it, then check again.':'Add a note about what changed, then check again.'}</p>`;
 const recheck=i=>analyses[i.id]?checkButton(i):'';
 // What the AI saw, in one sentence. The full descriptions open on request.
 function controls(i){
@@ -113,9 +114,9 @@ async function analyzeAll(){
 function analysisSummary(){
  const worse=summary().all.filter(x=>x.status==='Worse');
  if(!worse.length)return '<p class="muted">No lower ratings to analyze.</p>';
- const suggested=worse.filter(x=>labels.includes(x.label)).length;
+ const guesses=worse.filter(x=>x.guess).length,suggested=worse.filter(x=>labels.includes(x.label)).length;
  const unclear=worse.length-suggested;
- return '<p class="muted">'+lens+' suggested '+suggested+' of '+worse.length+' labels.'+(unclear?' No clear suggestion for '+unclear+'.':'')+'</p>';
+ return '<p class="muted">'+lens+' suggested '+suggested+' of '+worse.length+' labels.'+(guesses?' '+guesses+(guesses===1?' is a best guess.':' are best guesses.'):'')+(unclear?' '+unclear+' not checked yet.':'')+'</p>';
 }
 function analyzePanel(){
  if(!aiState.ready)return (aiState.provider?`<p class="notice">${esc(aiState.message)}</p>`:'');
@@ -149,7 +150,7 @@ function departurePlan(rows,photos){
      priority=Math.min(priority,2)
    }
    if(before!==after)reasons.push(before?'Missing move-out photo':'Missing move-in photo');
-   if(status==='Worse'&&!d.decision&&x.label===null)reasons.push('Clarify the cause');
+   if(status==='Worse'&&!d.decision&&x.guess)reasons.push('Clarify the cause');
    if(reasons.length)checks.push({i,reasons,priority});
    // Never turn a suggested classification into a manager-approved repair.
    if(!risk&&!(status==='Worse'&&d.decision==='Maintenance'))continue;
