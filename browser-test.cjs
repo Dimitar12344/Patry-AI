@@ -5,10 +5,15 @@ const tests=async function(){
  const check=(v,name)=>{if(!v)throw Error(name)};
  const results=[];
  try{
- for(const w of [320,390,768,1280]){
+ for(const w of [320,390,600,601,768,960,961,1101,1280]){
   const frame=document.querySelector('iframe');frame.width=w;
   const win=frame.contentWindow,doc=win.document,find=s=>doc.querySelector(s);
+  check(find('.brand svg').getBoundingClientRect().width>0,'logo');
+  const buttons=[...doc.querySelectorAll('#nav button')];
+  check(buttons.length===5&&buttons.every(b=>b.querySelector('svg[aria-hidden="true"]')&&b.innerText.trim()),'icons and labels');
+  check(find('#saved').getBoundingClientRect().right<=w,'header fits '+w);
   find('#nav button:last-child').click();
+  check(find('#nav [aria-current="page"]').getAttribute('aria-label')==='About UnitLens','active navigation');
   check(find('.about h1')?.textContent==='What is UnitLens?','About navigation');
   find('.about .primary').click();
   check(!find('#choices').hidden,'demo opens');
