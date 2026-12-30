@@ -9,7 +9,7 @@ header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}header>d
 button,.btn{font:650 15px Archivo,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid #aeb5c2;border-radius:6px;padding:10px 14px;cursor:pointer}button:hover,.btn:hover{border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}.primary{background:var(--blue);border-color:var(--blue);color:#fff}.primary:hover{background:#1a37a3;border-color:#1a37a3}.big{font-size:17px;padding:14px 22px}.wide{width:100%;margin-top:10px}button:focus-visible,.btn:focus-within,.add:focus-within,input:focus-visible,textarea:focus-visible{outline:3px solid var(--q);outline-offset:2px}
 .hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:18px 0 14px;border-bottom:1px solid var(--line);margin-bottom:26px}.progress{width:250px;font-size:14px}progress{width:100%;height:8px;accent-color:var(--blue);display:block;margin-top:4px}
 .home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto 1fr;gap:34px 52px;align-items:start}.planwrap{grid-column:2;grid-row:1/3;position:sticky;top:84px}.lead h2{font-size:44px;letter-spacing:-1.4px;font-weight:800}.lead p{font-size:18px;margin:12px 0 18px}
-.plan{display:grid;grid-template:"bal bal bal bed bed" 74px "liv liv liv bed bed" 128px "liv liv liv bat bat" 62px "kit kit ent bat bat" 92px "kit kit ent lau lau" 92px/1fr 1fr 1.15fr 1fr 1fr;background:var(--wall);gap:6px;padding:6px;border-radius:3px}
+.plan{display:grid;grid-template:"bal bal bal bed bed" 92px "liv liv liv bed bed" 128px "liv liv liv bat bat" 62px "kit kit ent bat bat" 92px "kit kit ent lau lau" 92px/1fr 1fr 1.45fr 1fr 1fr;background:var(--wall);gap:6px;padding:6px;border-radius:3px}
 .plan button{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;border-radius:0;padding:11px 12px;min-width:0;overflow:hidden}.plan button:hover{background:var(--blue-t)}.plan b{font-size:17px;line-height:1.15}.plan small{font-size:13px;font-weight:500}.plan .bal{background:repeating-linear-gradient(90deg,#f7f8fa 0 17px,#e6e9ee 17px 18px)}.marks{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:6px}
 .marks i,.legend i{width:15px;height:15px;border-radius:3px;display:inline-block;border:2px solid #8d96a8}.p{background:var(--paper)}i.s{background:#b4bbc8;border-color:#b4bbc8}i.q{background:var(--q);border-color:var(--q)}i.wear{background:var(--wear);border-color:var(--wear)}i.dmg{background:var(--dmg);border-color:var(--dmg)}i.mnt{background:var(--mnt);border-color:var(--mnt)}i.x{background:repeating-linear-gradient(45deg,#8d96a8 0 2px,#fff 2px 5px)}.legend{display:flex;flex-wrap:wrap;gap:5px 16px;font-size:14px;margin:12px 0}.legend span{display:flex;align-items:center;gap:6px}
 .record .room{margin-top:18px}.record h3{padding-bottom:5px;border-bottom:2px solid var(--ink)}.entry{display:grid;grid-template-columns:1fr auto 18px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.entry small{display:block;line-height:1.3}.entry b{text-align:right}
@@ -27,11 +27,50 @@ textarea,.why,dialog select{width:100%;padding:11px;font:inherit;color:inherit;b
 .ai{background:var(--blue-t);border-radius:6px;padding:14px 16px;margin-top:14px}.ai>b{font-size:17px}.ai.none{background:var(--floor)}.pick{margin-top:14px}.choices{display:flex;gap:7px;margin-top:7px}.choices button{flex:1;min-height:54px;padding:7px 5px;line-height:1.2}.choices .on.wear{background:var(--wear);border-color:var(--wear);color:#fff}.choices .on.dmg{background:var(--dmg);border-color:var(--dmg);color:#fff}.choices .on.mnt{background:var(--mnt);border-color:var(--mnt);color:#fff}.verdict{padding:9px 13px;border-radius:5px;background:var(--floor);margin-top:12px}.link{border:0;background:none;text-decoration:underline;padding:12px 0 0;font-size:14px}
 .plain{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.plain:first-child{border:0}.chips{display:none}footer{padding:24px 0 50px}dialog{color:inherit;border:0;border-radius:8px;padding:22px;font:inherit}.phonebox{width:min(460px,94vw)}.phonebox ol{padding-left:20px;margin:14px 0}.phonebox li{margin:6px 0}.qr{max-width:270px;margin:12px auto;border:1px solid var(--line);border-radius:6px;overflow:hidden}.qr svg{display:block;width:100%;height:auto}.phonebox b{overflow-wrap:anywhere}dialog::backdrop{background:#1b2333aa}
 @media(max-width:1040px){.grid{grid-template-columns:170px minmax(0,1fr)}aside{grid-column:1/-1}.home{display:block}.home>div{margin-bottom:28px}.planwrap{position:static}}
-@media(max-width:730px){main,header>div{padding:0 14px}header>div{flex-wrap:wrap;gap:0 10px;min-height:0;padding-top:9px}nav{order:3;width:100%;gap:0}nav button{flex:1;padding:9px 2px;font-size:14px;white-space:nowrap}.hero{padding:10px 0;margin-bottom:14px}.hero .muted{font-size:13px}h1{font-size:17px}.progress{width:64px;flex:none}.progress .row span{display:none}.progress .row{justify-content:flex-end}.sides small{font-size:12.5px;letter-spacing:-.2px}.lead h2{font-size:31px;letter-spacing:-.9px}.lead p{font-size:16px}.big{width:100%}.summary .big{font-size:18px}.plan{grid-template:"bal bal bal bed bed" 66px "liv liv liv bed bed" 112px "liv liv liv bat bat" 48px "kit kit ent bat bat" 88px "kit kit ent lau lau" 92px/1fr 1fr 1.6fr 1fr 1fr;gap:5px;padding:5px}.plan button{padding:8px 8px}.plan b{font-size:15px}.plan small{font-size:12px}.marks{gap:3px}.marks i{width:13px;height:13px}
+@media(max-width:730px){main,header>div{padding:0 14px}header>div{flex-wrap:wrap;gap:0 10px;min-height:0;padding-top:9px}nav{order:3;width:100%;gap:0}nav button{flex:1;padding:9px 2px;font-size:14px;white-space:nowrap}.hero{padding:10px 0;margin-bottom:14px}.hero .muted{font-size:13px}h1{font-size:17px}.progress{width:64px;flex:none}.progress .row span{display:none}.progress .row{justify-content:flex-end}.sides small{font-size:12.5px;letter-spacing:-.2px}.lead h2{font-size:31px;letter-spacing:-.9px}.lead p{font-size:16px}.big{width:100%}.summary .big{font-size:18px}.plan{grid-template:"bal bal bal bed bed" 84px "liv liv liv bed bed" 112px "liv liv liv bat bat" 48px "kit kit ent bat bat" 88px "kit kit ent lau lau" 92px/1fr 1fr 1.6fr 1fr 1fr;gap:5px;padding:5px}.plan button{padding:8px 8px}.plan b{font-size:15px}.plan small{font-size:12px}.marks{gap:3px}.marks i{width:13px;height:13px}
 .grid{display:block}.rooms{display:none}.chips{display:flex;gap:6px;overflow-x:auto;position:relative;margin:0 -14px 14px;padding:3px 14px;scrollbar-width:none}.chips button{flex:none;padding:9px 12px}.chips .on{background:var(--ink);color:#fff;border-color:var(--ink)}.chips .on small{color:#c6cddd}article,.panel{padding:15px}.rating{gap:4px}.rating small{font-size:10.5px;letter-spacing:-.2px}.steps{position:sticky;bottom:0;z-index:4;background:var(--floor);padding:10px 0;margin-bottom:12px}.steps button{min-height:50px}.steps .primary{flex:1}article{scroll-margin-top:110px}.review .photos img{height:170px}.compare{height:290px}.drop{flex-direction:column;align-items:flex-end;gap:6px}.sides{gap:12px}.sides>div+div{padding-left:12px}}
 @media(prefers-reduced-motion:no-preference){.scale i,.marks i{transition:background .25s}}
 @page{margin:12mm}
-@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}header,footer,button,.progress{display:none!important}.plan button{display:flex!important;padding:6px 8px}.where{break-inside:avoid;margin:12px 0}.where .plan{grid-template-rows:50px 56px 30px 46px 52px;gap:4px;padding:4px;margin-top:6px;width:62%}.plan b{font-size:12px}.plan small{font-size:10px}.marks{padding-top:3px;gap:3px}.marks i,.legend i{width:10px;height:10px;border-width:1.5px}.legend{font-size:10px;margin:6px 0}body{background:#fff;font-size:12px}main{padding:0;max-width:none}.hero{padding:0 0 6px;margin-bottom:10px}h1{font-size:20px}h2{font-size:17px}h3{font-size:14px}small,.muted,.tag{font-size:11px}.review{max-width:none;margin:0}.summary .big{font-size:14px}.summary{margin-bottom:10px}.tally{margin:6px 0}.tally span{padding:3px 10px}.tally b{font-size:16px}.panel{padding:10px 12px;margin-bottom:10px}article{padding:9px 12px;margin-bottom:8px;break-inside:avoid}.group{margin:14px 0 7px;break-after:avoid}.group small{font-size:13px}.sides{margin:7px 0}.review .photos img{height:185px}.verdict{margin-top:7px;padding:5px 10px}.verdict p{margin:2px 0}.line{break-inside:avoid;margin-top:4px;padding-top:4px}.worklist p{margin:2px 0}.worklist .line>p{display:inline;margin-right:6px}.plain{padding:4px 0}}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}header,footer,button,.progress{display:none!important}.plan button{display:flex!important;padding:6px 8px}.where{break-inside:avoid;margin:12px 0}.where .plan{grid-template-rows:58px 58px 30px 50px 62px;gap:4px;padding:4px;margin-top:6px;width:62%}.plan b{font-size:12px}.plan small{font-size:10px}.marks{padding-top:3px;gap:3px}.marks i,.legend i{width:10px;height:10px;border-width:1.5px}.legend{font-size:10px;margin:6px 0}body{background:#fff;font-size:12px}main{padding:0;max-width:none}.hero{padding:0 0 6px;margin-bottom:10px}h1{font-size:20px}h2{font-size:17px}h3{font-size:14px}small,.muted,.tag{font-size:11px}.review{max-width:none;margin:0}.summary .big{font-size:14px}.summary{margin-bottom:10px}.tally{margin:6px 0}.tally span{padding:3px 10px}.tally b{font-size:16px}.panel{padding:10px 12px;margin-bottom:10px}article{padding:9px 12px;margin-bottom:8px;break-inside:avoid}.group{margin:14px 0 7px;break-after:avoid}.group small{font-size:13px}.sides{margin:7px 0}.review .photos img{height:185px}.verdict{margin-top:7px;padding:5px 10px}.verdict p{margin:2px 0}.line{break-inside:avoid;margin-top:4px;padding-top:4px}.worklist p{margin:2px 0}.worklist .line>p{display:inline;margin-right:6px}.plain{padding:4px 0}}
+
+.f-ent{background:conic-gradient(#aebccb 25%,#c3cedb 0 50%,#aebccb 0 75%,#c3cedb 0) 0 0/34px 34px}
+.f-liv{background:repeating-linear-gradient(90deg,#0000 0 87px,#a9793f55 87px 88px),repeating-linear-gradient(0deg,#e0b67c 0 13px,#d8ab6d 13px 26px,#b98a4e 26px 27px)}
+.f-kit{background:conic-gradient(#f3d983 25%,#fbeab4 0 50%,#f3d983 0 75%,#fbeab4 0) 0 0/26px 26px}
+.f-bat{background:linear-gradient(#fff9 2px,#0000 2px) 0 0/16px 16px,linear-gradient(90deg,#fff9 2px,#0000 2px) 0 0/16px 16px,#8fcbd3}
+.f-bed{background:radial-gradient(#b79ac7 1px,#0000 1.4px) 0 0/6px 6px,radial-gradient(#dcc9e6 1px,#0000 1.4px) 3px 3px/6px 6px,#ccb4d9}
+.f-lau{background:repeating-linear-gradient(45deg,#a9cc9f 0 9px,#b9d8b0 9px 18px)}
+.f-bal{background:repeating-linear-gradient(90deg,#c98f6b 0 15px,#bd815c 15px 30px,#8f5a3a 30px 32px)}
+.f-oth{background:#c9d0db}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px;border:1px solid #1b233355}
+.hero,.band{color:#fff;background:#26355c;box-shadow:0 0 0 100vmax #26355c;clip-path:inset(0 -100vmax)}.hero{border:0;margin:0 0 -1px;padding:14px 0}.hero .muted{color:#c3cde6}.hero+#app>:not(.home){padding-top:28px}.progress progress{accent-color:var(--q)}
+.home{display:block}.band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:30px 56px;align-items:center;padding:22px 0 44px}.planwrap{grid-column:auto;grid-row:auto;position:static}.lead h2{font-size:46px}.lead p{color:#e3e9f8}.band .legend{color:#e3e9f8}.band .flex .big:not(.primary){background:#0000;border-color:#aebbe0;color:#fff}.band .flex .big:not(.primary):hover{background:#ffffff1c}.band .primary{background:var(--q);border-color:var(--q);color:#1b2333}.band .primary:hover{background:#ffcb2e;border-color:#ffcb2e}
+.band .plan{background:#fff;box-shadow:0 14px 40px #0b132b66}.plan button:hover{background-color:inherit;filter:brightness(1.07)}.plan button b,.plan button small{color:var(--ink);background:#fff;padding:3px 8px}.plan button b{border-radius:5px 5px 5px 0}.plan button small{font-weight:600;padding-top:0;border-radius:0 5px 5px 5px}.marks{background:#fff;border-radius:5px;padding:5px 6px;margin-top:auto}
+.record{padding:36px 0 0}.cols{columns:3 280px;column-gap:22px;margin-top:18px}.record .room{break-inside:avoid;background:var(--paper);border-radius:8px;overflow:hidden;margin:0 0 20px;border:1px solid #c6cdd9}.record .room h3{border:0;padding:12px 14px}.record .room h3 span,.roomhead h2,.roomhead small{background:#fffffff0;border-radius:5px;padding:3px 10px;color:var(--ink)}.entry{margin:0 14px}.entry:last-child{border:0}
+.roomhead{display:flex;align-items:center;justify-content:space-between;border-radius:8px;padding:26px 16px 14px;margin-bottom:14px;align-items:flex-end}.roomhead small{font-weight:650}
+:root{--floor:#dce2ec}body{background:var(--floor)}img,.nophoto,.compare,.ai.none,.verdict{background:#e9edf4}.rooms .on{border-color:var(--q)}
+.edge{border-left:8px solid #aab3c3}.edge.rate1,.edge.rate2,.edge.dmg{border-left-color:var(--dmg)}.edge.rate3,.edge.mnt{border-left-color:#d98a1f}.edge.rate4,.edge.rate5,.edge.wear{border-left-color:var(--wear)}.edge.q{border-left-color:var(--q)}article.edge.wear,article.edge.dmg,article.edge.mnt,article.edge.q,article.edge.s,article.edge.x{background:var(--paper)}
+.rating .r1,.rating .r2{background:#fdeeec;border-color:#e3a9a3}.rating .r3{background:#fef4e0;border-color:#e3bd80}.rating .r4,.rating .r5{background:#e6f4f2;border-color:#93c4bf}.choices .wear{background:#e6f4f2;border-color:#93c4bf}.choices .dmg{background:#fdeeec;border-color:#e3a9a3}.choices .mnt{background:#fef4e0;border-color:#e3bd80}
+.tally span{font-size:17px;padding:12px 18px;color:#fff!important}.tally b{font-size:30px}.tally .wear{background:var(--wear)}.tally .dmg{background:var(--dmg)}.tally .mnt{background:var(--mnt)}.copilot{border-top:5px solid var(--blue)}
+@media(max-width:1040px){.band{grid-template-columns:1fr}.home>div{margin-bottom:0}}
+@media(max-width:730px){.plan button{padding:6px}.plan button b,.plan button small{padding-inline:6px}.hero{padding:9px 0}.hero+#app>:not(.home){padding-top:14px}.band{padding:12px 0 28px;gap:22px}.lead h2{font-size:32px}.record{padding-top:26px}.roomhead{padding:20px 12px 10px}.marks{padding:4px 5px}.edge{border-left-width:6px}.tally span{padding:9px 12px;font-size:15px}.tally b{font-size:24px}}
+@media print{body{background:#fff}main{background:#fff}.hero{color:var(--ink);background:none;box-shadow:none;clip-path:none;border-bottom:1px solid var(--line);padding:0 0 6px;margin-bottom:10px}.hero .muted{color:var(--soft)}.hero+#app>:not(.home){padding-top:0}.where .plan{background:var(--wall)}.marks{padding:3px 4px}.edge{border-left-width:5px}.tally span{padding:4px 11px;font-size:12px}.tally b{font-size:17px}.plan button b,.plan button small{padding:1px 5px}.plan button small{padding-top:0}.sw{width:10px;height:10px;margin-right:5px}img,.nophoto{background:#f1f3f7}}
+
+.item{padding:0;scroll-margin-top:76px}.itemhead{display:flex;align-items:center;gap:12px;padding:15px 18px;cursor:pointer}.itemhead:hover{background:#f3f6fb}.fold{flex:1;text-align:left;border:0;background:none;padding:0;font-size:18px;font-weight:700;border-radius:3px}.fold:before{content:"";display:inline-block;width:8px;height:8px;border:solid var(--soft);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);margin:0 13px 2px 2px}.open .fold:before{transform:rotate(45deg);margin-bottom:4px}.itembody{padding:2px 18px 18px}.item:not(.open) .itembody{display:none}.item:not(.open){margin-bottom:8px}.item.open{box-shadow:0 6px 22px #1b233324}
+.empty{background:var(--paper);border-radius:8px;padding:44px 28px;text-align:center;max-width:560px;margin:20px auto}.empty p{margin:12px auto 20px;max-width:420px}.more{font-weight:600}.more .link{padding:0;font-size:16px;color:var(--blue)}
+.review.inbox{max-width:none}.inbox .summary{margin-bottom:12px}.filter{flex-wrap:wrap;margin-bottom:16px}.split{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start}.listbutton{display:none}.list{display:block;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:0 0 6px}.list button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;border-left:4px solid transparent;border-radius:0;background:none;padding:9px 14px 9px 12px;align-self:auto;color:var(--ink);line-height:1.2;font-size:15px;font-weight:500}.list button:hover{background:#eef2f8;color:var(--ink)}.list button.on{background:var(--blue-t);border-left-color:var(--blue);color:var(--ink);font-weight:650}.list span{flex:1}.list small{font-size:13px;font-weight:500;color:var(--soft);white-space:nowrap}.list i{width:8px;height:8px;border-radius:50%;flex:none}.list i.todo{background:var(--blue)}.list .roomrow{padding:12px 14px 12px 12px;font-size:16px}.list .roomrow b{flex:1;font-weight:650}.list .roomrow:not(:first-child){border-top:1px solid var(--line)}.list button:not(.roomrow)+.roomrow{margin-top:6px}
+.inbox .edge{border-left:1px solid var(--line)}.inbox .ai{background:none;border-left:3px solid var(--blue);border-radius:0;padding:2px 0 2px 14px}.inbox .ai .conf.conf{background:none;color:var(--soft);padding:0;font-weight:500}.inbox .ai .conf.low{color:#7d4300}.inbox .compare{height:270px}.split .list{align-self:start;height:auto;min-height:0}@media(max-width:730px){.inbox .top{flex-wrap:wrap;gap:10px}.inbox .top h2{width:100%}.inbox .compare{height:230px}}.inbox .choices button:not(.on):not(:hover){background:#fff;border-color:var(--line);color:var(--ink)}.inbox .top .filter{margin:0}
+.pane{scroll-margin-top:76px}.pane .steps{margin:4px 0 0}.pane .steps small{white-space:nowrap}
+.tabs{display:flex;gap:4px;border-bottom:3px solid var(--ink);margin-bottom:22px;scroll-margin-top:76px}.tabs button{border:0;border-radius:7px 7px 0 0;background:#c6cfde;padding:12px 20px;font-size:16px}.tabs button:hover{background:#b5c1d5}.tabs .on,.tabs .on:hover{background:var(--ink);color:#fff}.report .where .plan{max-width:none}.chips.always{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:0;overflow:visible}.chips.always .on{background:var(--ink);border-color:var(--ink);color:#fff}
+.sheetroom .head small,.sheetroom .plain small{display:none}
+@media screen{.pane article:not(.cur),.part:not(.cur),.sheetroom:not(.cur){display:none}}
+.grid{grid-template-columns:200px minmax(0,720px)}.grid aside{grid-column:2}.practice{color:var(--soft);font-size:14px;padding:4px 0}.practice summary{font-weight:600}.practice button{max-width:240px;display:block}
+.roomhead .dictate{margin:0;min-height:0;border-style:solid;padding:7px 12px;font-size:14px}.baseline{border:0;padding:4px 0 6px;margin-bottom:6px}.itembody .rating{margin-bottom:10px}
+.shot{position:relative}.shot label{display:grid;place-items:center;background:#e9edf4;border-radius:6px;height:170px;cursor:pointer;overflow:hidden}.frame{position:relative;display:block;max-width:100%}.frame img{display:block;width:auto;height:auto;max-width:100%;max-height:170px;border-radius:0}.spot{position:absolute;border:3px solid var(--q);border-radius:5px;box-shadow:0 0 0 1px #1b2333}.shot small{display:block;margin-top:4px}.remove{position:absolute;top:7px;right:7px;width:32px;height:32px;padding:0;border-radius:50%;border:0;background:#1b2333cc;color:#fff;font-size:20px;line-height:1}.add{min-height:64px}
+.again{border:0;background:none;color:var(--soft);font-size:14px;font-weight:600;padding:8px 0 0;text-decoration:underline}.again:hover{color:var(--ink)}
+.notice{color:var(--soft);font-size:14.5px;margin:10px 0 0}.notice.bad{color:var(--dmg)}.found{margin:12px 0 0}.result{background:var(--blue-t);border-radius:6px;padding:12px 14px;margin-top:12px}.result.good{background:#e3f2ee}.result button{margin-top:8px}.result>b,.ai>b{font-size:17px}.reveal{margin-top:5px;font-size:15px}.reveal summary{font-weight:600;color:var(--blue);display:inline-block;padding:3px 0;font-size:14px}.reveal p{margin:4px 0}.conf{font-size:13px;font-weight:650;border-radius:4px;padding:3px 8px;margin:4px 0 4px 6px;white-space:nowrap;display:inline-block}.conf.high{background:#d9f0e6;color:#145331}.conf.medium{background:#fdeccf;color:#714509}.conf.low{background:#fbe0dc;color:#8d241f}
+.inbox .summary:empty{display:none}
+@media(max-width:730px){.item,.pane,.tabs{scroll-margin-top:92px}.itemhead{padding:14px 13px;gap:9px}.itemhead .scale{display:none}.itembody{padding:2px 13px 14px}.fold{font-size:16.5px}.split{display:block}.listbutton{display:block;width:100%;text-align:left;margin-bottom:12px;border-color:var(--ink)}.listbutton small{float:right;color:var(--blue);font-weight:650}.list{display:none;position:static;max-height:none;margin-bottom:14px}.list.open{display:block}.tabs button{flex:1;padding:11px 4px;font-size:14px}.steps small{display:none}.steps.later{position:static}}
+@media print{.tabs,.chips.always,.listbutton,.list{display:none!important}.part,.sheetroom{display:block}.roomhead{padding:8px 10px;margin:12px 0 7px;border-radius:5px;break-after:avoid;break-inside:avoid}.roomhead h2{font-size:15px}.roomhead small{font-size:11px}}
 </style>
 <header><div><div class="brand">UnitLens</div><nav id="nav"></nav><small id="saved">● Local workspace</small></div></header>
 <main><div class="hero"><div><h1>Maple Court, apartment 210</h1><div class="muted">Move-in Sep 1, 2024. Move-out Dec 15, 2026.</div></div><div class="progress" id="progress"></div></div><div id="app"></div><footer class="muted">Maple Court sample · Local browser storage · Use fictional data and permitted photos without people.</footer></main>
@@ -786,7 +825,7 @@ function visualCheck(id){
  const before=P[id+'b'],after=P[id+'a'];
  if(!before||!after){
    localChecks.delete(id);
-   return after?'<p class="muted">No move-in photo. This view alone cannot establish what changed.</p>':'';
+   return after?'<p class="notice">No move-in photo, so this can’t show what changed.</p>':'';
  }
  let entry=localChecks.get(id);
  if(!entry||entry.before!==before||entry.after!==after){
@@ -795,20 +834,20 @@ function visualCheck(id){
      if(localChecks.get(id)!==entry||P[id+'b']!==before||P[id+'a']!==after)return;
      entry.result=result;
      const target=$('compare'+id);
-     if(target)target.innerHTML=showDifference(result,after);
+     if(target)target.innerHTML=showDifference(result);
+     const spot=$('spot'+id);if(spot?.style)spot.style.cssText=outline(id);
    });
  }
- return '<div id="compare'+id+'" aria-live="polite">'+(entry.result?showDifference(entry.result,after):'Comparing photos locally…')+'</div>';
+ return '<div id="compare'+id+'" aria-live="polite">'+(entry.result?showDifference(entry.result):'<p class="notice">Comparing the photos…</p>')+'</div>';
 }
-function showDifference(result,url){
- let detail='';
- if(result.box){
-   const [x,y,w,h]=result.box;
-   detail=`<div style="position:relative;max-width:360px;margin:10px auto">
-    <img src="${esc(url)}" style="width:100%;height:auto;display:block" alt="Move-out photo. Check the ${result.zone}.">
-    <span aria-hidden="true" style="position:absolute;border:3px solid #ffbc31;box-shadow:0 0 0 1px #483818;border-radius:5px;left:${x}%;top:${y}%;width:${w}%;height:${h}%"></span></div>`;
- }
- return `<div class="line"><span class="tag ${result.kind==='quiet'?'':'warn'}">Local photo comparison</span><p>${esc(result.text)}</p>${detail}<small>Visual check only · No rating or label applied.</small></div>`;
+// One short sentence. The spot itself is outlined on the move-out photo.
+function showDifference(result){
+ if(result.kind==='retake')return '<p class="notice">'+esc(result.text)+'</p>';
+ return '<p class="notice">'+(result.box?'Something looks different in the outlined area.':'No clear change between the photos.')+'</p>';
+}
+function outline(id){
+ const entry=localChecks.get(id),box=entry?.after===P[id+'a']&&entry.before===P[id+'b']&&entry.result?.box;
+ return box?`left:${box[0]}%;top:${box[1]}%;width:${box[2]}%;height:${box[3]}%`:'display:none';
 }
 
 </script><script>
@@ -843,10 +882,7 @@ function evidenceConfidence(v,second,note,before,after){
  return medium('The text check could not strongly support the suggestion. Review the note.');
 }
 function confidenceBadge(value){
- if(!value)return '';
- const colors={High:['#dff5e8','#145331'],Medium:['#fff0c7','#714509'],Low:['#ffe5e2','#8d241f']};
- const [bg,fg]=colors[value.level];
- return '<div style="margin:8px 0"><b style="display:inline-block;border-radius:6px;padding:4px 8px;font-size:13px;background:'+bg+';color:'+fg+'">'+value.level+' confidence</b> <small style="display:block;margin-top:4px">'+esc(value.reason)+'</small></div>';
+ return value?` <span class="conf ${value.level.toLowerCase()}">${value.level} confidence</span>`:''
 }
 function combined(i,d){
  const t=assess(i,d),v=analyses[i.id];
@@ -860,24 +896,24 @@ function combined(i,d){
  if(v.conflict&&t.status!=='Cannot compare')t.check=true;
  return t;
 }
-function controls(i){
+function checkButton(i){
  const id=i.id,v=analyses[id],hasEvidence=P[id+'a']||D[id]?.note.trim()||D[id]?.a;
- const visual=visualCheck(id);
- if(!aiState.ready&&!v)return visual;
- return visual+`<div class="line">
- ${v?`<div class="kicker">${esc(v.model)} · Suggested findings</div>
- <p class="note">${esc(v.observation)}</p>
- ${assess(i,D[id]).status==='Worse'?'':'<p>'+esc(v.reason)+'</p>'}
- ${v.conflict?'<span class="tag warn">Check evidence against rating</span>':''}
- ${v.question?'<p class="note"><b>Follow-up</b> '+esc(v.question)+'</p>':''}`:''}
- ${aiState.errorId===id?'<p class="danger">'+esc(aiState.error)+'</p>':''}
- ${aiState.ready?`<small>${aiState.provider==='openai'?'Sends this item’s notes, ratings and attached photos to OpenAI. API charges may apply.':(aiState.busy===id?'Reading the photos and notes. The first one can take a few minutes while the model loads.':(link.phone?'Runs on your computer. Notes and photos stay on your Wi-Fi.':'Runs on this computer. Your notes and photos stay here.'))}</small>
- <button class="wide primary" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Analyzing…':v?'Analyze again':P[id+'a']?'Analyze with photos':'Analyze condition'}</button>`:''}</div>`
+ return aiState.ready?`<button class="${v?'again':'wide primary'}" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Checking…':v?'Check again with AI':'Check with AI'}</button>${aiState.provider==='openai'&&!v?'<small>Sends this item to OpenAI. Charges may apply.</small>':''}`:''
+}
+const recheck=i=>analyses[i.id]?checkButton(i):'';
+// What the AI saw, in one sentence. The full descriptions open on request.
+function controls(i){
+ const id=i.id,v=analyses[id];
+ const visual=visualCheck(id),error=aiState.errorId===id?'<p class="notice bad">'+esc(aiState.error)+'</p>':'';
+ if(!v)return visual+error+checkButton(i);
+ const lines=(v.observation||'').split('\n').filter(Boolean),found=lines.find(l=>l.startsWith('Check in person · '));
+ const main=(found?found.slice(18):lines.at(-1)||'').replace(/^(upper |lower |middle )?(left|centre|right) · /,'').replace(/^Move-(in|out) · /,'');
+ return `${main?`<p class="found"><b>The AI saw:</b> ${esc(main)}</p>`:''}${lines.length>1&&assess(i,D[id]).status!=='Worse'?why(seen(v),'More'):''}${error}`
 }
 async function analyze(id){
  if(!aiState.ready||aiState.busy)return;
  const ticket=++generation;
- const record={id,provider:aiState.provider,a:D[id]?.a??null,note:D[id]?.note||'',before:P[id+'b'],after:P[id+'a']};
+ const record={id,provider:aiState.provider,reuse:!analyses[id],a:D[id]?.a??null,note:D[id]?.note||'',before:P[id+'b'],after:P[id+'a']};
  aiState.busy=id;aiState.errorId=null;render();
  try{
    visualCheck(id); // make sure the photo comparison has started, even from Review
@@ -919,14 +955,13 @@ function analysisSummary(){
  if(!worse.length)return '<p class="muted">No lower ratings to analyze.</p>';
  const suggested=worse.filter(x=>labels.includes(analyses[x.i.id]?.label)).length;
  const unclear=worse.length-suggested;
- return '<p class="muted">The AI suggested a label for '+suggested+' of '+worse.length+' items that got worse.'+
-   (unclear?' No clear suggestion for '+unclear+'.':'')+' Check each item and choose the final label.</p>';
+ return '<p class="muted">The AI suggested '+suggested+' of '+worse.length+' labels.'+(unclear?' No clear suggestion for '+unclear+'.':'')+'</p>';
 }
 function analyzePanel(){
- if(!aiState.ready)return `<p class="tag warn">${esc(aiState.message)}</p>`;
+ if(!aiState.ready)return (aiState.provider?`<p class="notice">${esc(aiState.message)}</p>`:'');
  const left=waiting().length;
- if(aiState.busy)return `<p><b>✧ ${esc(aiState.model)} is reading ${esc(itemOf(aiState.busy).name)}…</b> ${left} left</p><button onclick="aiState.stop=true;this.disabled=true;this.textContent='Stopping…'">Stop</button>`;
- return (aiState.errorId?'<p class="danger">'+esc(aiState.error)+'</p>':'')+(left?`<button class="primary" onclick="analyzeAll()">✧ Get AI labels for ${left} changed item${left>1?'s':''}</button>${aiState.provider==='openai'?'<p class="muted">Sends notes and photos to OpenAI. API charges may apply.</p>':''}`:analysisSummary())
+ if(aiState.busy)return `<p><b>The AI is checking ${esc(itemOf(aiState.busy).name.toLowerCase())}…</b> ${left} left</p><button onclick="aiState.stop=true;this.disabled=true;this.textContent='Stopping…'">Stop</button>`;
+ return (aiState.errorId?'<p class="danger">'+esc(aiState.error)+'</p>':'')+(left?`<button class="primary" onclick="analyzeAll()">Get AI labels for ${left} changed item${left>1?'s':''}</button>${aiState.provider==='openai'?'<p class="muted">Sends notes and photos to OpenAI. API charges may apply.</p>':''}`:analysisSummary())
 }
 async function connect(){
  if(typeof location==='undefined'||location.protocol!=='http:')return;
@@ -936,7 +971,7 @@ async function connect(){
    aiState.ready=cfg.ready===true;
    aiState.model=cfg.model;aiState.provider=cfg.provider;
    aiState.message=aiState.ready?cfg.model+(cfg.provider==='openai'?' · OpenAI':link.phone?' · Free, runs on your computer':' · Free, runs on this computer'):'AI is off. '+(cfg.help||'AI not configured.');
-   if(!page){$('audit').innerHTML=audit();for(const i of group(room))$('ai'+i.id).innerHTML=controls(i)}else render()
+   render()
  }catch{}
 }
 function departurePlan(rows,photos){
@@ -967,12 +1002,6 @@ function departurePlan(rows,photos){
  return {checks:checks.sort((a,b)=>a.priority-b.priority),tasks:tasks.sort((a,b)=>a.rank-b.rank)};
 }
 function jumpTo(i){return 'go(0,'+rooms.indexOf(i.room)+','+i.id+')'}
-function checklist(all){
- const {checks}=departurePlan(all,P);
- const next=all.find(x=>x.status==='Pending');
- return (next?`<button class="flag" onclick="${jumpTo(next.i)}">Next unfinished item<br>${next.i.room} · ${next.i.name} →</button>`:'')+
- (checks.map(({i,reasons,priority})=>`<button class="flag ${priority===0?'danger':'warn'}" onclick="${jumpTo(i)}">${i.room} · ${i.name}<br>${reasons.join(' · ')} ↗</button>`).join('')||'<p class="muted">No flags on recorded items.</p>');
-}
 function workList(all,report){
  const {tasks}=departurePlan(all,P);
  if(!tasks.length)return '';
@@ -1261,15 +1290,33 @@ function keep(){
  catch{$('saved').textContent='Storage full · unsaved';return false}return true
 }
 function save(){const ok=keep();if(ok)share();return ok}
+// What is on screen: the open items in a room, the item under review, and the report section on screen.
+let openItems=null,current=null,stay=null,listOpen=false,part='summary',reportRoom=0;
+const toStart=el=>el?.scrollIntoView?.({block:'start'});
 function go(p,r=room,id){
- page=p;room=r;render();window.scrollTo(0,0);if(id)$('i'+id)?.scrollIntoView({block:'center'})
+ page=p;room=r;listOpen=false;stay=null;
+ if(p===0)openItems=id?[id]:null;
+ if(p===1&&id)current=id;
+ render();window.scrollTo(0,0);if(id)toStart($('i'+id))
 }
+// Items stay open until they are closed, so two or more can be compared.
+function toggle(id){
+ const opening=!openItems.includes(id);
+ openItems=opening?[...openItems,id]:openItems.filter(x=>x!==id);
+ render();
+ // Move the page as little as possible, so the items being compared stay on screen.
+ if(opening)$('i'+id)?.scrollIntoView?.({block:openItems.length>1?'nearest':'start'})
+}
+function closeAll(){openItems=[];render();window.scrollTo(0,0)}
+function pickRoom(id){current=id;stay=null;render()}
+function pick(id){current=id;stay=null;listOpen=false;render();toStart($('pane'))}
+function showPart(p,r=reportRoom){part=p;reportRoom=r;render();toStart($('tabs'))}
 function update(id,changes){
  invalidate(id);
  D[id]={a:null,note:'',...D[id],...changes,needsRating:false,decision:null,verified:false,why:''};
  save();render()
 }
-function decide(id,v){D[id].decision=v||null;save();render()}
+function decide(id,v){stay=id;D[id].decision=v||null;save();render()}
 function setWhy(id,v){D[id].why=v.slice(0,200);save()}
 function example(){
  for(const i of items)if(i.sample&&!D[i.id]&&!analyses[i.id]&&i.room!==rooms[room])D[i.id]={...i.sample};
@@ -1324,9 +1371,9 @@ async function photoJPEG(file){
  return canvas.toDataURL('image/jpeg',.76)
 }
 function photo(i,side){
- const k=i.id+side,v=P[k],name=side==='b'?'Move-in':'Move-out',input='<input type="file" accept="image/*" aria-label="'+name+' photo of '+i.name+'" onchange="upload(this,\''+k+'\')">';
- return v?'<div><small>'+name+(state.practice?.[k]?' · Practice photo':'')+'</small><img alt="'+name+' photo" src="'+esc(v)+'"><div class="flex"><label class="btn">Replace'+input+'</label><button class="btn" onclick="removePhoto(\''+k+'\')">Remove</button></div></div>'
- :'<label class="add"><b>＋ '+name+'</b><small>Add photo</small>'+input+'</label>'
+ const k=i.id+side,v=P[k],name=side==='b'?'Move-in':'Move-out',input='<input type="file" accept="image/*" aria-label="'+(v?'Change the ':'Add a ')+name.toLowerCase()+' photo of '+i.name+'" onchange="upload(this,\''+k+'\')">';
+ return v?'<div class="shot"><label title="Tap to change the photo"><span class="frame"><img alt="'+name+' photo" src="'+esc(v)+'">'+(side==='a'?'<i class="spot" id="spot'+i.id+'" style="'+outline(i.id)+'"></i>':'')+'</span>'+input+'</label><small>'+name+(state.practice?.[k]?', practice photo':'')+'</small><button class="remove" aria-label="Remove the '+name.toLowerCase()+' photo" title="Remove" onclick="removePhoto(\''+k+'\')">×</button></div>'
+ :'<label class="add"><b>＋ '+name+' photo</b>'+input+'</label>'
 }
 function removePhoto(k){invalidate(parseInt(k));delete P[k];if(state.practice)delete state.practice[k];save();render()}
 async function upload(el,k){
@@ -1353,6 +1400,8 @@ function say(t,d){
  if(t.status==='Same rating')return t.check?(d?.verified?'Rating confirmed':'New mark, same rating'):'No change';
  return {Pending:'Not checked yet',Worse:'Got worse',Improved:'Got better','Cannot compare':'Can’t compare'}[t.status]
 }
+const floor=r=>'f-'+(planArea[r]||'oth');
+const swatch=r=>`<i class="sw ${floor(r)}"></i>`;
 const tone=t=>t.risk?'danger':t.check||t.status==='Cannot compare'?'warn':'';
 // Five cells: what remains is filled, what was lost since move-in is hatched.
 function scale(b,a){
@@ -1360,45 +1409,47 @@ function scale(b,a){
  return `<span class="scale" role="img" aria-label="${text}">${[1,2,3,4,5].map(n=>`<i class="${a&&b?n<=Math.min(a,b)?'f':n<=b?'lost':n<=a?'gain':'':n<=(b||0)?'f':''}"></i>`).join('')}</span>`
 }
 function editor(i){
- const id=i.id,d=D[id],t=combined(i,d);
- return `<article id="i${id}"><div class="row"><h3>${i.name}</h3><span class="tag ${tone(t)||(d?.needsRating?'warn':d?'soft':'')}">${say(t,d)}</span></div>
- <div class="baseline"><span>Move-in</span>${scale(i.b)}<b>${mark(i.b)}</b><small>${i.bn?i.bn+'. ':''}Age at move-in: ${i.age.toLowerCase()}</small></div>
+ const id=i.id,d=D[id],t=combined(i,d),open=openItems.includes(id);
+ return `<article id="i${id}" class="item edge ${d&&!d.needsRating?'rate'+(d.a||0):''} ${open?'open':''}"><div class="itemhead" onclick="toggle(${id})"><button class="fold" aria-expanded="${open}" aria-controls="body${id}">${i.name}</button>${!open&&d&&!d.needsRating&&d.a?scale(i.b,d.a):''}<span class="tag ${tone(t)||(d?.needsRating?'warn':d?'soft':'')}">${say(t,d)}</span></div><div class="itembody" id="body${id}">
+ <div class="baseline"><span>At move-in</span>${scale(i.b)}<b>${mark(i.b)}</b><small>${i.bn?i.bn+'. ':''}${/year/.test(i.age)?i.age+' old':i.age}.</small></div>
  <div class="ask">How is it now?</div><div class="rating">${[1,2,3,4,5,null].map(v=>`<button class="r${v||0} ${d?.a===v&&!d?.needsRating?'on':''}" onclick="update(${id},{a:${v},note:$('note${id}').value})">${v?v+'<small>'+words[v]+'</small>':'–<small>Not rated</small>'}</button>`).join('')}</div>
  <textarea id="note${id}" aria-label="${i.name} move-out notes" rows="2" placeholder="What changed? For example: deep scratch by the door" oninput="writeNote(${id},this.value)">${esc(d?.note)}</textarea>
- <div class="photos">${photo(i,'b')}${photo(i,'a')}</div><div id="ai${id}">${controls(i)}</div><div id="hint${id}">${hint(i)}</div></article>`
+ <div class="photos">${photo(i,'b')}${photo(i,'a')}</div><div id="ai${id}">${controls(i)}</div><div id="hint${id}">${hint(i)}</div><div id="again${id}">${recheck(i)}</div></div></article>`
 }
 function writeNote(id,note){
  invalidate(id);
  let d=D[id];if(!d){d=D[id]={a:null,note:'',needsRating:true}}
  Object.assign(d,{note,verified:false,decision:null});save();
- $('ai'+id).innerHTML=controls(itemOf(id));$('hint'+id).innerHTML=hint(itemOf(id));$('audit').innerHTML=audit();progress();
+ $('ai'+id).innerHTML=controls(itemOf(id));$('hint'+id).innerHTML=hint(itemOf(id));$('again'+id).innerHTML=recheck(itemOf(id));progress();
  const tag=$('i'+id).querySelector('.tag'),result=combined(itemOf(id),d);
  tag.textContent=say(result,d);
  tag.className='tag '+(tone(result)||(d.needsRating?'warn':'soft'));
  refreshCounts()
 }
+const why=(html,label='Why?')=>html?`<details class="reveal"><summary>${label}</summary>${html}</details>`:'';
+const para=(t,name='')=>t?`<p>${name?'<b>'+name+'</b> ':''}${esc(t)}</p>`:'';
+const seen=v=>(v.observation||'').split('\n').filter(l=>l&&!l.startsWith('Check in person')).map(l=>para(l.replace(' · ',': '))).join('');
+// The suggestion in one line. Reasons and follow-up questions open on request.
 function hint(i){
- const d=D[i.id],t=combined(i,d);
- return !t.why&&!t.check?'':`<div class="line"><b>✧ ${t.label?'Suggested: '+t.label:t.status==='Worse'&&analyses[i.id]?'No clear suggestion':say(t,d)}</b>${confidenceBadge(t.confidence)}<p>${esc(t.why)}</p>${t.question&&!analyses[i.id]?`<p class="muted"><b>Follow-up</b> ${esc(t.question)}</p>`:''}${t.check&&!d.verified?`<button onclick="verify(${i.id})">Keep the ${mark(d.a)} rating</button>`:''}</div>`
+ const d=D[i.id],t=combined(i,d),v=analyses[i.id];
+ if(t.status==='Worse')return !v?'':`<div class="result"><b>${t.label?'AI suggests: '+t.label:'The AI isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+para(v.question,'Worth asking:')+seen(v))}</div>`;
+ const calm=t.status==='Improved'||t.status==='Same rating',open=t.check&&!d.verified;
+ if(calm&&!d.needsRating&&(v||!t.check)){
+  const title=open?(t.why?'Something new was noted':'Check this rating'):t.status==='Improved'?'Got better, no label needed':'Same as at move-in, no label needed';
+  return `<div class="result ${open?'':'good'}"><b>${title}</b>${para(v?.reason||t.why)}${v?why(seen(v)):''}${open?`<button onclick="verify(${i.id})">Keep the ${mark(d.a)} rating</button>`:''}</div>`
+ }
+ return !t.why&&!t.check||d?.needsRating?'':`<p class="notice">${esc(t.why)}</p>${t.check&&!d.verified?`<button onclick="verify(${i.id})">Keep the ${mark(d.a)} rating</button>`:''}`
 }
-function verify(id){D[id].verified=true;save();render()}
+function verify(id){stay=id;D[id].verified=true;save();render()}
 function summary(){
  const all=items.map(i=>({...combined(i,D[i.id]),i,d:D[i.id]}));
  return {all,issues:all.filter(x=>x.risk||x.check&&!x.d.verified||x.status==='Cannot compare'),pending:all.filter(x=>x.status==='Worse'&&!x.d.decision),pairs:items.filter(i=>P[i.id+'a']&&P[i.id+'b']).length}
-}
-function audit(){
- const {all,pending,pairs}=summary();
- return `<div class="flex"><span class="star">✧</span><h3>Inspection copilot</h3></div>
- <p class="muted">${esc(aiState.message)}</p>
- <div class="line"><b>Before you leave</b><p>${pending.length} label${pending.length===1?'':'s'} to review</p><p>${pairs} photo pairs · Minimum 3</p>
- ${checklist(all)}</div>
- <button class="wide primary" onclick="go(1)">Review changes</button>`
 }
 function progress(){
  $('progress').innerHTML=`<div class="row"><span>Items checked</span><b>${count(items)} / ${items.length}</b></div><progress value="${count(items)}" max="${items.length}"></progress>`
 }
 function refreshCounts(){
- $('rooms').innerHTML=rooms.map((r,j)=>`<button class="row ${room===j?'on':''}" onclick="go(0,${j})">${r}<small>${count(group(j))}/${group(j).length}</small></button>`).join('');
+ $('rooms').innerHTML=rooms.map((r,j)=>`<button class="row ${room===j?'on':''}" onclick="go(0,${j})"><span>${swatch(r)}${r}</span><small>${count(group(j))}/${group(j).length}</small></button>`).join('');
  const chips=$('mobile');
  chips.innerHTML=rooms.map((r,j)=>`<button class="${room===j?'on':''}" onclick="go(0,${j})">${r} <small>${count(group(j))}/${group(j).length}</small></button>`).join('');
  const on=chips.querySelector?.('.on');if(on)chips.scrollLeft=on.offsetLeft-60
@@ -1416,6 +1467,8 @@ function sides({i,d}){
 // A photo pair is optional for most items. Flag a missing half, not two absent photos.
 function attentionReasons(x){
  const id=x.i.id,b=P[id+'b'],a=P[id+'a'],reasons=[];
+ // The manager has decided, so nothing here still needs them. A missing move-in photo can never be retaken.
+ if(!x.d?.needsRating&&(x.status==='Worse'&&x.d?.decision&&!(x.check&&!x.d.verified)||x.status==='Same rating'&&x.check&&x.d?.verified))return reasons;
  if(x.status==='Worse'&&!x.d?.decision)reasons.push('Choose a label');
  if(x.confidence?.level==='Low')reasons.push('Low confidence');
  if(x.check&&!x.d?.verified)reasons.push('Confirm the rating');
@@ -1451,19 +1504,29 @@ function checkReviewPhotos(all){
  return pending.length;
 }
 function reviewCard(x){
- const {i,d,status,why,label,check}=x,ask=analyses[x.i.id]?.question||x.question,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
+ const {i,d,status,why:reason,label,check}=x,ask=analyses[x.i.id]?.question||x.question,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
  let action='';
  if(status==='Worse')action=report?`<div class="verdict ${tint[d.decision]||''}"><b>Manager label · ${d.decision||'Awaiting review'}</b>${d.why&&d.decision&&d.decision!==label?`<p>${esc(d.why)}</p>`:''}</div>`
- :`<div class="ai ${analyses[id]?'':'none'}">${analyses[id]?`<b>✧ ${label?'Suggested: '+label:'No clear suggestion'}</b>${confidenceBadge(x.confidence)}
- <p>${esc(why)}</p>`:'<p class="muted">No AI suggestion yet.</p>'}${ask?`<p class="muted"><b>Follow-up</b> ${esc(ask)}</p>`:''}${x.other?`<div><p class="tag warn">Second check says ${x.other}. Please decide.</p></div>`:''}${analyses[id]?`<small>Source: ${esc(analyses[id].model)}</small>`:''}
- </div><div class="pick"><div class="ask">Your label</div><div class="choices">${labels.map(l=>`<button class="${tint[l]} ${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
- ${!d.decision?`<p class="muted">${label?'Tap a label to accept or correct the suggestion.':'Tap the label that fits.'}</p>`:!label?'<p class="ok">✓ Label saved</p>':d.decision===label?'<p class="ok">✓ Suggestion accepted</p>':'<p class="ok">✓ Your label replaces the suggestion</p>'}
+ :`${analyses[id]?`<div class="ai"><b>${label?'AI suggests: '+label:'The AI isn’t sure'}</b>${confidenceBadge(x.confidence)}
+ ${para(reason)}${x.confidence?.level==='Low'&&label?para(x.confidence.reason):''}${why((x.confidence?.level==='Low'&&label?'':para(x.confidence?.reason))+para(x.other?'Second check says '+x.other+'.':'')+para(ask,'Worth asking:'),'More')}</div>`:''}
+ <div class="pick"><div class="ask">${d.decision?'Your label':'Choose a label'}</div><div class="choices">${labels.map(l=>`<button class="${tint[l]} ${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
  ${d.decision&&d.decision!==label?`<input class="why" maxlength="200" aria-label="Reason for your label" placeholder="Why? Shown in the report (optional)" value="${esc(d.why)}" oninput="setWhy(${id},this.value)">`:''}</div>`;
- else if(check)action=`<div class="line"><p>${d.verified?'Manager checked this and kept the rating.':esc(why)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
- else if(why)action=`<div class="line"><p>${esc(why)}</p></div>`;
- return `<article data-item="${id}"><div class="row"><div><small>${i.room}</small><h3>${i.name}</h3></div><div class="drop">${i.b&&d?.a?scale(i.b,d.a):''}<span class="tag ${tone(x)}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>
- ${!report&&x.flags?.length?'<p class="tag warn">'+x.flags.join(' · ')+'</p>':''}
+ else if(check)action=`<div class="line">${report||d.verified?'':'<div class="ask">Confirm the rating</div>'}<p>${d.verified?'Manager checked this and kept the rating.':esc(reason||analyses[id]?.reason)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
+ else if(!report&&analyses[id]?.reason&&status!=='Cannot compare')action=`<div class="ai">${para(analyses[id].reason)}</div>`;
+ else if(reason)action=`<div class="line"><p>${esc(reason)}</p></div>`;
+ return `<article data-item="${id}" class="edge ${itemState(x)[0]} ${id===current?'cur':''}"><div class="row head"><div><small>${report?swatch(i.room):''}${i.room}</small><h3>${i.name}</h3></div><div class="drop">${report&&i.b&&d?.a?scale(i.b,d.a):''}<span class="tag ${report||x.risk?tone(x):''}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>
+ ${report?'':para(notes(x).join('. '),'To do:')}
  ${sides(x)}${action}${!report&&status==='Worse'&&check&&!d.verified?`<button onclick="verify(${id})">Keep ${mark(d.a)} rating</button>`:''}${report?'':`<button class="link" onclick="${edit}">Edit inspection</button>`}</article>`
+}
+// The card already asks for a label or a rating check, so only the other reasons need words.
+const notes=x=>(x.flags||[]).filter(f=>!['Choose a label','Low confidence','Confirm the rating'].includes(f));
+// One or two words for the list on the left.
+function short(x){
+ if(x.status==='Worse')return x.d.decision||'Choose label';
+ if(x.check&&!x.d.verified)return 'Check rating';
+ if(x.d?.needsRating)return 'Not rated';
+ if(x.flags?.length)return 'Check photos';
+ return {Improved:'Better','Cannot compare':'Can’t compare'}[x.status]||'Same'
 }
 const hasPhoto=x=>!!(P[x.i.id+'a']||P[x.i.id+'b']);
 const plainRow=x=>`<div class="plain" data-item="${x.i.id}"><span><b>${x.i.name}</b> <small>${x.i.room}</small></span><span>${mark(x.i.b)} → ${x.d&&!x.d.needsRating?mark(x.d.a):'–'}</span></div>`;
@@ -1488,47 +1551,78 @@ function itemState(x){
  if(x.check&&!x.d.verified)return ['q','needs your check'];
  return ['s',x.status==='Improved'?'got better':'no change']
 }
-function floorPlan(all){
+function floorPlan(all,inReport){
  return `<div class="plan">${rooms.map((r,j)=>{
   const xs=all.filter(x=>x.i.room===r),done=count(group(j));
-  return `<button class="${planArea[r]||''} ${done===xs.length?'done':''}" style="grid-area:${planArea[r]||'auto'}" onclick="go(0,${j})"><b>${r}</b><small>${done===xs.length?'All '+xs.length+' checked':done+' of '+xs.length+' checked'}</small><span class="marks">${xs.map(x=>{const [c,t]=itemState(x);return `<i class="${c}" title="${x.i.name}: ${t}"></i>`}).join('')}</span></button>`}).join('')}</div>
+  return `<button class="${floor(r)}" style="grid-area:${planArea[r]||'auto'}" onclick="${inReport?`showPart('rooms',${j})`:`go(0,${j})`}"><b>${r}</b><small>${done===xs.length?'All '+xs.length+' checked':done+' of '+xs.length+' checked'}</small><span class="marks">${xs.map(x=>{const [c,t]=itemState(x);return `<i class="${c}" title="${x.i.name}: ${t}"></i>`}).join('')}</span></button>`}).join('')}</div>
  <p class="legend">${[['p','Not checked'],['s','No change or better'],['q','Needs you'],['wear','Normal wear'],['dmg','Damage'],['mnt','Maintenance'],['x','Can’t compare']].map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</p>`
 }
 function overview(){
  const {all,pending}=summary(),n=count(items),next=all.find(x=>x.status==='Pending');
  const [label,action]=!n?['Start in the '+rooms[0].toLowerCase(),'go(0,0)']:next?['Continue in the '+next.i.room.toLowerCase(),jumpTo(next.i)]:pending.length?['Review '+pending.length+' changes','go(1)']:['Open the report','go(2)'];
- return `<section class="home"><div class="lead"><h2>What changed in this apartment?</h2>
+ return `<section class="home"><div class="band"><div class="lead"><h2>What changed in this apartment?</h2>
  <p>Walk through each room and rate what you see. UnitLens compares it with the move-in record, and the AI suggests whether each change is normal wear, damage or maintenance. You make the final call.</p>
  <div class="flex wrap"><button class="primary big" onclick="${action}">${label}</button>${typeof location!=='undefined'&&location.protocol==='http:'&&!link.phone?'<button class="big" onclick="usePhone()">Use your phone</button>':''}</div></div>
- <div class="planwrap">${floorPlan(all)}</div>
- <div class="record"><h2>Move-in record</h2><p class="muted">${items.length} items in ${rooms.length} rooms, inspected Sep 1, 2024</p>
- ${rooms.map((r,j)=>`<div class="room"><h3>${r}</h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div></section>`
+ <div class="planwrap">${floorPlan(all)}</div></div>
+ <div class="record"><h2>Move-in record</h2><p class="muted">${items.length} items in ${rooms.length} rooms, inspected Sep 1, 2024</p><div class="cols">
+ ${rooms.map((r,j)=>`<div class="room"><h3 class="${floor(r)}"><span>${r}</span></h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div>${aiState.ready?`<p class="muted">AI labels by ${esc(aiState.model)}, ${aiState.provider==='openai'?'through OpenAI':'running on '+(link.phone?'your':'this')+' computer'}. Your notes and photos ${aiState.provider==='openai'?'are sent to OpenAI when you ask for a label':'stay with you'}.</p>`:''}</div></section>`
 }
 function render(){
  progress();$('nav').innerHTML=pages.map(([p,t])=>`<button class="${page===p?'on':''}" onclick="go(${p})">${t}</button>`).join('');
  if(page===3){$('app').innerHTML=overview();return}
  if(!page){
- const last=room===rooms.length-1;
- $('app').innerHTML=`<div class="grid"><div class="rooms" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="row top"><h2>${rooms[room]}</h2><small>Room ${room+1} of ${rooms.length}</small></div>
- <button class="wide dictate" onclick="openVoice()">Dictate or paste room notes</button>
- ${group(room).map(editor).join('')}<div class="row steps"><button ${room?'':'disabled'} onclick="go(0,${room-1})">Previous</button><button class="primary" onclick="${last?'go(1)':'go(0,'+(room+1)+')'}">${last?'Review changes':'Next: '+rooms[room+1]}</button></div></section>
- <aside><div class="panel copilot" id="audit">${audit()}</div><details class="panel practice"><summary>Practice mode</summary><p class="muted">Fill untouched items outside this room from the sample Move-out sheet. Your entries stay intact.</p><button class="wide" onclick="example()">Fill other rooms</button><p class="muted">Load illustrative pairs for the countertop, fridge and stove, and dishwasher. Items with photos are skipped.</p><button class="wide" onclick="loadPracticePhotos()">Load kitchen photos</button><details><summary>Photo credits</summary>${practiceCredits()}</details></details></aside></div>`;refreshCounts();return
+ const last=room===rooms.length-1,here=group(room);
+ // Open the first item that still needs a rating.
+ if(!openItems)openItems=[(here.find(i=>!D[i.id]||D[i.id].needsRating)||here[0]).id];
+ $('app').innerHTML=`<div class="grid"><div class="rooms" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="roomhead ${floor(rooms[room])}"><h2>${rooms[room]}</h2>${openItems.length>1?'<button class="dictate" onclick="closeAll()">Close all</button>':''}<button class="dictate" onclick="openVoice()">Dictate notes</button></div>
+ ${aiState.provider&&!aiState.ready?'<p class="notice">'+esc(aiState.message)+'</p>':''}
+ ${group(room).map(editor).join('')}<div class="row steps ${openItems.includes(here.at(-1).id)||!openItems.length?'':'later'}"><button ${room?'':'disabled'} onclick="go(0,${room-1})">Previous</button><button class="primary" onclick="${last?'go(1)':'go(0,'+(room+1)+')'}">${last?'Review changes':'Next: '+rooms[room+1]}</button></div></section>
+ <aside><details class="practice"><summary>Practice mode</summary><p class="muted">Fill untouched items outside this room from the sample Move-out sheet. Your entries stay intact.</p><button class="wide" onclick="example()">Fill other rooms</button><p class="muted">Load illustrative pairs for the countertop, fridge and stove, and dishwasher. Items with photos are skipped.</p><button class="wide" onclick="loadPracticePhotos()">Load kitchen photos</button><details><summary>Photo credits</summary>${practiceCredits()}</details></details></aside></div>`;refreshCounts();return
  }
  const {all,issues,pending,pairs}=summary(),report=page===2,left=items.length-count(items),conflicts=issues.filter(x=>x.check&&!x.d.verified).length;
- const missing=[left&&left+' items not checked',pending.length&&pending.length+' labels to choose',conflicts&&conflicts+' rating to confirm',pairs<3&&(3-pairs)+' more photo pairs needed'].filter(Boolean);
+ const missing=[report&&left&&left+' items not checked',pending.length&&pending.length+' labels to choose',conflicts&&conflicts+' rating to confirm',pairs<3&&(3-pairs)+' more photo pairs needed'].filter(Boolean);
  const checking=report?0:checkReviewPhotos(all);
  const flagged=report?[]:all.map(x=>({...x,flags:attentionReasons(x)})).filter(x=>x.flags.length);
- const list=sections(!report&&only?flagged:all),whole=sections(all),n=s=>whole.find(x=>x[0]===s)?.[1].length||0,labelled=l=>all.filter(x=>x.status==='Worse'&&x.d.decision===l).length;
- $('app').innerHTML=`<section class="review"><div class="row top"><h2>${report?(missing.length?'Draft · ':'')+'Inspection report':'Review changes'}</h2><button class="primary" onclick="${report?'window.print()':'go(2)'}">${report?'Print / Save PDF':'View report'}</button></div>
- <div class="summary"><p class="big">${n('Got worse')} of ${items.length} items got worse${n('Got better')||n('Can’t be compared')?`, ${n('Got better')} got better and ${n('Can’t be compared')} can’t be compared`:''}.</p>
- ${report?`<div class="tally">${labels.map(l=>`<span class="${tint[l]}"><b>${labelled(l)}</b> ${l}</span>`).join('')}</div>`:'<p class="muted">Suggestions are only a starting point. Your labels are the ones that appear in the report.</p>'+analyzePanel()}
- ${missing.length?`<p class="tag warn">${report?'Before this is final':'Still to do'}: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}</div>
- ${report?'':`<div class="filter" style="flex-wrap:wrap"><button aria-pressed="${!only}" class="${only?'':'on'}" onclick="only=false;render()">All changes</button><button aria-pressed="${only}" class="${only?'on':''}" onclick="only=true;render()">Needs attention (${flagged.length})</button></div>
- ${checking?'<p role="status">Checking photo pairs…</p>':only&&!flagged.length?'<p role="status" class="ok">No items match this filter.</p>':''}`}
- ${report?workList(all,true)+'<div class="where"><h3>Where the changes are</h3>'+floorPlan(all)+'</div>':''}
- ${list.map(([title,xs,plain])=>`<h2 class="group">${title} <small>${xs.length}</small></h2>${plain&&!(only&&!report)?xs.filter(hasPhoto).map(reviewCard).join('')+(xs.every(hasPhoto)?'':'<div class="panel">'+xs.filter(x=>!hasPhoto(x)).map(plainRow).join('')+'</div>'):xs.map(reviewCard).join('')}`).join('')}
- ${Object.keys(state.practice||{}).length?practiceCredits():''}
- ${report?'<p class="muted">Labels were chosen by the property manager. This report doesn’t decide who pays.</p>':''}</section>`
+ const whole=sections(all),n=s=>whole.find(x=>x[0]===s)?.[1].length||0,labelled=l=>all.filter(x=>x.status==='Worse'&&x.d.decision===l).length;
+ const headline=`${n('Got worse')} of ${items.length} items got worse${n('Got better')||n('Can’t be compared')?`, ${n('Got better')} got better and ${n('Can’t be compared')} can’t be compared`:''}.`;
+ const credits=Object.keys(state.practice||{}).length?practiceCredits():'';
+ if(report){
+  const tab=(k,t)=>`<button role="tab" aria-selected="${part===k}" class="${part===k?'on':''}" onclick="showPart('${k}')">${t}</button>`,sheet=(k,html)=>`<div class="part ${part===k?'cur':''}">${html}</div>`,jobs=departurePlan(all,P).tasks.length;
+  $('app').innerHTML=`<section class="review report"><div class="row top"><h2>${missing.length?'Draft · ':''}Inspection report</h2><button class="primary" onclick="window.print()">Print / Save PDF</button></div>
+  <div class="tabs" id="tabs" role="tablist">${tab('summary','Summary')}${tab('repairs','Repairs ('+jobs+')')}${tab('rooms','Room by room')}</div>
+  ${sheet('summary',`<div class="summary"><p class="big">${headline}</p>
+   <div class="tally">${labels.map(l=>`<span class="${tint[l]}"><b>${labelled(l)}</b> ${l}</span>`).join('')}</div>
+   ${missing.length?`<p class="tag warn">Before this is final: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}</div>
+   <div class="where"><h3>Where the changes are</h3>${floorPlan(all,true)}</div>`)}
+  ${sheet('repairs',workList(all,true)||'<p class="muted">No repairs or safety issues.</p>')}
+  ${sheet('rooms',`<div class="chips always">${rooms.map((r,j)=>`<button class="${reportRoom===j?'on':''}" onclick="showPart('rooms',${j})">${swatch(r)}${r}</button>`).join('')}</div>
+   ${rooms.map((r,j)=>{
+    const xs=all.filter(x=>x.i.room===r),plain=xs.filter(x=>!hasPhoto(x)&&(x.status==='Pending'||x.status==='Same rating'&&!x.check)),cards=xs.filter(x=>!plain.includes(x)),k=xs.filter(x=>x.status==='Worse').length;
+    return `<div class="sheetroom ${reportRoom===j?'cur':''}"><div class="roomhead ${floor(r)}"><h2>${r}</h2><small>${k?k+' of '+xs.length+' got worse':'Nothing got worse'}</small></div>${cards.map(reviewCard).join('')}${plain.length?'<div class="panel">'+plain.map(plainRow).join('')+'</div>':''}</div>`}).join('')}${credits}
+   <p class="muted">Labels were chosen by the property manager. This report doesn’t decide who pays.</p>`)}</section>`;return
+ }
+ // Keep the item on screen after a decision, so a reason can still be added.
+ const shown=all.map(x=>flagged.find(f=>f.i.id===x.i.id)||x).filter(x=>only?x.i.id===stay||x.flags:x.status!=='Pending');
+ // Grouped by room, like the walk through. Inside a room, changes come first.
+ const list=rooms.map(r=>[r,sections(shown.filter(x=>x.i.room===r)).flatMap(s=>s[1])]).filter(s=>s[1].length),order=list.flatMap(s=>s[1]);
+ if(!order.some(x=>x.i.id===current))current=(order.find(x=>flagged.some(f=>f.i.id===x.i.id))||order[0])?.i.id??null;
+ const at=order.findIndex(x=>x.i.id===current),now=order[at],before=order[at-1],next=order[at+1];
+ const start=all.find(x=>x.status==='Pending'),resume=start?jumpTo(start.i):'';
+ if(!count(items)&&!order.length&&!flagged.length){
+  $('app').innerHTML=`<section class="review"><div class="empty"><h2>Nothing to review yet</h2><p>Rate the rooms first. Everything that got worse will appear here, with a label suggested by the AI for you to accept or change.</p>
+  <button class="primary big" onclick="${resume}">Start in the ${start.i.room.toLowerCase()}</button></div></section>`;return
+ }
+ $('app').innerHTML=`<section class="review inbox"><div class="row top"><h2>Review changes</h2><div class="filter"><button aria-pressed="${!only}" class="${only?'':'on'}" onclick="only=false;render()">All</button><button aria-pressed="${only}" class="${only?'on':''}" onclick="only=true;stay=null;render()">Needs attention (${flagged.length})</button></div></div>
+ <div class="summary">${analyzePanel()}${missing.length||left?'':'<p class="ok">✓ Every item is reviewed</p>'}</div>
+ ${left?`<p class="more">${left} item${left===1?' is':'s are'} not checked yet. <button class="link" onclick="${resume}">Continue in the ${start.i.room.toLowerCase()}</button></p>`:''}
+ ${checking?'<p role="status">Checking photo pairs…</p>':only&&!order.length?'<p role="status" class="ok">No items match this filter.</p>':''}
+ ${now?`<div class="split"><button class="listbutton" aria-expanded="${listOpen}" onclick="listOpen=!listOpen;render()">Item ${at+1} of ${order.length}: ${now.i.name}, ${now.i.room.toLowerCase()} <small>${listOpen?'Hide list':'Show list'}</small></button>
+ <nav class="list ${listOpen?'open':''}" aria-label="Items to review">${list.map(([r,xs])=>{
+  const todo=xs.filter(x=>x.flags).length,here=xs.some(x=>x.i.id===current);
+  return `<button class="roomrow ${here?'here':''}" aria-expanded="${here}" onclick="pickRoom(${(xs.find(x=>x.flags)||xs[0]).i.id})"><b>${r}</b><small>${todo?todo+' to do':'Done'}</small></button>${here?xs.map(x=>`<button class="${x.i.id===current?'on':''}" ${x.i.id===current?'aria-current="true"':''} onclick="pick(${x.i.id})"><i class="${x.flags?'todo':''}"></i><span>${x.i.name}</span><small>${short(x)}</small></button>`).join(''):''}`}).join('')}</nav>
+ <div class="pane" id="pane">${order.map(reviewCard).join('')}
+ <div class="row steps"><button ${before?`onclick="pick(${before.i.id})"`:'disabled'}>Previous</button><small>${at+1} of ${order.length}</small><button class="primary" onclick="${next?'pick('+next.i.id+')':'go(2)'}">${next?'Next: '+next.i.name:'View report'}</button></div></div></div>`:''}
+ ${credits}</section>`
 }
 render();connect();startLink();
 

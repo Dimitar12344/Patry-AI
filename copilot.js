@@ -29,10 +29,7 @@ function evidenceConfidence(v,second,note,before,after){
  return medium('The text check could not strongly support the suggestion. Review the note.');
 }
 function confidenceBadge(value){
- if(!value)return '';
- const colors={High:['#dff5e8','#145331'],Medium:['#fff0c7','#714509'],Low:['#ffe5e2','#8d241f']};
- const [bg,fg]=colors[value.level];
- return '<div style="margin:8px 0"><b style="display:inline-block;border-radius:6px;padding:4px 8px;font-size:13px;background:'+bg+';color:'+fg+'">'+value.level+' confidence</b> <small style="display:block;margin-top:4px">'+esc(value.reason)+'</small></div>';
+ return value?` <span class="conf ${value.level.toLowerCase()}">${value.level} confidence</span>`:''
 }
 function combined(i,d){
  const t=assess(i,d),v=analyses[i.id];
@@ -46,24 +43,24 @@ function combined(i,d){
  if(v.conflict&&t.status!=='Cannot compare')t.check=true;
  return t;
 }
-function controls(i){
+function checkButton(i){
  const id=i.id,v=analyses[id],hasEvidence=P[id+'a']||D[id]?.note.trim()||D[id]?.a;
- const visual=visualCheck(id);
- if(!aiState.ready&&!v)return visual;
- return visual+`<div class="line">
- ${v?`<div class="kicker">${esc(v.model)} · Suggested findings</div>
- <p class="note">${esc(v.observation)}</p>
- ${assess(i,D[id]).status==='Worse'?'':'<p>'+esc(v.reason)+'</p>'}
- ${v.conflict?'<span class="tag warn">Check evidence against rating</span>':''}
- ${v.question?'<p class="note"><b>Follow-up</b> '+esc(v.question)+'</p>':''}`:''}
- ${aiState.errorId===id?'<p class="danger">'+esc(aiState.error)+'</p>':''}
- ${aiState.ready?`<small>${aiState.provider==='openai'?'Sends this item’s notes, ratings and attached photos to OpenAI. API charges may apply.':(aiState.busy===id?'Reading the photos and notes. The first one can take a few minutes while the model loads.':(link.phone?'Runs on your computer. Notes and photos stay on your Wi-Fi.':'Runs on this computer. Your notes and photos stay here.'))}</small>
- <button class="wide primary" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Analyzing…':v?'Analyze again':P[id+'a']?'Analyze with photos':'Analyze condition'}</button>`:''}</div>`
+ return aiState.ready?`<button class="${v?'again':'wide primary'}" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Checking…':v?'Check again with AI':'Check with AI'}</button>${aiState.provider==='openai'&&!v?'<small>Sends this item to OpenAI. Charges may apply.</small>':''}`:''
+}
+const recheck=i=>analyses[i.id]?checkButton(i):'';
+// What the AI saw, in one sentence. The full descriptions open on request.
+function controls(i){
+ const id=i.id,v=analyses[id];
+ const visual=visualCheck(id),error=aiState.errorId===id?'<p class="notice bad">'+esc(aiState.error)+'</p>':'';
+ if(!v)return visual+error+checkButton(i);
+ const lines=(v.observation||'').split('\n').filter(Boolean),found=lines.find(l=>l.startsWith('Check in person · '));
+ const main=(found?found.slice(18):lines.at(-1)||'').replace(/^(upper |lower |middle )?(left|centre|right) · /,'').replace(/^Move-(in|out) · /,'');
+ return `${main?`<p class="found"><b>The AI saw:</b> ${esc(main)}</p>`:''}${lines.length>1&&assess(i,D[id]).status!=='Worse'?why(seen(v),'More'):''}${error}`
 }
 async function analyze(id){
  if(!aiState.ready||aiState.busy)return;
  const ticket=++generation;
- const record={id,provider:aiState.provider,a:D[id]?.a??null,note:D[id]?.note||'',before:P[id+'b'],after:P[id+'a']};
+ const record={id,provider:aiState.provider,reuse:!analyses[id],a:D[id]?.a??null,note:D[id]?.note||'',before:P[id+'b'],after:P[id+'a']};
  aiState.busy=id;aiState.errorId=null;render();
  try{
    visualCheck(id); // make sure the photo comparison has started, even from Review
@@ -105,14 +102,13 @@ function analysisSummary(){
  if(!worse.length)return '<p class="muted">No lower ratings to analyze.</p>';
  const suggested=worse.filter(x=>labels.includes(analyses[x.i.id]?.label)).length;
  const unclear=worse.length-suggested;
- return '<p class="muted">The AI suggested a label for '+suggested+' of '+worse.length+' items that got worse.'+
-   (unclear?' No clear suggestion for '+unclear+'.':'')+' Check each item and choose the final label.</p>';
+ return '<p class="muted">The AI suggested '+suggested+' of '+worse.length+' labels.'+(unclear?' No clear suggestion for '+unclear+'.':'')+'</p>';
 }
 function analyzePanel(){
- if(!aiState.ready)return `<p class="tag warn">${esc(aiState.message)}</p>`;
+ if(!aiState.ready)return (aiState.provider?`<p class="notice">${esc(aiState.message)}</p>`:'');
  const left=waiting().length;
- if(aiState.busy)return `<p><b>✧ ${esc(aiState.model)} is reading ${esc(itemOf(aiState.busy).name)}…</b> ${left} left</p><button onclick="aiState.stop=true;this.disabled=true;this.textContent='Stopping…'">Stop</button>`;
- return (aiState.errorId?'<p class="danger">'+esc(aiState.error)+'</p>':'')+(left?`<button class="primary" onclick="analyzeAll()">✧ Get AI labels for ${left} changed item${left>1?'s':''}</button>${aiState.provider==='openai'?'<p class="muted">Sends notes and photos to OpenAI. API charges may apply.</p>':''}`:analysisSummary())
+ if(aiState.busy)return `<p><b>The AI is checking ${esc(itemOf(aiState.busy).name.toLowerCase())}…</b> ${left} left</p><button onclick="aiState.stop=true;this.disabled=true;this.textContent='Stopping…'">Stop</button>`;
+ return (aiState.errorId?'<p class="danger">'+esc(aiState.error)+'</p>':'')+(left?`<button class="primary" onclick="analyzeAll()">Get AI labels for ${left} changed item${left>1?'s':''}</button>${aiState.provider==='openai'?'<p class="muted">Sends notes and photos to OpenAI. API charges may apply.</p>':''}`:analysisSummary())
 }
 async function connect(){
  if(typeof location==='undefined'||location.protocol!=='http:')return;
@@ -122,7 +118,7 @@ async function connect(){
    aiState.ready=cfg.ready===true;
    aiState.model=cfg.model;aiState.provider=cfg.provider;
    aiState.message=aiState.ready?cfg.model+(cfg.provider==='openai'?' · OpenAI':link.phone?' · Free, runs on your computer':' · Free, runs on this computer'):'AI is off. '+(cfg.help||'AI not configured.');
-   if(!page){$('audit').innerHTML=audit();for(const i of group(room))$('ai'+i.id).innerHTML=controls(i)}else render()
+   render()
  }catch{}
 }
 function departurePlan(rows,photos){
@@ -153,12 +149,6 @@ function departurePlan(rows,photos){
  return {checks:checks.sort((a,b)=>a.priority-b.priority),tasks:tasks.sort((a,b)=>a.rank-b.rank)};
 }
 function jumpTo(i){return 'go(0,'+rooms.indexOf(i.room)+','+i.id+')'}
-function checklist(all){
- const {checks}=departurePlan(all,P);
- const next=all.find(x=>x.status==='Pending');
- return (next?`<button class="flag" onclick="${jumpTo(next.i)}">Next unfinished item<br>${next.i.room} · ${next.i.name} →</button>`:'')+
- (checks.map(({i,reasons,priority})=>`<button class="flag ${priority===0?'danger':'warn'}" onclick="${jumpTo(i)}">${i.room} · ${i.name}<br>${reasons.join(' · ')} ↗</button>`).join('')||'<p class="muted">No flags on recorded items.</p>');
-}
 function workList(all,report){
  const {tasks}=departurePlan(all,P);
  if(!tasks.length)return '';

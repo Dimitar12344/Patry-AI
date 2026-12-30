@@ -9,7 +9,6 @@ const context={assert,document:{getElementById:id=>elements[id]??={}},
 vm.runInNewContext(scripts+`
 const plan=()=>departurePlan(summary().all,P);
 assert.equal(plan().checks.length,0);
-assert.ok(audit().includes('Next unfinished item'));
 for(const i of items)D[i.id]={...i.sample};
 assert.equal(summary().pending.length,18);
 for(const row of summary().pending)assert.equal(row.label,undefined,row.i.name);

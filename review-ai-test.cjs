@@ -27,6 +27,21 @@ async function main(){
  // The screen names the photos as the manager knows them.
  const named=(await look('Mark visible in image 2; absent in image 1')).observation;
  assert.match(named,/in the move-out photo; absent in the move-in photo/);assert.doesNotMatch(named,/image \d/);
+ // Changing only the note must not read the photos again; asking for a fresh check must.
+ let photoCalls=0;
+ const memo=async(note,reuse)=>{photoCalls=0;return localAnalysis({id:2,a:3,note,before:photos.before,after:'data:image/jpeg;base64,/9j/MEMO',comparable:true,reuse},'qwen3.5:4b',async(url,o)=>{
+  const need=JSON.parse(o.body).format.required;if(!need.includes('label')&&need[0]!=='question')photoCalls++;
+  const v={label:'Damage',reason:note,question:'q',condition:'visible defect',description:'Mark',comparison:'x',status:'new',finding:'New mark'};
+  return Response.json({done:true,message:{content:JSON.stringify(Object.fromEntries(need.map(k=>[k,v[k]])))}})})};
+ const one=await memo('First note',true);assert.equal(photoCalls,3);
+ const two=await memo('Second note',true);assert.equal(photoCalls,0);assert.equal(two.observation,one.observation);assert.equal(two.reason,'Second note');
+ await memo('Second note',false);assert.equal(photoCalls,3);
+ // Better or equal ratings get plain feedback, never a label, and a contradiction is flagged.
+ const calm=(id,a,note,fits)=>localAnalysis({id,a,note},'qwen3.5:4b',async(url,o)=>{assert.ok(JSON.parse(o.body).format.required.includes('fits'));return Response.json({done:true,message:{content:JSON.stringify({summary:'A new unit was installed.',fits})}})});
+ let r=await calm(12,5,'New one put in by the landlord','yes');assert.equal(r.label,null);assert.equal(r.reason,'A new unit was installed.');assert.equal(r.conflict,false);
+ r=await calm(12,5,'Door is broken','no');assert.equal(r.label,null);assert.equal(r.conflict,true);
+ r=await calm(8,3,'Light scratches','no');assert.equal(r.conflict,false);
+ assert.match((await localAnalysis({id:12,a:5,note:''},'qwen3.5:4b',async()=>{throw Error('no call needed')})).reason,/repaired or replaced/);
  // A missing part is caught from the descriptions, for parts only.
  assert.match((await look('','Alarm removed, plate remains')).observation,/Check in person · Alarm removed/);
  assert.doesNotMatch((await look('','Alarm removed',2)).observation,/Check in person/);
@@ -35,7 +50,7 @@ async function main(){
  (async()=>{
   assert.match(analysisSummary(),/No lower ratings/);
   for(const i of items)D[i.id]={...i.sample};
-  go(1);assert.ok($('app').innerHTML.includes('No AI suggestion yet'));
+  go(1);assert.ok(!$('app').innerHTML.includes('AI suggests'));
   aiState.ready=true;aiState.model='test-ai';aiState.provider='ollama';render();
   assert.ok($('app').innerHTML.includes('Get AI labels for 18 changed items'));
   await analyzeAll();
@@ -44,7 +59,7 @@ async function main(){
   assert.equal(combined(items[3],D[4]).other,null);
   assert.equal(combined(items[1],D[2]).other,'Normal wear');assert.equal(combined(items[1],D[2]).uncertain,true);
   assert.ok($('app').innerHTML.includes('Second check says Normal wear'));
-  assert.ok($('app').innerHTML.includes('Source: test-ai'));
+  assert.ok(!$('app').innerHTML.includes('test-ai'));go(3);assert.ok($('app').innerHTML.includes('AI labels by test-ai'));go(1);
   assert.match(analyzePanel(),/18 of 18/);
   assert.match(hint(items[1]),/Low confidence/);
   assert.match($('app').innerHTML,/Low confidence/);
