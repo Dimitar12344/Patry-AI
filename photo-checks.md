@@ -71,3 +71,19 @@ Five genuine laboratory pairs from [CrackQuant](https://doi.org/10.5281/zenodo.1
 All results on this page were recorded before one last change: the thin-line search now runs only when the main difference turns out to be an old detail. Without it, the outline on our smoke alarm photo moved away from the missing alarm. The crack pairs have not been repeated since.
 
 For a separate stress test, seven public [Magicman repair pairs](https://magicman.co.uk/examples/) were tested with the repaired photo first. This simulates deterioration. There is no evidence of tenant fault or a real inspection timeline. The original photos are excluded from this repository. Six full views failed the viewpoint or lighting check and the seventh was inconclusive. Six showed a dashed inspection area. The stainless steel sink had no localized box. In five manually selected detail pairs, Lens flagged a dark shower tray mark, missing desk laminate and exposed countertop core. Two needed retakes. The visible mark alone does not establish how the surface was damaged. These detail tests reuse the full-frame examples and are not additional independent cases. The move-out viewer supports hiding the marker during zoom.
+
+## New, old and unusable photos
+
+A last set of prepared pairs, run on the real Qwen 3.5 4B with ratings of 4 on both dates and no notes. The cracks are real photos of walls and concrete. For a "new" crack, the crack was erased from a copy to make the move-in photo. The stain and the holes were drawn on. Each move-out photo has slightly different framing and light.
+
+| Group | First run | After one fix |
+|---|---|---|
+| New damage: three cracks, a stain, a hole | 5 of 5 | Not repeated |
+| The same mark on both dates | 2 of 5 | The three failures passed |
+| Unrelated, blurry, dark or covered photos | 5 of 5 asked for a retake | Not repeated |
+| Three more old cracks, not used for the fix | | 3 of 3 |
+| An old crack plus a new hole, not used for the fix | | 2 of 2 |
+
+In the first run Lens reported three old cracks as new, by repeating its own description of the move-in photo. The app now treats that as the same mark on both dates, unless the photos differ in one specific place. In every pair where an outline was drawn, it was on the damage. Two long cracks had no outline in the first run. The app now outlines a thin crack when it can and says so when it can't.
+
+This is a small, prepared set, so it does not show how accurate Lens is on real apartments. The crack photos come from the DeepCrack dataset, which allows non-commercial research use, and are not included in this project.
