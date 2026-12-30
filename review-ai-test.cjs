@@ -60,7 +60,22 @@ async function main(){
   assert.equal(combined(items[1],D[2]).other,'Normal wear');assert.equal(combined(items[1],D[2]).uncertain,true);
   assert.ok($('app').innerHTML.includes('Second check says Normal wear'));
   assert.ok(!$('app').innerHTML.includes('test-ai'));go(3);assert.ok($('app').innerHTML.includes('AI labels by test-ai'));go(1);
+  // The stub returns Damage for everything. Hold the unexplained absence, but keep explicit breakage.
+  assert.equal(combined(items[2],D[3]).label,null);
+  assert.equal(combined(items[8],D[9]).label,'Damage');
+  assert.match(analyzePanel(),/17 of 18/);
+  answerFollow(3,'loss');
+  assert.equal(analyses[3],undefined);
+  await analyze(3);
   assert.match(analyzePanel(),/18 of 18/);
+  assert.equal(D[3].decision,undefined);
+  go(2);
+  assert.match($('app').innerHTML,/Generate AI draft/);
+  const draft={isConnected:true,nextElementSibling:{}};
+  await draftBrief(draft);
+  assert.match(draft.nextElementSibling.innerHTML,/Summary ready/);
+  assert.doesNotMatch(draft.nextElementSibling.innerHTML,/<script>/);
+  go(1);
   assert.match(hint(items[1]),/Low confidence/);
   assert.match($('app').innerHTML,/Low confidence/);
   const pred={label:'Maintenance',uncertain:false},same={...pred};
@@ -83,7 +98,7 @@ async function main(){
   assert.equal(analyses[2],undefined);
   assert.match(analyzePanel(),/Get AI labels for 1 changed item/);
  })()`,{assert,document:{getElementById:id=>el[id]??={}},window:{scrollTo(){}},localStorage:{getItem(){},setItem(){}},
-  fetch:async()=>({ok:true,json:async()=>({...answer,model:'test-ai',observation:'',uncertain:false,conflict:false})})});
+  fetch:async url=>({ok:true,json:async()=>url==='/api/brief'?{summary:'Summary ready <script>',repairs:'Check alarm'}:({...answer,model:'test-ai',observation:'',uncertain:false,conflict:false})})});
  assert.ok(report([{item:'x',note:'a|b',expected:'Damage',ai:'Damage',backup:'none',reason:'r'}]).includes('AI: 1 of 1'));
  assert.equal(cases.length,12);
  console.log('Batch labels, second check, retry and accuracy report passed with a simulated model.');

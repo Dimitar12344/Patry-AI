@@ -18,7 +18,7 @@ function clean(key,v){
  if(key[0]==='x')return Object.fromEntries(Object.keys(v).filter(k=>/^\d{1,6}[ab]$/.test(k)&&v[k]===true).map(k=>[k,true]));
  if(key[0]==='r'){
   if(![null,1,2,3,4,5].includes(v.a))throw Error('rating');
-  return {a:v.a,note:text(v.note,4000),needsRating:v.needsRating===true,decision:labels.includes(v.decision)?v.decision:null,verified:v.verified===true,why:text(v.why,200)};
+  return {...(['wear','fault','incident','existing','unknown','loss','service'].includes(v.follow)?{follow:v.follow}:{}),a:v.a,note:text(v.note,4000),needsRating:v.needsRating===true,decision:labels.includes(v.decision)?v.decision:null,verified:v.verified===true,why:text(v.why,200)};
  }
  return {visualStatus:['new','existing','unchanged','unclear','unavailable'].includes(v.visualStatus)?v.visualStatus:null,model:text(v.model,80),label:labels.includes(v.label)?v.label:null,reason:text(v.reason,1200),observation:text(v.observation,1200),question:text(v.question,1200),uncertain:v.uncertain===true,conflict:v.conflict===true};
 }

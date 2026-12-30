@@ -70,3 +70,11 @@ Run `node perspective-test.cjs` for synthetic geometry checks. Five transforms o
 
 ## Confidence during review
 Walk through and Review show a reason with each confidence level. High requires agreement with a strong text match and no uncertainty flags. Medium indicates limited support, such as one missing photo or a weak text match. Low flags conflicts, uncertain comparisons or missing suggestions. These are rule-based review cues, not measured probabilities. Both checks read the same note and can both be wrong. The manager still chooses the label. No additional AI requests are made.
+
+## Follow-up questions and AI drafts
+
+On Walk through or Review, a lower rating opens a question with an optional answer list. Pick only what you can confirm. Changing the answer clears the AI result and keeps the manager label. Select **Check with AI** to reassess it. Changing the note or rating clears the answer. Answers are saved with the item and shared with a linked phone. An unexplained absence, an unknown cause or a confirmed pre-existing condition holds back the suggestion. The manager still reviews the item and any unsafe rating.
+
+With AI connected, open **Report → Summary → What needs attention after this inspection?** and choose **Generate AI draft**. The selected provider receives counts and up to five priority tasks with room, item, action and up to 240 characters of each task note. No photos are included in this request. The draft is temporary, is excluded from printing, and never changes the repair list. Verify all AI wording against the inspection.
+
+Run `node follow-test.cjs` for simulated local and OpenAI checks, then `node review-ai-test.cjs` for batch and review checks.

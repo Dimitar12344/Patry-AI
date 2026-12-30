@@ -129,6 +129,13 @@ body:has(.viewer[open]){overflow:hidden}
 .viewer small{color:#c6cddd;text-align:center}
 @media(max-height:500px){.viewer[open]{padding:6px;gap:4px}.viewer small{display:none}}
 @media print{.zoomPhoto,.viewer[open]{display:none!important}}
+
+.follow,.brief{margin:12px 0;padding:14px;background:var(--blue-t);border-radius:8px;overflow-wrap:anywhere}
+.follow label,.brief summary{display:block;font-weight:700}
+.follow select{display:block;width:100%;max-width:100%;min-width:0;margin:8px 0;padding:10px 6px;border-radius:6px;background:white;color:var(--ink);border:1px solid #8593af;font:inherit;text-overflow:ellipsis}
+.follow small,.brief small{display:block;margin:6px 0}
+.brief summary{display:list-item;cursor:pointer;color:var(--blue)}
+@media print{.follow,.brief{display:none!important}}
 </style>
 <header><div><div class="brand"><svg aria-hidden="true" width="36" height="36" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none"><g stroke="#f2b705"><path d="M27 27l9 9" stroke-width="6" stroke-linecap="round"/><circle cx="17" cy="17" r="14.5" stroke-width="3.5" fill="#1b2333"/></g><path fill="white" d="M8 16.5 17 9l9 7.5v1.7h-2V25h-5v-6h-4v6h-5v-6.8H8Z"/></svg><span>Unit<span>Lens</span></span></div><nav id="nav" aria-label="Main"></nav><small id="saved">● Local workspace</small></div></header>
 <main><div class="hero"><div id="place"></div><div class="progress" id="progress"></div></div><div id="app"></div><footer class="muted">Saved in this browser. Use fictional data and permitted photos without people.</footer></main>

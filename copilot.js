@@ -35,6 +35,8 @@ function combined(i,d){
  const t=assess(i,d),v=analyses[i.id];
  if(!v||!d||d.needsRating)return t;
  if(t.status==='Worse'){
+  const hold=unresolved(i,d,v.label);
+  if(hold)return {...t,label:null,why:hold,uncertain:true,confidence:{level:'Low',reason:'Verify the evidence before choosing a label.'},check:v.conflict||d.follow==='existing'};
   // Second check: a separate text matcher reads the note. Disagreement asks the manager to look closer.
   const second=localAdvice(i,d.note),match=second.label,other=match&&v.label&&match!==v.label?match:null;
   const confidence=evidenceConfidence(v,second,d.note,P[i.id+'b'],P[i.id+'a']);
@@ -60,7 +62,7 @@ function controls(i){
 async function analyze(id){
  if(!aiState.ready||aiState.busy)return;
  const ticket=++generation;
- const record={id,provider:aiState.provider,reuse:!analyses[id],a:D[id]?.a??null,note:D[id]?.note||'',before:P[id+'b'],after:P[id+'a']};
+ const record={id,follow:D[id]?.follow,provider:aiState.provider,reuse:!analyses[id],a:D[id]?.a??null,note:D[id]?.note||'',before:P[id+'b'],after:P[id+'a']};
  // The server only knows the sample, so a loaded apartment sends the item itself.
  if(state.apartment){const {sample,...item}=itemOf(id);record.item=item;record.dates={in:home().moveIn,out:home().moveOut}}
  aiState.busy=id;aiState.errorId=null;render();
@@ -79,7 +81,7 @@ async function analyze(id){
    }
    const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json',...auth()},body:JSON.stringify(record)});
    const v=await response.json();
-   if(ticket!==generation)return;
+   if(ticket!==generation||record.follow!==D[id]?.follow)return;
    if(!response.ok)throw Error(v.error||'Analysis unavailable.');
    analyses[id]=v;
    if(D[id]&&v.conflict)D[id].verified=false;
@@ -102,7 +104,7 @@ async function analyzeAll(){
 function analysisSummary(){
  const worse=summary().all.filter(x=>x.status==='Worse');
  if(!worse.length)return '<p class="muted">No lower ratings to analyze.</p>';
- const suggested=worse.filter(x=>labels.includes(analyses[x.i.id]?.label)).length;
+ const suggested=worse.filter(x=>labels.includes(x.label)).length;
  const unclear=worse.length-suggested;
  return '<p class="muted">The AI suggested '+suggested+' of '+worse.length+' labels.'+(unclear?' No clear suggestion for '+unclear+'.':'')+'</p>';
 }
@@ -160,4 +162,59 @@ function workList(all,report){
  <span class="tag ${['danger','warn','soft'][rank]}">${['Urgent','Priority','Routine'][rank]}</span></div>
  <p>${action}</p><small>${source} · ${esc(D[i.id].note||'No note')}</small>
  ${report?'':`<button class="wide" onclick="${jumpTo(i)}">Review item</button>`}</div>`).join('')}</section>`
+}
+
+function followUp(i){
+ const d=D[i.id],v=analyses[i.id];
+ if(!d||d.needsRating||!d.a||d.a>=i.b)return '';
+ const {question,choices,missing}=followOptions(i,d.note);
+ const context=!missing&&v?.question&&!d.follow?para(v.question,'AI follow-up'):'';
+ return `<div class="follow">${context}<label for="follow${i.id}">${esc(question)}</label>
+ <select id="follow${i.id}" onchange="answerFollow(${i.id},this.value)">
+ <option value="">Choose an answer (optional)</option>
+ ${Object.entries(choices).map(([code,text])=>`<option value="${code}" ${d.follow===code?'selected':''}>${text}</option>`).join('')}</select>
+ ${!v?para(unresolved(i,d)):''}
+ ${d.follow?'<small>Answer saved separately. Your final label stays yours.</small>':''}
+ ${!v&&aiState.ready&&page===1?checkButton(i):''}
+ ${v&&page===1&&aiState.ready&&d.follow?checkButton(i):''}</div>`
+}
+function answerFollow(id,answer){
+ const d=D[id];
+ if(!d||!itemOf(id))return;
+ if(answer)followEvidence(itemOf(id),{...d,follow:answer});
+ invalidate(id);
+ if(answer)d.follow=answer;else delete d.follow;
+ save();render();
+ $('follow'+id)?.focus?.({preventScroll:true});
+}
+function briefFacts(all){
+ const tasks=departurePlan(all,P).tasks;
+ const counts=Object.fromEntries(labels.map(label=>[label,all.filter(x=>x.status==='Worse'&&x.d.decision===label).length]));
+ return {
+  total:all.length,checked:count(items),pending:all.filter(x=>x.status==='Worse'&&!x.d.decision).length,
+  counts,taskCount:tasks.length,
+  tasks:tasks.slice(0,5).map(({i,action})=>({room:i.room,item:i.name,action,note:(D[i.id]?.note||'').slice(0,240)}))
+ };
+}
+function briefPanel(){
+ if(!aiState.ready)return '';
+ return `<details class="brief"><summary>What needs attention after this inspection?</summary>
+ <small>Draft a summary and suggest next steps for up to five priority repairs. Uses counts, manager labels and repair notes. No photos.
+ ${aiState.provider==='openai'?'Sends these details to OpenAI. Charges may apply.':'Runs on the linked computer.'}</small>
+ <button onclick="draftBrief(this)">Generate AI draft</button><div role="status"></div></details>`
+}
+async function draftBrief(button){
+ const output=button.nextElementSibling;
+ const facts=briefFacts(summary().all);
+ button.disabled=true;output.textContent='Preparing a draft…';
+ try{
+  const response=await fetch('/api/brief',{method:'POST',headers:{'Content-Type':'application/json',...auth()},body:JSON.stringify({facts,provider:aiState.provider})});
+  const draft=await response.json();
+  if(!response.ok)throw Error(draft.error||'Draft unavailable.');
+  if(!button.isConnected||JSON.stringify(facts)!==JSON.stringify(briefFacts(summary().all)))return;
+  output.innerHTML='<small>AI draft · Verify before use. Excluded from print.</small>'+para(draft.summary)+
+   (facts.tasks.length?para(draft.repairs,'Suggested next steps'):'');
+  button.textContent='Regenerate AI draft';
+ }catch(e){output.textContent=e.message}
+ finally{button.disabled=false}
 }

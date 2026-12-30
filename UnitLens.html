@@ -129,6 +129,13 @@ body:has(.viewer[open]){overflow:hidden}
 .viewer small{color:#c6cddd;text-align:center}
 @media(max-height:500px){.viewer[open]{padding:6px;gap:4px}.viewer small{display:none}}
 @media print{.zoomPhoto,.viewer[open]{display:none!important}}
+
+.follow,.brief{margin:12px 0;padding:14px;background:var(--blue-t);border-radius:8px;overflow-wrap:anywhere}
+.follow label,.brief summary{display:block;font-weight:700}
+.follow select{display:block;width:100%;max-width:100%;min-width:0;margin:8px 0;padding:10px 6px;border-radius:6px;background:white;color:var(--ink);border:1px solid #8593af;font:inherit;text-overflow:ellipsis}
+.follow small,.brief small{display:block;margin:6px 0}
+.brief summary{display:list-item;cursor:pointer;color:var(--blue)}
+@media print{.follow,.brief{display:none!important}}
 </style>
 <header><div><div class="brand"><svg aria-hidden="true" width="36" height="36" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none"><g stroke="#f2b705"><path d="M27 27l9 9" stroke-width="6" stroke-linecap="round"/><circle cx="17" cy="17" r="14.5" stroke-width="3.5" fill="#1b2333"/></g><path fill="white" d="M8 16.5 17 9l9 7.5v1.7h-2V25h-5v-6h-4v6h-5v-6.8H8Z"/></svg><span>Unit<span>Lens</span></span></div><nav id="nav" aria-label="Main"></nav><small id="saved">● Local workspace</small></div></header>
 <main><div class="hero"><div id="place"></div><div class="progress" id="progress"></div></div><div id="app"></div><footer class="muted">Saved in this browser. Use fictional data and permitted photos without people.</footer></main>
@@ -609,6 +616,37 @@ function localAdvice(i,n){
  return {label:labels[k],uncertain:scores[k]<.3||k===1,why,question:follow};
 }
 
+// A manager can confirm evidence without deciding responsibility or picking a label.
+function followOptions(i,note){
+ const missing=/\b(missing|gone|removed|only (?:the )?(?:bracket|mount|plate))\b/i.test(note)&&
+  !/\b(?:torn off|ripped (?:off|out)|snapped|shattered|smashed|broken off)\b/i.test(note)&&
+  !/\b(?:not|nothing|no) (?:is )?missing\b/i.test(note);
+ return {
+  question:missing?'What do the records show about the removal?':'What can you confirm about the change to '+i.name.toLowerCase()+'?',
+  choices:{
+   ...(missing?{service:'Maintenance removed it',loss:'It was present at move-in and its loss is documented'}:
+    {wear:'Gradual change through ordinary use',fault:'An equipment or building fault was confirmed',incident:'A specific incident caused new damage'}),
+   existing:'It was already like this at move-in',unknown:'I’m not sure'
+  },missing
+ };
+}
+function followEvidence(i,d){
+ const {choices}=followOptions(i,d.note);
+ if(!d.follow)return '';
+ if(!Object.hasOwn(choices,d.follow))throw Error('Invalid follow-up');
+ return choices[d.follow];
+}
+function unresolved(i,d,suggestion){
+ if(!i.b||!d.a||d.a>=i.b)return '';
+ if(d.follow==='service'&&suggestion&&suggestion!=='Maintenance'&&suggestion!=='Unclassified')
+  return 'The suggestion conflicts with the confirmed service record. Review it in person.';
+ if(d.follow==='unknown')return 'The cause is unclear. Check the move-in record or ask for more evidence.';
+ if(d.follow==='existing')return 'The condition was present at move-in. Verify the lower rating before classifying it.';
+ if(!d.follow&&followOptions(i,d.note).missing)
+  return 'A missing item alone does not show why it was removed. Check the maintenance record.';
+ return '';
+}
+
 </script><script>
 // A local screening aid for near-aligned views. No inference about cause or liability.
 const gridSize=128;
@@ -1043,6 +1081,8 @@ function combined(i,d){
  const t=assess(i,d),v=analyses[i.id];
  if(!v||!d||d.needsRating)return t;
  if(t.status==='Worse'){
+  const hold=unresolved(i,d,v.label);
+  if(hold)return {...t,label:null,why:hold,uncertain:true,confidence:{level:'Low',reason:'Verify the evidence before choosing a label.'},check:v.conflict||d.follow==='existing'};
   // Second check: a separate text matcher reads the note. Disagreement asks the manager to look closer.
   const second=localAdvice(i,d.note),match=second.label,other=match&&v.label&&match!==v.label?match:null;
   const confidence=evidenceConfidence(v,second,d.note,P[i.id+'b'],P[i.id+'a']);
@@ -1068,7 +1108,7 @@ function controls(i){
 async function analyze(id){
  if(!aiState.ready||aiState.busy)return;
  const ticket=++generation;
- const record={id,provider:aiState.provider,reuse:!analyses[id],a:D[id]?.a??null,note:D[id]?.note||'',before:P[id+'b'],after:P[id+'a']};
+ const record={id,follow:D[id]?.follow,provider:aiState.provider,reuse:!analyses[id],a:D[id]?.a??null,note:D[id]?.note||'',before:P[id+'b'],after:P[id+'a']};
  // The server only knows the sample, so a loaded apartment sends the item itself.
  if(state.apartment){const {sample,...item}=itemOf(id);record.item=item;record.dates={in:home().moveIn,out:home().moveOut}}
  aiState.busy=id;aiState.errorId=null;render();
@@ -1087,7 +1127,7 @@ async function analyze(id){
    }
    const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json',...auth()},body:JSON.stringify(record)});
    const v=await response.json();
-   if(ticket!==generation)return;
+   if(ticket!==generation||record.follow!==D[id]?.follow)return;
    if(!response.ok)throw Error(v.error||'Analysis unavailable.');
    analyses[id]=v;
    if(D[id]&&v.conflict)D[id].verified=false;
@@ -1110,7 +1150,7 @@ async function analyzeAll(){
 function analysisSummary(){
  const worse=summary().all.filter(x=>x.status==='Worse');
  if(!worse.length)return '<p class="muted">No lower ratings to analyze.</p>';
- const suggested=worse.filter(x=>labels.includes(analyses[x.i.id]?.label)).length;
+ const suggested=worse.filter(x=>labels.includes(x.label)).length;
  const unclear=worse.length-suggested;
  return '<p class="muted">The AI suggested '+suggested+' of '+worse.length+' labels.'+(unclear?' No clear suggestion for '+unclear+'.':'')+'</p>';
 }
@@ -1168,6 +1208,61 @@ function workList(all,report){
  <span class="tag ${['danger','warn','soft'][rank]}">${['Urgent','Priority','Routine'][rank]}</span></div>
  <p>${action}</p><small>${source} · ${esc(D[i.id].note||'No note')}</small>
  ${report?'':`<button class="wide" onclick="${jumpTo(i)}">Review item</button>`}</div>`).join('')}</section>`
+}
+
+function followUp(i){
+ const d=D[i.id],v=analyses[i.id];
+ if(!d||d.needsRating||!d.a||d.a>=i.b)return '';
+ const {question,choices,missing}=followOptions(i,d.note);
+ const context=!missing&&v?.question&&!d.follow?para(v.question,'AI follow-up'):'';
+ return `<div class="follow">${context}<label for="follow${i.id}">${esc(question)}</label>
+ <select id="follow${i.id}" onchange="answerFollow(${i.id},this.value)">
+ <option value="">Choose an answer (optional)</option>
+ ${Object.entries(choices).map(([code,text])=>`<option value="${code}" ${d.follow===code?'selected':''}>${text}</option>`).join('')}</select>
+ ${!v?para(unresolved(i,d)):''}
+ ${d.follow?'<small>Answer saved separately. Your final label stays yours.</small>':''}
+ ${!v&&aiState.ready&&page===1?checkButton(i):''}
+ ${v&&page===1&&aiState.ready&&d.follow?checkButton(i):''}</div>`
+}
+function answerFollow(id,answer){
+ const d=D[id];
+ if(!d||!itemOf(id))return;
+ if(answer)followEvidence(itemOf(id),{...d,follow:answer});
+ invalidate(id);
+ if(answer)d.follow=answer;else delete d.follow;
+ save();render();
+ $('follow'+id)?.focus?.({preventScroll:true});
+}
+function briefFacts(all){
+ const tasks=departurePlan(all,P).tasks;
+ const counts=Object.fromEntries(labels.map(label=>[label,all.filter(x=>x.status==='Worse'&&x.d.decision===label).length]));
+ return {
+  total:all.length,checked:count(items),pending:all.filter(x=>x.status==='Worse'&&!x.d.decision).length,
+  counts,taskCount:tasks.length,
+  tasks:tasks.slice(0,5).map(({i,action})=>({room:i.room,item:i.name,action,note:(D[i.id]?.note||'').slice(0,240)}))
+ };
+}
+function briefPanel(){
+ if(!aiState.ready)return '';
+ return `<details class="brief"><summary>What needs attention after this inspection?</summary>
+ <small>Draft a summary and suggest next steps for up to five priority repairs. Uses counts, manager labels and repair notes. No photos.
+ ${aiState.provider==='openai'?'Sends these details to OpenAI. Charges may apply.':'Runs on the linked computer.'}</small>
+ <button onclick="draftBrief(this)">Generate AI draft</button><div role="status"></div></details>`
+}
+async function draftBrief(button){
+ const output=button.nextElementSibling;
+ const facts=briefFacts(summary().all);
+ button.disabled=true;output.textContent='Preparing a draft…';
+ try{
+  const response=await fetch('/api/brief',{method:'POST',headers:{'Content-Type':'application/json',...auth()},body:JSON.stringify({facts,provider:aiState.provider})});
+  const draft=await response.json();
+  if(!response.ok)throw Error(draft.error||'Draft unavailable.');
+  if(!button.isConnected||JSON.stringify(facts)!==JSON.stringify(briefFacts(summary().all)))return;
+  output.innerHTML='<small>AI draft · Verify before use. Excluded from print.</small>'+para(draft.summary)+
+   (facts.tasks.length?para(draft.repairs,'Suggested next steps'):'');
+  button.textContent='Regenerate AI draft';
+ }catch(e){output.textContent=e.message}
+ finally{button.disabled=false}
 }
 
 </script><script>
@@ -1610,7 +1705,7 @@ function pick(id){current=id;stay=null;listOpen=false;render();toStart($('pane')
 function showPart(p,r=reportRoom){part=p;reportRoom=r;render();toStart($('tabs'))}
 function update(id,changes){
  invalidate(id);
- D[id]={a:null,note:'',...D[id],...changes,needsRating:false,decision:null,verified:false,why:''};
+ D[id]={a:null,note:'',...D[id],...changes,follow:undefined,needsRating:false,decision:null,verified:false,why:''};
  save();render()
 }
 function decide(id,v){stay=id;D[id].decision=v||null;save();render()}
@@ -1655,7 +1750,7 @@ function applyRecord(v){
    for(const s of ['a','b']){delete P[i.id+s];if(state.practice)delete state.practice[i.id+s]}
   }else if(now.b!==i.b||now.bn!==i.bn||now.age!==i.age){
    // The baseline changed, so an earlier AI result or label no longer applies.
-   invalidate(i.id);if(D[i.id])Object.assign(D[i.id],{decision:null,verified:false,why:''});
+   invalidate(i.id);if(D[i.id])Object.assign(D[i.id],{follow:undefined,decision:null,verified:false,why:''});
   }
  }
  state.apartment=next;useHome();
@@ -1778,7 +1873,7 @@ function editor(i){
 function writeNote(id,note){
  invalidate(id);
  let d=D[id];if(!d){d=D[id]={a:null,note:'',needsRating:true}}
- Object.assign(d,{note,verified:false,decision:null});save();
+ Object.assign(d,{note,follow:undefined,verified:false,decision:null});save();
  $('ai'+id).innerHTML=controls(itemOf(id));$('hint'+id).innerHTML=hint(itemOf(id));$('again'+id).innerHTML=recheck(itemOf(id));progress();
  const tag=$('i'+id).querySelector('.tag'),result=combined(itemOf(id),d);
  tag.textContent=say(result,d);
@@ -1791,7 +1886,7 @@ const seen=v=>(v.observation||'').split('\n').filter(l=>l&&!l.startsWith('Check 
 // The suggestion in one line. Reasons and follow-up questions open on request.
 function hint(i){
  const d=D[i.id],t=combined(i,d),v=analyses[i.id];
- if(t.status==='Worse')return !v?'':`<div class="result"><b>${t.label?'AI suggests: '+t.label:'The AI isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+para(v.question,'Worth asking:')+seen(v))}</div>`;
+ if(t.status==='Worse')return !v?followUp(i):`<div class="result"><b>${t.label?'AI suggests: '+t.label:'The AI isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+seen(v))}</div>${followUp(i)}`;
  const calm=t.status==='Improved'||t.status==='Same rating',open=t.check&&!d.verified;
  if(calm&&!d.needsRating&&(v||!t.check)){
   const title=open?(t.why?'Something new was noted':'Check this rating'):t.status==='Improved'?'Got better, no label needed':'Same as at move-in, no label needed';
@@ -1863,12 +1958,12 @@ function checkReviewPhotos(all){
  return pending.length;
 }
 function reviewCard(x){
- const {i,d,status,why:reason,label,check}=x,ask=analyses[x.i.id]?.question||x.question,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
+ const {i,d,status,why:reason,label,check}=x,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
  let action='';
  if(status==='Worse')action=report?`<div class="verdict ${tint[d.decision]||''}"><b>Manager label · ${d.decision||'Awaiting review'}</b>${d.why&&d.decision&&d.decision!==label?`<p>${esc(d.why)}</p>`:''}</div>`
  :`${analyses[id]?`<div class="ai"><b>${label?'AI suggests: '+label:'The AI isn’t sure'}</b>${confidenceBadge(x.confidence)}
- ${para(reason)}${x.confidence?.level==='Low'&&label?para(x.confidence.reason):''}${why((x.confidence?.level==='Low'&&label?'':para(x.confidence?.reason))+para(x.other?'Second check says '+x.other+'.':'')+para(ask,'Worth asking:'),'More')}</div>`:''}
- <div class="pick"><div class="ask">${d.decision?'Your label':'Choose a label'}</div><div class="choices">${labels.map(l=>`<button class="${tint[l]} ${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
+ ${para(reason)}${x.confidence?.level==='Low'&&label?para(x.confidence.reason):''}${why((x.confidence?.level==='Low'&&label?'':para(x.confidence?.reason))+para(x.other?'Second check says '+x.other+'.':''),'More')}</div>`:''}
+ ${followUp(i)}<div class="pick"><div class="ask">${d.decision?'Your label':'Choose a label'}</div><div class="choices">${labels.map(l=>`<button class="${tint[l]} ${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
  ${d.decision&&d.decision!==label?`<input class="why" maxlength="200" aria-label="Reason for your label" placeholder="Why? Shown in the report (optional)" value="${esc(d.why)}" oninput="setWhy(${id},this.value)">`:''}</div>`;
  else if(check)action=`<div class="line">${report||d.verified?'':'<div class="ask">Confirm the rating</div>'}<p>${d.verified?'Manager checked this and kept the rating.':esc(reason||analyses[id]?.reason)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
  else if(!report&&analyses[id]?.reason&&status!=='Cannot compare')action=`<div class="ai">${para(analyses[id].reason)}</div>`;
@@ -1990,7 +2085,7 @@ function render(){
   ${sheet('summary',`<div class="summary"><p class="big">${headline}</p>
    <div class="tally">${labels.map(l=>`<span class="${tint[l]}"><b>${labelled(l)}</b> ${l}</span>`).join('')}</div>
    ${missing.length?`<p class="tag warn">Before this is final: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}${home().locked?`<p class="muted">Move-in record locked on ${lockedDay(home().locked)}.</p>`:''}</div>
-   <div class="where"><h3>Where the changes are</h3>${floorPlan(all,true)}</div>`)}
+   ${briefPanel()}<div class="where"><h3>Where the changes are</h3>${floorPlan(all,true)}</div>`)}
   ${sheet('repairs',workList(all,true)||'<p class="muted">No repairs or safety issues.</p>')}
   ${sheet('rooms',`<div class="chips always">${rooms.map((r,j)=>`<button class="${reportRoom===j?'on':''}" onclick="showPart('rooms',${j})">${swatch(r)}${r}</button>`).join('')}</div>
    ${rooms.map((r,j)=>{
