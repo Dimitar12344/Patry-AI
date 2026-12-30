@@ -27,6 +27,15 @@ async function main(){
  // The screen names the photos as the manager knows them.
  const named=(await look('Mark visible in image 2; absent in image 1')).observation;
  assert.match(named,/in the move-out photo; absent in the move-in photo/);assert.doesNotMatch(named,/image \d/);
+ // Changing only the note must not read the photos again; asking for a fresh check must.
+ let photoCalls=0;
+ const memo=async(note,reuse)=>{photoCalls=0;return localAnalysis({id:2,a:3,note,before:photos.before,after:'data:image/jpeg;base64,/9j/MEMO',comparable:true,reuse},'qwen3.5:4b',async(url,o)=>{
+  const need=JSON.parse(o.body).format.required;if(!need.includes('label')&&need[0]!=='question')photoCalls++;
+  const v={label:'Damage',reason:note,question:'q',condition:'visible defect',description:'Mark',comparison:'x',status:'new',finding:'New mark'};
+  return Response.json({done:true,message:{content:JSON.stringify(Object.fromEntries(need.map(k=>[k,v[k]])))}})})};
+ const one=await memo('First note',true);assert.equal(photoCalls,3);
+ const two=await memo('Second note',true);assert.equal(photoCalls,0);assert.equal(two.observation,one.observation);assert.equal(two.reason,'Second note');
+ await memo('Second note',false);assert.equal(photoCalls,3);
  // A missing part is caught from the descriptions, for parts only.
  assert.match((await look('','Alarm removed, plate remains')).observation,/Check in person · Alarm removed/);
  assert.doesNotMatch((await look('','Alarm removed',2)).observation,/Check in person/);
