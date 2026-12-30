@@ -62,8 +62,6 @@ function localAdvice(i,n){
  return {label:labels[k],uncertain:scores[k]<.3||k===1,why,question:follow};
 }
 
-// Rule from Dimitar12344: when something is simply gone, the note alone cannot show whether it was taken, broken or removed for service.
-// It does not apply when the note explains the loss, or when a surface such as paint has worn away.
 function unexplainedLoss(note){
  const n=note||'';
  // "Gone dull" or "gone yellow" describes a change, not a missing item.
@@ -75,8 +73,6 @@ function unexplainedLoss(note){
 }
 const lossReason='It is gone, but nothing here shows why. It may have been removed for service.';
 
-// Idea from Dimitar12344: every item that got worse needs one suggestion. When the AI gives no firm label, offer a best guess,
-// always shown with low confidence. A missing or unchanged item is never guessed to be tenant damage.
 function bestGuess(i,note){
  const old=/\b(?:already|same as|as before|unchanged|at move.?in|pre.?existing)\b/i.test(note);
  return !unexplainedLoss(note)&&!old&&localAdvice(i,note).label||'Maintenance'
