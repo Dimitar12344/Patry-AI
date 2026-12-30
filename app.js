@@ -125,7 +125,6 @@ function editor(i){
  return `<article id="i${id}" class="item edge ${d&&!d.needsRating?'rate'+(d.a||0):''} ${open?'open':''}"><div class="itemhead" onclick="toggle(${id})"><button class="fold" aria-expanded="${open}" aria-controls="body${id}">${i.name}</button>${!open&&d&&!d.needsRating&&d.a?scale(i.b,d.a):''}<span class="tag ${tone(t)||(d?.needsRating?'warn':d?'soft':'')}">${say(t,d)}</span></div><div class="itembody" id="body${id}">
  <div class="baseline"><span>At move-in</span>${scale(i.b)}<b>${mark(i.b)}</b><small>${i.bn?i.bn+'. ':''}${/year/.test(i.age)?i.age+' old':i.age}.</small></div>
  <div class="ask">How is it now?</div><div class="rating">${[1,2,3,4,5,null].map(v=>`<button class="r${v||0} ${d?.a===v&&!d?.needsRating?'on':''}" onclick="update(${id},{a:${v},note:$('note${id}').value})">${v?v+'<small>'+words[v]+'</small>':'–<small>Not rated</small>'}</button>`).join('')}</div>
- <div id="rate${id}">${rateHint(i)}</div>
  <textarea id="note${id}" aria-label="${i.name} move-out notes" rows="2" placeholder="What changed? For example: deep scratch by the door" oninput="writeNote(${id},this.value)">${esc(d?.note)}</textarea>
  <div class="photos">${photo(i,'b')}${photo(i,'a')}</div><div id="ai${id}">${controls(i)}</div><div id="hint${id}">${hint(i)}</div><div id="again${id}">${recheck(i)}</div></div></article>`
 }
@@ -133,7 +132,7 @@ function writeNote(id,note){
  invalidate(id);
  let d=D[id];if(!d){d=D[id]={a:null,note:'',needsRating:true}}
  Object.assign(d,{note,verified:false,decision:null});save();
- $('ai'+id).innerHTML=controls(itemOf(id));$('hint'+id).innerHTML=hint(itemOf(id));$('rate'+id).innerHTML=rateHint(itemOf(id));$('again'+id).innerHTML=recheck(itemOf(id));progress();
+ $('ai'+id).innerHTML=controls(itemOf(id));$('hint'+id).innerHTML=hint(itemOf(id));$('again'+id).innerHTML=recheck(itemOf(id));progress();
  const tag=$('i'+id).querySelector('.tag'),result=combined(itemOf(id),d);
  tag.textContent=say(result,d);
  tag.className='tag '+(tone(result)||(d.needsRating?'warn':'soft'));
@@ -141,12 +140,6 @@ function writeNote(id,note){
 }
 const why=(html,label='Why?')=>html?`<details class="reveal"><summary>${label}</summary>${html}</details>`:'';
 const para=(t,name='')=>t?`<p>${name?'<b>'+name+'</b> ':''}${esc(t)}</p>`:'';
-// A quiet second opinion on the rating. Shown only when it differs from the manager's choice.
-function rateHint(i){
- const d=D[i.id],r=analyses[i.id]?.rating;
- return !r||d&&!d.needsRating&&d.a===r?'':`<p class="second">The AI would say ${r}, ${words[r].toLowerCase()}. <button onclick="useRating(${i.id},${r})">Use ${r}</button></p>`
-}
-function useRating(id,r){update(id,{a:r,note:$('note'+id)?.value??D[id]?.note??''});analyze(id)}
 const seen=v=>(v.observation||'').split('\n').filter(l=>l&&!l.startsWith('Check in person')).map(l=>para(l.replace(' · ',': '))).join('');
 // The suggestion in one line. Reasons and follow-up questions open on request.
 function hint(i){

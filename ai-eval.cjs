@@ -1,8 +1,8 @@
 // Measures the local AI on made-up notes that are not in the sample workbook. Needs Ollama running.
 const fs=require('node:fs'),vm=require('node:vm');
 const {localAnalysis,localModels,defaultLocalModel,items}=require('./server.cjs');
-// Usage: node ai-eval.cjs [final|reworded|ratings] [model]
-const args=process.argv.slice(2).filter(a=>a!=='ratings'),sets={final:'eval-final.json',reworded:'eval-reworded.json'};
+// Usage: node ai-eval.cjs [final|reworded] [model]
+const args=process.argv.slice(2),sets={final:'eval-final.json',reworded:'eval-reworded.json'};
 const set=args.find(a=>a in sets)||'',localModel=args.find(a=>!(a in sets))||defaultLocalModel;
 if(!localModels.includes(localModel))throw Error('Choose one of: '+localModels.join(', '));
 const match=vm.runInNewContext(fs.readFileSync('model.js','utf8')+';localAdvice');
@@ -27,29 +27,11 @@ function report(rows){
  rows.map(r=>'| '+[r.item,r.note,r.expected,r.ai===r.expected?r.ai:'**'+r.ai+'**',r.backup,r.reason].map(cell).join(' | ')+' |').join('\n')+'\n';
 }
 module.exports={run,report,cases};
-// Compares suggested ratings with the ones a person gave, on the sample notes and on the notes in eval-cases.json.
-// The AI is never shown the person's rating. "Always 2" is what a tool that answers 2 every time would score.
-async function ratings(){
- const all=[];
- for(const [name,list] of [['Sample notes',items.filter(i=>i.sample?.a&&i.sample.note).map(i=>({id:i.id,a:i.sample.a,note:i.sample.note}))],['Other notes',cases]]){
-  const rows=[];
-  for(const c of list){
-   const i=items.find(x=>x.id===c.id);let r=null;
-   try{r=(await localAnalysis({id:c.id,a:null,note:c.note},localModel,fetch)).rating}catch{}
-   rows.push({r,a:c.a});
-   console.log((r===c.a?'OK   ':'MISS ')+i.room+' · '+i.name+' | person '+c.a+' | AI '+(r||'none'));
-  }
-  const near=(n,f)=>rows.filter(x=>f(x)&&Math.abs(f(x)-x.a)<=n).length,of=' of '+rows.length;
-  all.push(name+': same '+near(0,x=>x.r)+of+', within one point '+near(1,x=>x.r)+of+'. Always 2: same '+near(0,()=>2)+of+', within one point '+near(1,()=>2)+of+'.');
- }
- console.log(all.join('\n'));
-}
 if(require.main===module)(async()=>{
  try{
   const r=await fetch('http://127.0.0.1:11434/api/tags',{signal:AbortSignal.timeout(3000)});
   if(!(await r.json()).models.some(m=>m.name===localModel)){console.error('Run: ollama pull '+localModel);process.exit(1)}
  }catch{console.error('Open Ollama first, then try again.');process.exit(1)}
- if(process.argv.includes('ratings'))return ratings();
  console.log('Testing '+localModel+' on '+cases.length+' notes…');
  const text=report(await run());
  const file='ai-eval-results'+(set?'-'+set:'')+(localModel===defaultLocalModel?'':'-'+localModel.replace(/\W+/g,'-'))+'.md';
