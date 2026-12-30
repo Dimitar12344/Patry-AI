@@ -1,4 +1,4 @@
-const $=s=>document.getElementById(s),rooms=[...new Set(items.map(i=>i.room))],pages=[[3,'Overview'],[0,'Walk through'],[1,'Review'],[2,'Report']];
+const $=s=>document.getElementById(s),rooms=[...new Set(items.map(i=>i.room))],sampleItems=[...items],pages=[[3,'Overview'],[0,'Walk through'],[1,'Review'],[2,'Report']];
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const key='unitlens210-v1';
 let state={records:{},photos:{}},page=3,room=0,only=false;
@@ -6,6 +6,20 @@ try{state=JSON.parse(localStorage.getItem(key))||state}catch{$('saved').textCont
 const analyses=state.analyses??={};
 const itemOf=id=>items.find(i=>i.id===id);
 const D=state.records,P=state.photos,group=r=>items.filter(i=>i.room===rooms[r]),count=list=>list.filter(i=>D[i.id]&&!D[i.id].needsRating).length;
+// The apartment on screen. The sample is used until another record is loaded.
+const sampleHome={name:'Maple Court, apartment 210',moveIn:'2024-09-01',moveOut:'2026-12-15',file:'',locked:null,items:null};
+const home=()=>state.apartment||sampleHome;
+const day=v=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+v.slice(5,7)-1]+' '+ +v.slice(8,10)+', '+v.slice(0,4);
+const lockedDay=v=>{const d=new Date(v);return day(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))};
+const sameItem=(x,y)=>!!x&&!!y&&x.id===y.id&&x.room===y.room&&x.name===y.name;
+function useHome(){
+ if(state.apartment)try{state.apartment=cleanRecord(state.apartment)}catch{delete state.apartment}
+ const list=state.apartment?.items?.map(i=>{const s=sampleItems.find(x=>sameItem(x,i))?.sample;return s?{...i,sample:s}:{...i}})||sampleItems;
+ const moved=list.length!==items.length||list.some((i,n)=>!sameItem(i,items[n]));
+ items.splice(0,items.length,...list);
+ rooms.splice(0,rooms.length,...new Set(items.map(i=>i.room)));
+ if(moved){openItems=null;current=null;stay=null;reportRoom=0;room=0}
+}
 function keep(){
  try{localStorage.setItem(key,JSON.stringify(state));if(!link.on)$('saved').textContent='● Saved locally'}
  catch{$('saved').textContent='Storage full · unsaved';return false}return true
@@ -39,6 +53,64 @@ function update(id,changes){
 }
 function decide(id,v){stay=id;D[id].decision=v||null;save();render()}
 function setWhy(id,v){D[id].why=v.slice(0,200);save()}
+// Loading, checking and locking the move-in record.
+const hasWork=i=>!!(D[i.id]||P[i.id+'a']||P[i.id+'b']);
+async function loadRecord(input){
+ const file=input.files?.[0];input.value='';
+ if(!file)return;
+ try{
+  if(file.size>10e6)throw Error('This Excel file is too large.');
+  recordForm({...await readMoveIn(await file.arrayBuffer()),file:file.name})
+ }catch(e){alert('Could not load '+file.name+'.\n'+(e instanceof RangeError||e instanceof TypeError?'The file may be damaged. Save it again as .xlsx.':e.message))}
+}
+function recordForm(draft){
+ const box=document.createElement('dialog'),loading=!!draft.items,list=draft.items||items;
+ const lost=loading?items.filter(i=>hasWork(i)&&!list.some(x=>sameItem(x,i))).length:0,n=new Set(list.map(i=>i.room)).size;
+ box.className='recordbox';
+ box.innerHTML=`<div class="row"><h2>${loading?'Check the move-in record':'Address and dates'}</h2><button data-close>Close</button></div>
+ ${loading?`<p>Found <b>${list.length} items in ${n} room${n===1?'':'s'}</b> in ${esc(draft.file)}.</p>`:''}
+ ${lost?`<p class="tag danger">This replaces the current apartment. The move-out ratings and photos of ${lost} item${lost===1?'':'s'} will be deleted.</p>`:loading&&items.some(hasWork)?'<p class="muted">Your move-out ratings and photos stay.</p>':''}
+ <form><label for="homeName">Address</label><input id="homeName" required maxlength="80" value="${esc(draft.name)}">
+ <div class="two"><div><label for="homeIn">Move-in date</label><input id="homeIn" type="date" required value="${esc(draft.moveIn)}"></div><div><label for="homeOut">Move-out date</label><input id="homeOut" type="date" required value="${esc(draft.moveOut)}"></div></div>
+ <p class="tag danger" id="homeError" role="alert" hidden></p>
+ <div class="flex wrap"><button class="primary" value="lock" ${loading?'autofocus':''}>${loading?'Load and lock':'Save and lock'}</button><button value="save">${loading?'Load':'Save'}</button></div></form>`;
+ document.body.appendChild(box);box.onclose=()=>box.remove();box.querySelector('[data-close]').onclick=()=>box.close();
+ box.querySelector('form').onsubmit=e=>{
+  e.preventDefault();
+  const v={...draft,name:$('homeName').value,moveIn:$('homeIn').value,moveOut:$('homeOut').value,items:draft.items||null};
+  if(v.moveOut<v.moveIn){$('homeError').hidden=false;$('homeError').textContent='The move-out date must be after the move-in date.';return}
+  if(e.submitter?.value==='lock')v.locked=new Date().toISOString();
+  box.close();applyRecord(v)
+ };
+ box.showModal()
+}
+function applyRecord(v){
+ const next=cleanRecord(v),before=JSON.stringify(state);
+ if(v.items)for(const i of [...items]){
+  const now=next.items.find(x=>sameItem(x,i));
+  if(!now){
+   invalidate(i.id);delete D[i.id];
+   for(const s of ['a','b']){delete P[i.id+s];if(state.practice)delete state.practice[i.id+s]}
+  }else if(now.b!==i.b||now.bn!==i.bn||now.age!==i.age){
+   // The baseline changed, so an earlier AI result or label no longer applies.
+   invalidate(i.id);if(D[i.id])Object.assign(D[i.id],{decision:null,verified:false,why:''});
+  }
+ }
+ state.apartment=next;useHome();
+ if(!save()){alert('This browser’s storage is full, so the record is only on screen. Export the report before closing.');}
+ page=3;render();toStart($('record'))
+}
+function lockRecord(on){
+ if(!on&&!confirm('Unlock the move-in record? The address, dates and move-in ratings can then be changed, and the lock date is removed.'))return;
+ state.apartment=cleanRecord({...home(),locked:on?new Date().toISOString():null});
+ save();render()
+}
+function recordBar(){
+ const h=home();
+ if(link.phone)return h.locked?`<p class="ok">✓ Locked on ${lockedDay(h.locked)}</p>`:'';
+ return `<div class="recordbar">${h.locked?`<span class="ok">✓ Locked on ${lockedDay(h.locked)}</span><button class="link" onclick="lockRecord(false)">Unlock</button>`
+ :`<button class="primary" onclick="$('recordFile').click()">Load from Excel</button><input id="recordFile" type="file" accept=".xlsx" aria-label="Move-in record, Excel file" hidden onchange="loadRecord(this)"><button onclick="recordForm({...home(),items:null})">Edit address and dates</button><button onclick="lockRecord(true)">Lock record</button>`}</div>`
+}
 function example(){
  for(const i of items)if(i.sample&&!D[i.id]&&!analyses[i.id]&&i.room!==rooms[room])D[i.id]={...i.sample};
  save();render()
@@ -182,7 +254,7 @@ function compare(i){
 }
 function sides({i,d}){
  const both=P[i.id+'b']&&P[i.id+'a'];
- return `<div class="sides"><div><small>Move-in, Sep 1, 2024</small><p><b>${mark(i.b)}</b> ${i.bn||'No note'}</p></div><div><small>Move-out, Dec 15, 2026</small><p class="note"><b>${d&&!d.needsRating?mark(d.a):'Not rated yet'}</b> ${esc(d?.note)||'No note'}</p></div></div>
+ return `<div class="sides"><div><small>Move-in, ${day(home().moveIn)}</small><p><b>${mark(i.b)}</b> ${i.bn||'No note'}</p></div><div><small>Move-out, ${day(home().moveOut)}</small><p class="note"><b>${d&&!d.needsRating?mark(d.a):'Not rated yet'}</b> ${esc(d?.note)||'No note'}</p></div></div>
  ${both&&page===1?compare(i):both||P[i.id+'b']||P[i.id+'a']?`<div class="photos">${['b','a'].map(s=>P[i.id+s]?`<img alt="${s==='b'?'Move-in':'Move-out'} photo of ${i.name}" src="${esc(P[i.id+s])}">`:`<p class="nophoto">No ${s==='b'?'move-in':'move-out'} photo</p>`).join('')}</div>`:''}`
 }
 // A photo pair is optional for most items. Flag a missing half, not two absent photos.
@@ -273,7 +345,7 @@ function itemState(x){
  return ['s',x.status==='Improved'?'got better':'no change']
 }
 function floorPlan(all,inReport){
- return `<div class="plan">${rooms.map((r,j)=>{
+ return `<div class="plan ${rooms.length===7&&rooms.every(r=>planArea[r])?'':'free'}">${rooms.map((r,j)=>{
   const xs=all.filter(x=>x.i.room===r),done=count(group(j));
   return `<button class="${floor(r)}" style="grid-area:${planArea[r]||'auto'}" onclick="${inReport?`showPart('rooms',${j})`:`go(0,${j})`}"><b>${r}</b><small>${done===xs.length?'All '+xs.length+' checked':done+' of '+xs.length+' checked'}</small><span class="marks">${xs.map(x=>{const [c,t]=itemState(x);return `<i class="${c}" title="${x.i.name}: ${t}"></i>`}).join('')}</span></button>`}).join('')}</div>
  <p class="legend">${[['p','Not checked'],['s','No change or better'],['q','Needs you'],['wear','Normal wear'],['dmg','Damage'],['mnt','Maintenance'],['x','Can’t compare']].map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</p>`
@@ -285,11 +357,11 @@ function overview(){
  <p>Walk through each room and rate what you see. UnitLens compares it with the move-in record, and the AI suggests whether each change is normal wear, damage or maintenance. You make the final call.</p>
  <div class="flex wrap"><button class="primary big" onclick="${action}">${label}</button>${typeof location!=='undefined'&&location.protocol==='http:'&&!link.phone?'<button class="big" onclick="usePhone()">Use your phone</button>':''}</div></div>
  <div class="planwrap">${floorPlan(all)}</div></div>
- <div class="record"><h2>Move-in record</h2><p class="muted">${items.length} items in ${rooms.length} rooms, inspected Sep 1, 2024</p><div class="cols">
+ <div class="record" id="record"><h2>Move-in record</h2><p class="muted">${items.length} items in ${rooms.length} rooms, inspected ${day(home().moveIn)}${home().file?'. Loaded from '+home().file:''}</p>${recordBar()}<div class="cols">
  ${rooms.map((r,j)=>`<div class="room"><h3 class="${floor(r)}"><span>${r}</span></h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div>${aiState.ready?`<p class="muted">AI labels by ${esc(aiState.model)}, ${aiState.provider==='openai'?'through OpenAI':'running on '+(link.phone?'your':'this')+' computer'}. Your notes and photos ${aiState.provider==='openai'?'are sent to OpenAI when you ask for a label':'stay with you'}.</p>`:''}</div></section>`
 }
 function render(){
- progress();$('nav').innerHTML=pages.map(([p,t])=>`<button class="${page===p?'on':''}" onclick="go(${p})">${t}</button>`).join('');
+ progress();$('place').innerHTML=`<h1>${esc(home().name)}</h1><div class="muted">Move-in ${day(home().moveIn)}. Move-out ${day(home().moveOut)}.</div>`;document.title=home().name;$('nav').innerHTML=pages.map(([p,t])=>`<button class="${page===p?'on':''}" onclick="go(${p})">${t}</button>`).join('');
  if(page===3){$('app').innerHTML=overview();return}
  if(!page){
  const last=room===rooms.length-1,here=group(room);
@@ -298,10 +370,10 @@ function render(){
  $('app').innerHTML=`<div class="grid"><div class="rooms" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="roomhead ${floor(rooms[room])}"><h2>${rooms[room]}</h2>${openItems.length>1?'<button class="dictate" onclick="closeAll()">Close all</button>':''}<button class="dictate" onclick="openVoice()">Dictate notes</button></div>
  ${aiState.provider&&!aiState.ready?'<p class="notice">'+esc(aiState.message)+'</p>':''}
  ${group(room).map(editor).join('')}<div class="row steps ${openItems.includes(here.at(-1).id)||!openItems.length?'':'later'}"><button ${room?'':'disabled'} onclick="go(0,${room-1})">Previous</button><button class="primary" onclick="${last?'go(1)':'go(0,'+(room+1)+')'}">${last?'Review changes':'Next: '+rooms[room+1]}</button></div></section>
- <aside><details class="practice"><summary>Practice mode</summary><p class="muted">Fill untouched items outside this room from the sample Move-out sheet. Your entries stay intact.</p><button class="wide" onclick="example()">Fill other rooms</button><p class="muted">Load illustrative pairs for the countertop, fridge and stove, and dishwasher. Items with photos are skipped.</p><button class="wide" onclick="loadPracticePhotos()">Load kitchen photos</button><details><summary>Photo credits</summary>${practiceCredits()}</details></details></aside></div>`;refreshCounts();return
+ ${items.some(i=>i.sample)?`<aside><details class="practice"><summary>Practice mode</summary><p class="muted">Fill untouched items outside this room from the sample Move-out sheet. Your entries stay intact.</p><button class="wide" onclick="example()">Fill other rooms</button><p class="muted">Load illustrative pairs for the countertop, fridge and stove, and dishwasher. Items with photos are skipped.</p><button class="wide" onclick="loadPracticePhotos()">Load kitchen photos</button><details><summary>Photo credits</summary>${practiceCredits()}</details></details></aside>`:''}</div>`;refreshCounts();return
  }
  const {all,issues,pending,pairs}=summary(),report=page===2,left=items.length-count(items),conflicts=issues.filter(x=>x.check&&!x.d.verified).length;
- const missing=[report&&left&&left+' items not checked',pending.length&&pending.length+' labels to choose',conflicts&&conflicts+' rating to confirm',pairs<3&&(3-pairs)+' more photo pairs needed'].filter(Boolean);
+ const missing=[report&&left&&left+' items not checked',pending.length&&pending.length+' labels to choose',conflicts&&conflicts+' rating to confirm',items.some(i=>i.sample)&&pairs<3&&(3-pairs)+' more photo pairs needed'].filter(Boolean);
  const checking=report?0:checkReviewPhotos(all);
  const flagged=report?[]:all.map(x=>({...x,flags:attentionReasons(x)})).filter(x=>x.flags.length);
  const whole=sections(all),n=s=>whole.find(x=>x[0]===s)?.[1].length||0,labelled=l=>all.filter(x=>x.status==='Worse'&&x.d.decision===l).length;
@@ -313,7 +385,7 @@ function render(){
   <div class="tabs" id="tabs" role="tablist">${tab('summary','Summary')}${tab('repairs','Repairs ('+jobs+')')}${tab('rooms','Room by room')}</div>
   ${sheet('summary',`<div class="summary"><p class="big">${headline}</p>
    <div class="tally">${labels.map(l=>`<span class="${tint[l]}"><b>${labelled(l)}</b> ${l}</span>`).join('')}</div>
-   ${missing.length?`<p class="tag warn">Before this is final: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}</div>
+   ${missing.length?`<p class="tag warn">Before this is final: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}${home().locked?`<p class="muted">Move-in record locked on ${lockedDay(home().locked)}.</p>`:''}</div>
    <div class="where"><h3>Where the changes are</h3>${floorPlan(all,true)}</div>`)}
   ${sheet('repairs',workList(all,true)||'<p class="muted">No repairs or safety issues.</p>')}
   ${sheet('rooms',`<div class="chips always">${rooms.map((r,j)=>`<button class="${reportRoom===j?'on':''}" onclick="showPart('rooms',${j})">${swatch(r)}${r}</button>`).join('')}</div>
@@ -345,4 +417,4 @@ function render(){
  <div class="row steps"><button ${before?`onclick="pick(${before.i.id})"`:'disabled'}>Previous</button><small>${at+1} of ${order.length}</small><button class="primary" onclick="${next?'pick('+next.i.id+')':'go(2)'}">${next?'Next: '+next.i.name:'View report'}</button></div></div></div>`:''}
  ${credits}</section>`
 }
-render();connect();startLink();
+useHome();render();connect();startLink();

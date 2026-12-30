@@ -61,6 +61,8 @@ async function analyze(id){
  if(!aiState.ready||aiState.busy)return;
  const ticket=++generation;
  const record={id,provider:aiState.provider,reuse:!analyses[id],a:D[id]?.a??null,note:D[id]?.note||'',before:P[id+'b'],after:P[id+'a']};
+ // The server only knows the sample, so a loaded apartment sends the item itself.
+ if(state.apartment){const {sample,...item}=itemOf(id);record.item=item;record.dates={in:home().moveIn,out:home().moveOut}}
  aiState.busy=id;aiState.errorId=null;render();
  try{
    visualCheck(id); // make sure the photo comparison has started, even from Review

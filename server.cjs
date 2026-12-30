@@ -6,6 +6,14 @@ const {runInNewContext} = require('node:vm');
 const {Phone} = require('./phone.cjs');
 const read = name => fs.readFileSync(path.join(__dirname,name),'utf8');
 const items = runInNewContext(read('data.js')+'\nitems');
+const {cleanItem,isDay} = runInNewContext(read('record.js')+'\n({cleanItem,isDay})');
+// The item from a loaded move-in record, or the one in the built-in sample.
+function itemFor(data){
+  if(data.item===undefined)return items.find(i=>i.id===data.id);
+  const i=cleanItem(data.item);
+  if(i.id!==data.id)throw Error('input');
+  return i;
+}
 const assess = runInNewContext(read('model.js')+'\nassess');
 const model = process.env.OPENAI_MODEL || 'gpt-5.4-mini';
 const labels = ['Normal wear','Damage','Maintenance'];
@@ -21,11 +29,11 @@ For a lower numerical rating only, suggest Normal wear for ordinary use/age, Dam
 Set conflict=true if notes/photos suggest an overlooked change or contradict the scores. Explain the item-specific reasoning in at most two brief sentences. Ask one concrete follow-up question when clarification matters, otherwise an empty string. If no rating is supplied describe what to check before scoring.`;
 function requestBody(data){
   const {id,a,note,before,after}=data;
-  const i=items.find(item=>item.id===id);
-  if(!i || i.id!==id || ![null,1,2,3,4,5].includes(a) || typeof note!=='string'||note.length>4000)throw Error('input');
+  const i=itemFor(data),dates=data.dates||{in:'2024-09-01',out:'2026-12-15'};
+  if(!i || i.id!==id || ![null,1,2,3,4,5].includes(a) || typeof note!=='string'||note.length>4000||!isDay(dates.in)||!isDay(dates.out))throw Error('input');
   const record={room:i.room,item:i.name,ageAtMoveIn:i.age,
-    moveIn:{date:'2024-09-01',rating:i.b,note:i.bn},
-    moveOut:{date:'2026-12-15',rating:a,note}};
+    moveIn:{date:dates.in,rating:i.b,note:i.bn},
+    moveOut:{date:dates.out,rating:a,note}};
   const content=[{type:'input_text',text:JSON.stringify(record)}];
   for(const [caption,url] of [['Move-in',before],['Move-out',after]]){
     if(!url)continue;
@@ -42,7 +50,7 @@ function validate(result,data,source=model){
   const v=JSON.parse(raw);
   if(result.status!=='completed'||!v||Object.entries(fields).some(([k,f])=>typeof v[k]!==f.type||v[k].length>1200)
     ||!v.reason.trim()||![...labels,'Unclassified'].includes(v.label))throw Error('invalid');
-  const b=items.find(item=>item.id===data.id).b;
+  const b=itemFor(data).b;
   const label=b&&data.a&&data.a<b&&labels.includes(v.label)?v.label:null;
   return {model:source,label,reason:v.reason,observation:v.observation,question:v.question,
     uncertain:v.uncertain||(!label&&!!data.a&&data.a<b),conflict:v.conflict};
@@ -108,7 +116,7 @@ async function inspectPair(ask,item,photos,detail,comparable){
 // Photo findings from this session. Editing a note or rating does not change the photos, so they are not read again.
 const photoMemory=new Map();
 async function localAnalysis(data, name, send) {
-  const item = items.find(i => i.id === data.id);
+  const item = itemFor(data);
   const assessment = assess(item, data);
   const signal = AbortSignal.timeout(180000);
   async function ask(system, prompt, properties, images) {
@@ -146,7 +154,7 @@ async function localAnalysis(data, name, send) {
   if (views.length) {
     // Ask for a single caption when the exact same photo was supplied twice.
     const photos = duplicate ? views.slice(0,1) : views;
-    const memoryKey=createHash('sha256').update(JSON.stringify([name,item.id,data.before,data.after,comparable,data.detail])).digest('hex');
+    const memoryKey=createHash('sha256').update(JSON.stringify([name,item.id,item.name,data.before,data.after,comparable,data.detail])).digest('hex');
     const known=data.reuse===true&&photoMemory.get(memoryKey);
     const visual=known?{...known}:await inspectPair(ask,item,photos,data.detail,comparable);
     result.observation=visual.observation;

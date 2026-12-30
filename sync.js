@@ -6,15 +6,16 @@ const auth=()=>link.code?{'X-UnitLens-Code':link.code}:{};
 const pack=(k,v)=>v===undefined||v===null?'':k[0]==='p'?v:JSON.stringify(v);
 function readKey(k){
  const id=k.slice(2);
- return k[0]==='r'?D[id]:k[0]==='p'?P[id]:k[0]==='v'?analyses[id]:state.practice;
+ return k[0]==='r'?D[id]:k[0]==='p'?P[id]:k[0]==='v'?analyses[id]:k[0]==='m'?state.apartment:state.practice;
 }
 function writeKey(k,v){
  const id=k.slice(2);
+ if(k[0]==='m'){if(v)state.apartment=v;else delete state.apartment;useHome();return}
  if(k[0]==='x'){if(v)state.practice=v;else delete state.practice;return}
  const box=k[0]==='r'?D:k[0]==='p'?P:analyses;
  if(v===null)delete box[id];else box[id]=v;
 }
-const localKeys=()=>[...Object.keys(D).map(k=>'r:'+k),...Object.keys(P).map(k=>'p:'+k),...Object.keys(analyses).map(k=>'v:'+k),...(state.practice?['x:']:[])];
+const localKeys=()=>[...Object.keys(D).map(k=>'r:'+k),...Object.keys(P).map(k=>'p:'+k),...Object.keys(analyses).map(k=>'v:'+k),...(state.practice?['x:']:[]),...(state.apartment?['m:']:[])];
 function remember(){try{localStorage.setItem(linkKey,JSON.stringify({code:link.phone?link.code:'',session:link.session,dirty:[...link.dirty]}))}catch{}}
 // Called after every save: note what changed here, then send it.
 function share(){
