@@ -32,7 +32,7 @@ Lens is our name for Qwen 3.5 4B, which runs on the computer through Ollama. It 
 
 ## What is made up
 - The apartment, tenant, dates and ratings come from the sample file provided for the hackathon. All other test data is made up.
-- The marks in some of our inspection photos were staged.
+- Some inspection photos include intentionally simulated damage to demonstrate how UnitLens identifies and compares changes in property condition.
 - The floor plan is an illustration, not the real layout.
 - The demo on the About page is a fixed example, labelled as one. It doesn't use the AI.
 - Automated tests use a simulated model. The scores above come from the real one.
