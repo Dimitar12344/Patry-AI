@@ -9,6 +9,8 @@ UnitLens helps property managers compare move-in and move-out inspections. Walk 
 3. **Review** lower ratings. Lens suggests normal wear, damage or maintenance and explains why. The manager confirms or changes each label.
 4. **Export** the report as a PDF. It records the manager's decisions and leaves payment responsibility open.
 
+See the [finished report](inspection-report.pdf) from our own inspection of the sample apartment.
+
 ## Getting started
 
 Install [Node.js](https://nodejs.org) 22 or newer and [Ollama](https://ollama.com). Start Ollama, then run these commands from the project folder. The first command downloads the model once (about 4 GB).
