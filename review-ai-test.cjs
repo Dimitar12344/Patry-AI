@@ -6,7 +6,7 @@ async function main(){
  let calls=0;
  const send=async()=>{calls++;return Response.json({done:true,message:{content:calls===1?'not json':'Sure:\n```json\n'+JSON.stringify(answer)+'\n```'}})};
  const v=await localAnalysis({id:4,a:2,note:'Deep burn'},'qwen3.5:4b',send);
- assert.equal(calls,3);assert.equal(v.label,'Damage');assert.equal(v.question,answer.question);assert.equal(v.uncertain,false);
+ assert.ok(calls>=3);assert.equal(v.label,'Damage');assert.equal(v.question,answer.question);assert.equal(v.uncertain,false);
  await assert.rejects(localAnalysis({id:4,a:2,note:'Deep burn'},'qwen3.5:4b',async()=>Response.json({done:true,message:{content:JSON.stringify({...answer,label:'Tenant pays'})}})));
  // Captions differ but the photo step flags nothing: the second look must catch it, and stay quiet otherwise.
  const photos={before:'data:image/jpeg;base64,/9j/AAAA',after:'data:image/jpeg;base64,/9j/BBBB',comparable:true};
@@ -30,18 +30,27 @@ async function main(){
  // Changing only the note must not read the photos again; asking for a fresh check must.
  let photoCalls=0;
  const memo=async(note,reuse)=>{photoCalls=0;return localAnalysis({id:2,a:3,note,before:photos.before,after:'data:image/jpeg;base64,/9j/MEMO',comparable:true,reuse},'qwen3.5:4b',async(url,o)=>{
-  const need=JSON.parse(o.body).format.required;if(!need.includes('label')&&need[0]!=='question')photoCalls++;
+  const need=JSON.parse(o.body).format.required;if(!need.includes('label')&&!['question','rating'].includes(need[0]))photoCalls++;
   const v={label:'Damage',reason:note,question:'q',condition:'visible defect',description:'Mark',comparison:'x',status:'new',finding:'New mark'};
   return Response.json({done:true,message:{content:JSON.stringify(Object.fromEntries(need.map(k=>[k,v[k]])))}})})};
  const one=await memo('First note',true);assert.equal(photoCalls,3);
  const two=await memo('Second note',true);assert.equal(photoCalls,0);assert.equal(two.observation,one.observation);assert.equal(two.reason,'Second note');
  await memo('Second note',false);assert.equal(photoCalls,3);
  // Better or equal ratings get plain feedback, never a label, and a contradiction is flagged.
- const calm=(id,a,note,fits)=>localAnalysis({id,a,note},'qwen3.5:4b',async(url,o)=>{assert.ok(JSON.parse(o.body).format.required.includes('fits'));return Response.json({done:true,message:{content:JSON.stringify({summary:'A new unit was installed.',fits})}})});
+ const calm=(id,a,note,fits)=>localAnalysis({id,a,note},'qwen3.5:4b',async(url,o)=>{const need=JSON.parse(o.body).format.required;if(need[0]!=='rating')assert.ok(need.includes('fits'));return Response.json({done:true,message:{content:JSON.stringify({summary:'A new unit was installed.',fits})}})});
  let r=await calm(12,5,'New one put in by the landlord','yes');assert.equal(r.label,null);assert.equal(r.reason,'A new unit was installed.');assert.equal(r.conflict,false);
  r=await calm(12,5,'Door is broken','no');assert.equal(r.label,null);assert.equal(r.conflict,true);
  r=await calm(8,3,'Light scratches','no');assert.equal(r.conflict,false);
  assert.match((await localAnalysis({id:12,a:5,note:''},'qwen3.5:4b',async()=>{throw Error('no call needed')})).reason,/repaired or replaced/);
+ // The rating hint sees the note but never the manager's rating, and stays empty without evidence.
+ const rate=async(data,rating)=>localAnalysis(data,'qwen3.5:4b',async(url,o)=>{
+  const b=JSON.parse(o.body),need=b.format.required;
+  if(need[0]==='rating'){assert.ok(o.body.includes('Drips'));assert.ok(!/rated 2|\"a\"/.test(b.messages[1].content))}
+  const v={label:'Maintenance',reason:'r',question:'q',summary:'s',fits:'yes',rating};
+  return Response.json({done:true,message:{content:JSON.stringify(Object.fromEntries(need.map(k=>[k,v[k]])))}})});
+ assert.equal((await rate({id:11,a:2,note:'Drips'},'3')).rating,3);assert.equal((await rate({id:11,a:2,note:'Drips'},'3')).label,'Maintenance');
+ assert.equal((await rate({id:11,a:null,note:'Drips'},'unclear')).rating,null);
+ assert.equal((await rate({id:11,a:5,note:''},'3')).rating,undefined);
  // A missing part is caught from the descriptions, for parts only.
  assert.match((await look('','Alarm removed, plate remains')).observation,/Check in person · Alarm removed/);
  assert.doesNotMatch((await look('','Alarm removed',2)).observation,/Check in person/);

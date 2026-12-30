@@ -1,8 +1,8 @@
 // Measures the local AI on made-up notes that are not in the sample workbook. Needs Ollama running.
 const fs=require('node:fs'),vm=require('node:vm');
 const {localAnalysis,localModels,defaultLocalModel,items}=require('./server.cjs');
-// Usage: node ai-eval.cjs [final|reworded] [model]
-const args=process.argv.slice(2),sets={final:'eval-final.json',reworded:'eval-reworded.json'};
+// Usage: node ai-eval.cjs [final|reworded|ratings] [model]
+const args=process.argv.slice(2).filter(a=>a!=='ratings'),sets={final:'eval-final.json',reworded:'eval-reworded.json'};
 const set=args.find(a=>a in sets)||'',localModel=args.find(a=>!(a in sets))||defaultLocalModel;
 if(!localModels.includes(localModel))throw Error('Choose one of: '+localModels.join(', '));
 const match=vm.runInNewContext(fs.readFileSync('model.js','utf8')+';localAdvice');
@@ -27,11 +27,23 @@ function report(rows){
  rows.map(r=>'| '+[r.item,r.note,r.expected,r.ai===r.expected?r.ai:'**'+r.ai+'**',r.backup,r.reason].map(cell).join(' | ')+' |').join('\n')+'\n';
 }
 module.exports={run,report,cases};
+// Compares suggested ratings with the ones in the sample file. The AI is never shown the sample rating.
+async function ratings(){
+ const rows=[];
+ for(const i of items.filter(i=>i.sample?.a&&i.sample.note)){
+  const r=(await localAnalysis({id:i.id,a:null,note:i.sample.note},localModel,fetch)).rating;
+  rows.push({r,a:i.sample.a});
+  console.log(i.room+' · '+i.name+' | manager '+i.sample.a+' | AI '+(r||'unclear'));
+ }
+ const near=n=>rows.filter(x=>x.r&&Math.abs(x.r-x.a)<=n).length;
+ console.log('Same rating: '+near(0)+' of '+rows.length+'. Within one point: '+near(1)+' of '+rows.length+'.');
+}
 if(require.main===module)(async()=>{
  try{
   const r=await fetch('http://127.0.0.1:11434/api/tags',{signal:AbortSignal.timeout(3000)});
   if(!(await r.json()).models.some(m=>m.name===localModel)){console.error('Run: ollama pull '+localModel);process.exit(1)}
  }catch{console.error('Open Ollama first, then try again.');process.exit(1)}
+ if(process.argv.includes('ratings'))return ratings();
  console.log('Testing '+localModel+' on '+cases.length+' notes…');
  const text=report(await run());
  const file='ai-eval-results'+(set?'-'+set:'')+(localModel===defaultLocalModel?'':'-'+localModel.replace(/\W+/g,'-'))+'.md';
