@@ -21,4 +21,8 @@ bal:drawing(196,100,`<g class="glow"><circle cx="166" cy="20" r="11" fill="#ffd9
 };
 // A loaded apartment may use other names, such as Hallway or Bedroom 2.
 const kinds=[['bat',/bath|washroom|toilet|powder/i],['bed',/bed/i],['kit',/kitchen/i],['lau',/laundry/i],['bal',/balcony|patio|terrace|deck/i],['ent',/entr|hall|foyer/i],['liv',/living|family|den\b|lounge/i]];
-const roomArt=r=>art[planArea[r]||kinds.find(k=>k[1].test(r))?.[0]]||'';
+const kindOf=r=>planArea[r]||kinds.find(k=>k[1].test(r))?.[0];
+const roomArt=r=>art[kindOf(r)]||'';
+// The main object alone, for small sizes.
+const closeUp={liv:'42 31 126 69',kit:'2 5 124 104',ent:'4 4 64 110',bat:'2 11 142 92',bed:'3 20 120 80',lau:'2 4 58 94',bal:'62 26 64 74'};
+const roomIcon=r=>`<span class="roomicon">${!roomArt(r)?swatch(r):roomArt(r).replace('class="art"','').replace(/viewBox="[^"]*"/,`viewBox="${closeUp[kindOf(r)]}"`).replace(/stroke-width="2.6"/,'stroke-width="3.4"')}</span>`;

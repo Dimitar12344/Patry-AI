@@ -267,7 +267,7 @@ function progress(){
  $('progress').innerHTML=`<div class="row"><span>Items checked</span><b>${count(items)} / ${items.length}</b></div><progress value="${count(items)}" max="${items.length}"></progress>`
 }
 function refreshCounts(){
- $('rooms').innerHTML=rooms.map((r,j)=>`<button class="row ${room===j?'on':''}" onclick="go(0,${j})"><span>${swatch(r)}${r}</span><small>${count(group(j))}/${group(j).length}</small></button>`).join('');
+ $('rooms').innerHTML=rooms.map((r,j)=>`<button class="row ${room===j?'on':''}" onclick="go(0,${j})"><span class="withicon">${roomIcon(r)}${r}</span><small>${count(group(j))}/${group(j).length}</small></button>`).join('');
  const chips=$('mobile');
  chips.innerHTML=rooms.map((r,j)=>`<button class="${room===j?'on':''}" onclick="go(0,${j})">${r} <small>${count(group(j))}/${group(j).length}</small></button>`).join('');
  const on=chips.querySelector?.('.on');if(on)chips.scrollLeft=on.offsetLeft-60
@@ -475,7 +475,7 @@ function render(){
  ${now?`<div class="split"><button class="listbutton" aria-expanded="${listOpen}" onclick="listOpen=!listOpen;render()">Item ${at+1} of ${order.length}: ${now.i.name}, ${now.i.room.toLowerCase()} <small>${listOpen?'Hide list':'Show list'}</small></button>
  <nav class="list ${listOpen?'open':''}" aria-label="Items to review">${list.map(([r,xs])=>{
   const todo=xs.filter(x=>x.flags).length,here=xs.some(x=>x.i.id===current);
-  return `<button class="roomrow ${here?'here '+floor(r):''}" aria-expanded="${here}" onclick="pickRoom(${(xs.find(x=>x.flags)||xs[0]).i.id})"><i class="tile ${floor(r)}"></i><b>${r}</b><small>${todo?todo+' to do':'Done'}</small></button>${here?xs.map(x=>`<button class="${x.i.id===current?'on':''}" ${x.i.id===current?'aria-current="true"':''} onclick="pick(${x.i.id})"><i class="${x.flags?'todo':''}"></i><span>${x.i.name}</span><small>${short(x)}</small></button>`).join(''):''}`}).join('')}</nav>
+  return `<button class="roomrow ${here?'here':''}" aria-expanded="${here}" onclick="pickRoom(${(xs.find(x=>x.flags)||xs[0]).i.id})">${roomIcon(r)}<b>${r}</b><small>${todo?todo+' to do':'Done'}</small></button>${here?xs.map(x=>`<button class="${x.i.id===current?'on':''}" ${x.i.id===current?'aria-current="true"':''} onclick="pick(${x.i.id})"><i class="${x.flags?'todo':''}"></i><span>${x.i.name}</span><small>${short(x)}</small></button>`).join(''):''}`}).join('')}</nav>
  <div class="pane" id="pane">${order.map(reviewCard).join('')}
  <div class="row steps"><button ${before?`onclick="pick(${before.i.id})"`:'disabled'}>Previous</button><small>${at+1} of ${order.length}</small><button class="primary" onclick="${next?'pick('+next.i.id+')':'go(2)'}">${next?'Next: '+next.i.name:'View report'}</button></div></div></div>`:''}
  ${credits}</section>`
