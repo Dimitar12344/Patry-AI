@@ -17,7 +17,7 @@ Start UnitLens with `node local.cjs`, then choose **Use your phone** on the Over
 Opening UnitLens.html directly works without the server. Photo comparison still runs, and you choose the labels yourself. The server and file versions use separate browser storage, so enter the final inspection in one of them. Only use fictional records and authorized photos without people.
 
 ## Try the sample
-The app loads the Move-in tab for Maple Court 210 from data.js, a transcription of the supplied workbook. Start at Entrance. Use Fill other rooms to populate untouched rooms from the Move-out sample for practice. Enter Door and lock 5, Walls 4 (a few small scuffs near the hooks), Smoke alarm 1 (alarm gone, bracket left). Choose **Load kitchen photos** in Practice mode to add three illustrative pairs (8, 10, 12). Items with either photo already attached are skipped. The kitchen angles and dishwasher models differ, so a retake prompt is expected. See [photo credits](photos/PHOTO-CREDITS.md) for sources and terms. Include the credits with the submission.
+The app loads the Move-in tab for Maple Court 210 from data.js, a transcription of the supplied workbook. The same workbook, or another apartment in the same layout, can be loaded with **Load from Excel** under Move-in record on the Overview page. Start at Entrance. Use Fill other rooms to populate untouched rooms from the Move-out sample for practice. Enter Door and lock 5, Walls 4 (a few small scuffs near the hooks), Smoke alarm 1 (alarm gone, bracket left). Choose **Load kitchen photos** in Practice mode to add three illustrative pairs (8, 10, 12). Items with either photo already attached are skipped. The kitchen angles and dishwasher models differ, so a retake prompt is expected. See [photo credits](photos/PHOTO-CREDITS.md) for sources and terms. Include the credits with the submission.
 
 In Bathroom, check the new chip against the unchanged rating. Confirm the rating or revise it based on evidence. In Review, accept or change each suggested label. Use Report to print or save a PDF. A draft indicates missing entries, unresolved labels, conflicts or insufficient photo pairs. Disable print headers and footers to keep local paths out of the PDF.
 
@@ -41,7 +41,16 @@ Run node build.cjs, then node browser-test.cjs. Open the printed temporary HTML 
 
 Before recording the demo, use three pairs of permitted photographs and review the actual report. Verify microphone recognition on the device used for the demo and check live model responses with a configured server. Typing a note leaves the rating pending until you choose a score or explicitly select Unrated.
 
+## Loading a move-in record
+On the Overview page, choose **Load from Excel** and pick an .xlsx file. The Move-in tab needs the headings Item, Room, What to check, Age at move-in, Rating (1 to 5) and Note, with one item per row. An empty rating means the item was not rated. The address and dates are read from the first tab when it uses the same wording as the sample, and can be corrected before loading.
+
+**Load and lock** freezes the address, dates and move-in ratings and notes. The lock date is shown in the report. Unlocking asks for confirmation. The lock prevents accidental changes. It is not a digital signature.
+
+Loading a file keeps the move-out work of every item whose number, room and name are the same, and says how many others will be deleted. One apartment is kept at a time. The file is read in the browser and is not uploaded.
+
 ## Adding an inspection item
+The quickest way is to add a row to the Move-in tab and load the file again. To change the built-in list instead:
+
 Add an object with a unique positive integer id, room, name, age, move-in rating b (1–5 or null) and move-in note bn to the items array in data.js. The optional sample object contains a and note for practice mode only. Use plain text names. Run node build.cjs and restart the server so both use the new list. New items use their full name for voice matching. Run node item-test.cjs to exercise a temporary 27th item without modifying the provided apartment.
 
 ## Local photo comparison

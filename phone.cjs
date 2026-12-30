@@ -1,17 +1,20 @@
 // Phone link: opens a second, code-protected address on the local Wi-Fi and keeps the shared inspection in memory.
 const os=require('node:os'),crypto=require('node:crypto');
 const qrcode=require('./vendor/qrcode.js');
+const {runInNewContext}=require('node:vm');
+const cleanRecord=runInNewContext(require('node:fs').readFileSync(require('node:path').join(__dirname,'record.js'),'utf8')+'\ncleanRecord');
 const labels=['Normal wear','Damage','Maintenance'];
 const text=(v,max)=>typeof v==='string'?v.slice(0,max):'';
 // Rebuild every value from known fields, so nothing unexpected reaches the other screen.
 function clean(key,v){
- if(!/^(r:\d{1,6}|v:\d{1,6}|p:\d{1,6}[ab]|x:)$/.test(key))throw Error('key');
+ if(!/^(r:\d{1,6}|v:\d{1,6}|p:\d{1,6}[ab]|x:|m:)$/.test(key))throw Error('key');
  if(v===null)return null;
  if(key[0]==='p'){
   if(typeof v!=='string'||v.length>3000000||!/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]*={0,2}$/.test(v))throw Error('photo');
   return v;
  }
  if(typeof v!=='object'||Array.isArray(v))throw Error('value');
+ if(key[0]==='m')return cleanRecord(v);
  if(key[0]==='x')return Object.fromEntries(Object.keys(v).filter(k=>/^\d{1,6}[ab]$/.test(k)&&v[k]===true).map(k=>[k,true]));
  if(key[0]==='r'){
   if(![null,1,2,3,4,5].includes(v.a))throw Error('rating');
