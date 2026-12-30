@@ -43,6 +43,24 @@ for(const seed of [5,88]){
  }
 }
 const first=texture(83);
+// A fixed camera with a broad lighting gradient, with and without a new mark.
+const lit=Float32Array.from(first,(p,i)=>Math.max(0,Math.min(255,p+(i%128-64)*.65)));
+const clean=compare(first,lit);
+assert.equal(clean.lighting,true);
+assert.equal(clean.kind,'quiet');
+assert.equal(v.perspectiveCheck(first,lit,v.comparePixels(first,lit),false).kind,'retake');
+const marked=lit.slice();
+for(let y=50;y<60;y++)for(let x=72;x<82;x++)marked[y*128+x]=8;
+const spot=compare(first,marked);
+assert.equal(spot.lighting,true);
+assert.equal(spot.kind,'check');
+const [left,top,width,height]=spot.box;
+assert.ok(left<60&&left+width>60&&top<43&&top+height>43);
+assert.equal(compare(first,Float32Array.from(first,p=>Math.max(0,p-100))).kind,'retake');
+const obscured=lit.slice();
+obscured.fill(0,0,128*28);
+assert.equal(compare(first,obscured).kind,'retake');
+
 assert.equal(compare(first,texture(33)).kind,'retake');
 assert.equal(compare(first,tilt(first,[1,0,.38,0,1,.11,0,0])).kind,'retake');
 const half=tilt(first,planes[0]);

@@ -41,3 +41,7 @@ async function main(){
  console.log('Phone link: code, checks, two-way sync, stop and new code passed.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
+
+assert.deepEqual(clean('v:4',{marker:[100,200,500,600]}).marker,[100,200,500,600]);
+assert.equal(clean('v:4',{marker:[0,1,2,1001]}).marker,undefined);
+assert.equal(clean('v:4',{marker:[300,100,50,200]}).marker,undefined);

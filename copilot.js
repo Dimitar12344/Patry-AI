@@ -58,7 +58,13 @@ function controls(i){
  if(!v)return visual+error+checkButton(i);
  const lines=(v.observation||'').split('\n').filter(Boolean),found=lines.find(l=>l.startsWith('Check in person · '));
  const main=(found?found.slice(18):lines.at(-1)||'').replace(/^(upper |lower |middle )?(left|centre|right) · /,'').replace(/^Move-(in|out) · /,'');
- return `${main?`<p class="found"><b>${lens} saw:</b> ${esc(main)}</p>`:''}${lines.length>1&&assess(i,D[id]).status!=='Worse'?why(seen(v),'More'):''}${error}`
+ const check=lines.find(line=>line.startsWith('The aligned view'));
+ const comparison=localChecks.get(id)?.result;
+ const context=v.marker&&['unclear','unavailable'].includes(v.visualStatus)?
+   'The dashed box shows a possible issue in the move-out photo. Retake from the original angle to compare.':check||(comparison?.kind==='retake'?comparison.text:
+   comparison?.lighting?'Lighting varies. Lens compared both full photos.':
+   comparison?.plane?'Perspective aligned. Check edges outside the shared area.':'');
+ return `${main?`<p class="found"><b>${lens} saw:</b> ${esc(main)}</p>`:''}${context?`<p class="notice">${esc(context)}</p>` :''}${lines.length>1&&assess(i,D[id]).status!=='Worse'?why(seen(v),'More'):''}${error}`
 }
 async function analyze(id){
  if(!aiState.ready||aiState.busy)return;
@@ -73,6 +79,7 @@ async function analyze(id){
    if(record.provider==='ollama'&&comparison&&comparison.before===record.before&&comparison.after===record.after){
      await comparison.pending;
      if(ticket!==generation)return;
+     record.locate=!!comparison.result&&!comparison.result.line;
      record.comparable=['check','quiet'].includes(comparison.result?.kind);
      if(comparison.result?.kind==='check'||comparison.result?.plane){
        try{record.detail=await detailPair(record.before,record.after,comparison.result)}

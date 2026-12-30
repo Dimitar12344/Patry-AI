@@ -31,6 +31,23 @@ function openZoom(button,id,side){
   };
   slider.oninput();
  }
+ const marker=side==='a'?markerFor(id):null;
+ let spot;
+ if(marker){
+   spot=document.createElement('span');
+   spot.className='spot';
+   spot.style.pointerEvents='none';
+   spot.style.borderStyle=marker.dashed?'dashed':'solid';
+   view.append(spot);
+   const toggle=document.createElement('button');
+   toggle.textContent='Hide box';
+   toggle.onclick=()=>{
+     spot.hidden=!spot.hidden;
+     toggle.textContent=spot.hidden?'Show box':'Hide box';
+   };
+   box.querySelector('.tools').append(toggle);
+   if(marker.dashed)box.querySelector('small').textContent='Dashed box shows a possible issue only. Its age is unknown.';
+ }
  let scale=1,x=0,y=0;
  const clamp=(n,limit)=>Math.min(limit,Math.max(-limit,n));
  function paint(){
@@ -45,6 +62,13 @@ function openZoom(button,id,side){
   }
   x=clamp(x,mx);y=clamp(y,my);
   for(const img of images)img.style.transform=`translate(${x}px,${y}px) scale(${scale})`;
+  if(spot&&images[0].naturalWidth){
+    const img=images[0],fit=Math.min(w/img.naturalWidth,h/img.naturalHeight)*scale;
+    const width=img.naturalWidth*fit,height=img.naturalHeight*fit;
+    const [l,t,bw,bh]=marker.box;
+    Object.assign(spot.style,{left:((w-width)/2+x+l*width/100)+'px',
+      top:((h-height)/2+y+t*height/100)+'px',width:bw*width/100+'px',height:bh*height/100+'px'});
+  }
   view.style.cursor=scale>1?'grab':'zoom-in';
   box.querySelector('output').textContent=Math.round(scale*100)+'%';
   minus.disabled=scale===1;plus.disabled=scale===8;

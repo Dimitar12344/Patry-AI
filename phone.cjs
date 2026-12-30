@@ -20,7 +20,9 @@ function clean(key,v){
   if(![null,1,2,3,4,5].includes(v.a))throw Error('rating');
   return {a:v.a,note:text(v.note,4000),needsRating:v.needsRating===true,decision:labels.includes(v.decision)?v.decision:null,verified:v.verified===true,why:text(v.why,200)};
  }
- return {visualStatus:['new','existing','unchanged','unclear','unavailable'].includes(v.visualStatus)?v.visualStatus:null,model:text(v.model,80),label:labels.includes(v.label)?v.label:null,reason:text(v.reason,1200),observation:text(v.observation,1200),question:text(v.question,1200),uncertain:v.uncertain===true,conflict:v.conflict===true};
+ const m=v.marker;
+ const valid=Array.isArray(m)&&m.length===4&&m.every(x=>Number.isInteger(x)&&x>=0&&x<=1000)&&m[0]<m[2]&&m[1]<m[3];
+ return {...(valid?{marker:m}:{}),visualStatus:['new','existing','unchanged','unclear','unavailable'].includes(v.visualStatus)?v.visualStatus:null,model:text(v.model,80),label:labels.includes(v.label)?v.label:null,reason:text(v.reason,1200),observation:text(v.observation,1200),question:text(v.question,1200),uncertain:v.uncertain===true,conflict:v.conflict===true};
 }
 function addresses(){
  // Unusual network? Set UNITLENS_PHONE_IP to this computer's Wi-Fi address.

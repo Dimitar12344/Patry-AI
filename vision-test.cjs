@@ -19,3 +19,43 @@ const crack=comparePixels(before,grid((x,y)=>x>=30&&x<65&&y>=x+8&&y<=x+9?15:view
 assert.equal(crack.kind,'check');
 assert.deepEqual(Array.from(crack.shift),[3/128,-2/128]);
 console.log('Local vision checks passed: unchanged, exposure, shift, mismatch, position and missing photos.');
+// The same high-contrast pit is slightly displaced between the two photos.
+// Its border must not take priority over a narrow, lower-contrast new crack.
+const {lineDetail,samePatch}=vm.runInNewContext(fs.readFileSync('vision.js','utf8')+';({lineDetail,samePatch})');
+const pit=(x,y)=>Math.hypot(x-98,y-88)<4?20:165;
+const oldPit=grid(pit),movedPit=grid((x,y)=>pit(x+2,y-1));
+const candidate={kind:'check',shift:[0,0],box:[87,80,18,18].map(x=>x*100/128)};
+assert.ok(samePatch(oldPit,movedPit,candidate));
+assert.ok(!samePatch(grid(()=>165),movedPit,candidate));
+const chip=movedPit.slice();
+for(let y=81;y<85;y++)for(let x=90;x<94;x++)chip[128*y+x]=35;
+assert.ok(!samePatch(oldPit,chip,candidate));
+const surface=Float32Array.from({length:512*512},(_,i)=>pit((i%512)/4,(i>>9)/4));
+const shifted=Float32Array.from({length:512*512},(_,i)=>pit((i%512)/4+2,(i>>9)/4-1));
+assert.equal(lineDetail(surface,shifted,candidate,512),undefined);
+const fractured=shifted.slice();
+for(let y=80;y<410;y++){
+ const x=Math.round(310-.45*y+4*Math.sin(y/17));
+ fractured[y*512+x]=fractured[y*512+x+1]=95;
+}
+const marker=lineDetail(surface,fractured,candidate,512);
+assert.ok(marker?.line);
+const [left,top,width,height]=marker.box.map(x=>x*512/100);
+const cy=top+height/2;
+assert.ok(Math.abs(left+width/2-(310-.45*cy+4*Math.sin(cy/17)))<4);
+assert.ok(left+width<360);
+assert.equal(lineDetail(fractured,fractured,candidate,512),undefined);
+console.log('Existing pit, new chip, crack localization and unchanged crack passed.');
+
+const saved={1:{visualStatus:'unavailable',marker:[100,200,300,400]}};
+const markerUI=vm.runInNewContext(fs.readFileSync('vision.js','utf8')+';({markerFor,outline})',{analyses:saved,P:{}});
+assert.deepEqual(Array.from(markerUI.markerFor(1).box),[8.5,18.5,23,23]);
+assert.match(markerUI.outline(1),/dashed/);
+saved[1].visualStatus='new';
+assert.match(markerUI.outline(1),/solid/);
+saved[1].marker=[0,50,1000,200];
+assert.deepEqual(Array.from(markerUI.markerFor(1).box),[0,3.5,100,18]);
+saved[1].visualStatus='existing';
+assert.equal(markerUI.outline(1),'display:none');
+saved[1]={visualStatus:'unclear',marker:[50,10,-1,999]};
+assert.equal(markerUI.outline(1),'display:none');

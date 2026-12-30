@@ -62,7 +62,7 @@ function localAdvice(i,n){
  return {label:labels[k],uncertain:scores[k]<.3||k===1,why,question:follow};
 }
 
-// Rule from Dimitar12344: when something is simply gone, the note alone cannot show whether it was taken, broken or removed for service.
+// When something is simply gone, the note alone cannot show whether it was taken, broken or removed for service.
 // It does not apply when the note explains the loss, or when a surface such as paint has worn away.
 function unexplainedLoss(note){
  const n=note||'';

@@ -70,3 +70,7 @@ Run `node perspective-test.cjs` for synthetic geometry checks. Five transforms o
 
 ## Confidence during review
 Walk through and Review show a reason with each confidence level. High requires agreement with a strong text match and no uncertainty flags. Medium indicates limited support, such as one missing photo or a weak text match. Low flags conflicts, uncertain comparisons or missing suggestions. These are rule-based review cues, not measured probabilities. Both checks read the same note and can both be wrong. The manager still chooses the label. No additional AI requests are made.
+
+## Field checks and limitations
+
+See [photo checks](photo-checks.md) for the 15 development pairs, sources, two false alerts caught during verification and three retakes. Aligned views can hide a mark near an edge. Compare the original photos and inspect the item before deciding. The additional visual checks apply to local Ollama. A second pass may add time. For synthetic photo evaluation only, photo-eval.cjs uses @napi-rs/canvas. The walkthrough does not require this package.
