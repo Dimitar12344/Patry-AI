@@ -145,6 +145,11 @@ const seen=v=>(v.observation||'').split('\n').filter(l=>l&&!l.startsWith('Check 
 function hint(i){
  const d=D[i.id],t=combined(i,d),v=analyses[i.id];
  if(t.status==='Worse')return !v?'':`<div class="result"><b>${t.label?'AI suggests: '+t.label:'The AI isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+para(v.question,'Worth asking:')+seen(v))}</div>`;
+ const calm=t.status==='Improved'||t.status==='Same rating',open=t.check&&!d.verified;
+ if(calm&&!d.needsRating&&(v||!t.check)){
+  const title=open?(t.why?'Something new was noted':'Check this rating'):t.status==='Improved'?'Got better, no label needed':'Same as at move-in, no label needed';
+  return `<div class="result ${open?'':'good'}"><b>${title}</b>${para(v?.reason||t.why)}${v?why(seen(v)):''}${open?`<button onclick="verify(${i.id})">Keep the ${mark(d.a)} rating</button>`:''}</div>`
+ }
  return !t.why&&!t.check||d?.needsRating?'':`<p class="notice">${esc(t.why)}</p>${t.check&&!d.verified?`<button onclick="verify(${i.id})">Keep the ${mark(d.a)} rating</button>`:''}`
 }
 function verify(id){stay=id;D[id].verified=true;save();render()}
@@ -218,7 +223,8 @@ function reviewCard(x){
  ${para(reason)}${x.confidence?.level==='Low'&&label?para(x.confidence.reason):''}${why((x.confidence?.level==='Low'&&label?'':para(x.confidence?.reason))+para(x.other?'Second check says '+x.other+'.':'')+para(ask,'Worth asking:'),'More')}</div>`:''}
  <div class="pick"><div class="ask">Your label</div><div class="choices">${labels.map(l=>`<button class="${tint[l]} ${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
  ${d.decision&&d.decision!==label?`<input class="why" maxlength="200" aria-label="Reason for your label" placeholder="Why? Shown in the report (optional)" value="${esc(d.why)}" oninput="setWhy(${id},this.value)">`:''}</div>`;
- else if(check)action=`<div class="line"><p>${d.verified?'Manager checked this and kept the rating.':esc(reason)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
+ else if(check)action=`<div class="line"><p>${d.verified?'Manager checked this and kept the rating.':esc(reason||analyses[id]?.reason)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
+ else if(!report&&analyses[id]?.reason&&status!=='Cannot compare')action=`<div class="ai">${para(analyses[id].reason)}</div>`;
  else if(reason)action=`<div class="line"><p>${esc(reason)}</p></div>`;
  return `<article data-item="${id}" class="edge ${itemState(x)[0]} ${id===current?'cur':''}"><div class="row head"><div><small>${swatch(i.room)}${i.room}</small><h3>${i.name}</h3></div><div class="drop">${i.b&&d?.a?scale(i.b,d.a):''}<span class="tag ${tone(x)}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>
  ${!report&&x.flags?.length?'<p class="tag warn">'+x.flags.join(' · ')+'</p>':''}

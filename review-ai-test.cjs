@@ -36,6 +36,12 @@ async function main(){
  const one=await memo('First note',true);assert.equal(photoCalls,3);
  const two=await memo('Second note',true);assert.equal(photoCalls,0);assert.equal(two.observation,one.observation);assert.equal(two.reason,'Second note');
  await memo('Second note',false);assert.equal(photoCalls,3);
+ // Better or equal ratings get plain feedback, never a label, and a contradiction is flagged.
+ const calm=(id,a,note,fits)=>localAnalysis({id,a,note},'qwen3.5:4b',async(url,o)=>{assert.ok(JSON.parse(o.body).format.required.includes('fits'));return Response.json({done:true,message:{content:JSON.stringify({summary:'A new unit was installed.',fits})}})});
+ let r=await calm(12,5,'New one put in by the landlord','yes');assert.equal(r.label,null);assert.equal(r.reason,'A new unit was installed.');assert.equal(r.conflict,false);
+ r=await calm(12,5,'Door is broken','no');assert.equal(r.label,null);assert.equal(r.conflict,true);
+ r=await calm(8,3,'Light scratches','no');assert.equal(r.conflict,false);
+ assert.match((await localAnalysis({id:12,a:5,note:''},'qwen3.5:4b',async()=>{throw Error('no call needed')})).reason,/repaired or replaced/);
  // A missing part is caught from the descriptions, for parts only.
  assert.match((await look('','Alarm removed, plate remains')).observation,/Check in person · Alarm removed/);
  assert.doesNotMatch((await look('','Alarm removed',2)).observation,/Check in person/);
