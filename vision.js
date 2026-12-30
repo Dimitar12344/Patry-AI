@@ -229,7 +229,35 @@ function interpolate(data,w,height,x,y,channels=1,channel=0){
  const dx=u-i,dy=v-j,k=(j*w+i)*channels+channel,b=k+w*channels;
  return (1-dy)*((1-dx)*data[k]+dx*data[k+channels])+dy*((1-dx)*data[b]+dx*data[b+channels]);
 }
-function perspectiveCheck(before,after,original){
+// For a fixed viewpoint, estimate slowly varying light from overlapping
+// neighbourhoods. A median limits the influence of a small new mark.
+function lightingCheck(before,after,matches){
+ const n=gridSize,side=8,step=n/side;
+ const fixed=matches.filter(([x,y,u,v])=>Math.hypot(x-u,y-v)*n<1.5);
+ if(fixed.length<12||fixed.length<matches.length*.75||
+    new Set(fixed.map(([x,y])=>Math.floor(3*x)+3*Math.floor(3*y))).size<6)return;
+ const field=new Float32Array(side*side);
+ for(let row=0;row<side;row++)for(let col=0;col<side;col++){
+   const x=(col+.5)*step,y=(row+.5)*step,samples=[];
+   for(let j=Math.max(0,y-step);j<Math.min(n,y+step);j+=2)
+     for(let i=Math.max(0,x-step);i<Math.min(n,x+step);i+=2)
+       samples.push(after[j*n+i]-before[j*n+i]);
+   samples.sort((a,b)=>a-b);
+   field[row*side+col]=samples[samples.length>>1];
+ }
+ const corrected=new Float32Array(n*n);
+ let error=0,clipped=0;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+   const k=y*n+x;
+   if(before[k]<5||after[k]<5||before[k]>250||after[k]>250)clipped++;
+   corrected[k]=after[k]-interpolate(field,side,side,(x+.5)/n,(y+.5)/n);
+   error+=Math.min(40,Math.abs(corrected[k]-before[k]));
+ }
+ if(error>10*n*n||clipped>.15*n*n)return;
+ const result=comparePixels(before,corrected);
+ if(result.kind!=='retake')return {...result,lighting:true};
+}
+function perspectiveCheck(before,after,original,allowLighting=true){
  const n=gridSize;
  // Very similar frames do not need a second resampling.
  let initial=0;
@@ -261,7 +289,11 @@ function perspectiveCheck(before,after,original){
    baseline+=Math.min(40,Math.abs(interpolate(before,n,n,x,y)+delta-b[k]));
  }
  // Reject parallax, poor photometric agreement or a negligible gain.
- if(aligned>n*n*10||Math.abs(delta)>65)return retry;
+ if(Math.abs(delta)>65)return retry;
+ if(aligned>n*n*10){
+   if(allowLighting)return lightingCheck(before,after,matches)||retry;
+   return retry;
+ }
  if(aligned>=baseline*.72||baseline-aligned<2*n*n)return original;
  const result=comparePixels(a,b,true);
  if(result.kind==='retake')return result;
@@ -316,6 +348,9 @@ async function alignedPair(before,after,check){
 // Keep context around the strongest difference. Match the overlap on both dates
 // using the same translation as the grid, without drawing on the inspection originals.
 async function detailPair(before,after,check){
+ // A shadow boundary can dominate the crop. Keep the full scene for Lens
+ // so it can compare the same object and see the direction of the light.
+ if(check.lighting)return;
  if(check.plane)return alignedPair(before,after,check);
  if(check.kind!=='check')return;
  const [x,y,w,h]=check.box.map(v=>v/100),[dx,dy]=check.shift;
@@ -337,12 +372,132 @@ async function detailPair(before,after,check){
  }
  return {before:await crop(before,left+dx,top+dy),after:await crop(after,left,top),zone:check.zone};
 }
-async function photoGrid(url){
+// A small change of viewpoint can make a pre-existing pit the strongest
+// residual. Look for a long, narrow new ridge before choosing a detail crop.
+function lineDetail(before,after,check,n){
+ const size=n*n;
+ function ridges(src){
+   const out=new Uint8Array(size);
+   for(let y=6;y<n-6;y++)for(let x=6;x<n-6;x++){
+     const i=y*n+x;
+     // Both flanks must be brighter. A single step edge is not a dark line.
+     const flank=d=>Math.min((src[i-d]+src[i-d-1]+src[i-d+1]+src[i-d-n]+src[i-d+n])/5,
+       (src[i+d]+src[i+d-1]+src[i+d+1]+src[i+d-n]+src[i+d+n])/5);
+     const strength=Math.max(flank(4),flank(4*n),flank(3*n+3),flank(3*n-3))-src[i];
+     if(strength>=28)out[i]=strength;
+   }
+   return out;
+ }
+ const old=ridges(before),now=ridges(after);
+ const [dx,dy]=check.shift||[0,0];
+ // A matching dark feature may be several pixels away after registration.
+ const integral=new Int32Array((n+1)*(n+1)),stride=n+1;
+ for(let y=0;y<n;y++){
+   let sum=0;
+   for(let x=0;x<n;x++){
+     sum+=old[y*n+x]>36?1:0;
+     integral[(y+1)*stride+x+1]=integral[y*stride+x+1]+sum;
+   }
+ }
+ const points=new Uint8Array(size);
+ let count=0;
+ for(let i=0;i<size;i++)if(now[i]){
+   const x=i%n,y=Math.floor(i/n);
+   if(x<12||y<12||x>=n-12||y>=n-12)continue;
+   const [u,v]=check.plane?project(check.plane,(x+.5)/n,(y+.5)/n):[(x+.5)/n+dx,(y+.5)/n+dy];
+   const a=Math.floor(u*n),b=Math.floor(v*n),r=6;
+   if(a<r||b<r||a>=n-r||b>=n-r)continue;
+   const top=(b-r)*stride,bottom=(b+r+1)*stride;
+   const nearby=integral[bottom+a+r+1]-integral[bottom+a-r]-integral[top+a+r+1]+integral[top+a-r];
+   if(nearby<=2){points[i]=1;count++}
+ }
+ if(count>size*.04)return;
+ let best=0,focus;
+ for(let i=0;i<size;i++)if(points[i]){
+   const q=[i];points[i]=0;
+   let x0=n,x1=0,y0=n,y1=0,total=0,sx=0,sy=0;
+   for(let k=0;k<q.length;k++){
+     const j=q[k],x=j%n,y=Math.floor(j/n);
+     x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+     total+=Math.min(90,now[j]);sx+=x;sy+=y;
+     for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){
+       const p=j+a*n+b;
+       if(points[p]){points[p]=0;q.push(p)}
+     }
+   }
+   const span=Math.hypot(x1-x0,y1-y0);
+   if(span<n*.14||q.length<span*.6||q.length>span*5)continue;
+   const mx=sx/q.length,my=sy/q.length;
+   let xx=0,yy=0,xy=0;
+   for(const j of q){
+     const x=j%n-mx,y=Math.floor(j/n)-my;
+     xx+=x*x;yy+=y*y;xy+=x*y;
+   }
+   // Reject round holes, clusters of texture and wide blobs.
+   const anisotropy=Math.hypot(xx-yy,2*xy);
+   if(anisotropy<.85*(xx+yy))continue;
+   // Straight, uniform ridges often follow joints. Leave these to the broad change check.
+   const variance=(xx+yy-anisotropy)/(2*q.length);
+   if(variance<2.25)continue;
+   const score=span*total/q.length;
+   if(score<=best)continue;
+   best=score;
+   // Centre the marker on a real line pixel, even for a curved crack.
+   let distance=Infinity;
+   for(const j of q){
+     const x=j%n,y=Math.floor(j/n),d=Math.hypot(x-mx,y-my);
+     if(d<distance){distance=d;focus=[x,y]}
+   }
+ }
+ if(!focus)return;
+ const [x,y]=focus.map(t=>(t+.5)/n);
+ const zone=['upper left','upper centre','upper right','middle left','centre','middle right','lower left','lower centre','lower right'][3*Math.floor(3*y)+Math.floor(3*x)];
+ const box=[Math.max(0,Math.min(.76,x-.12))*100,Math.max(0,Math.min(.76,y-.12))*100,24,24];
+ return {...check,kind:'check',zone,box,line:true,text:'Check the outlined line against the original photo.'};
+}
+
+// Before highlighting a compact residual, try a nearby shift of the whole
+// patch. A pit present on both dates can move relative to the global fit.
+function samePatch(before,after,check){
+ const n=gridSize;
+ const [l,t,w,h]=check.box.map(v=>Math.round(v*n/100));
+ if(check.plane||Math.max(w,h)>n*.22)return false;
+ const [sx,sy]=check.shift.map(v=>Math.round(v*n));
+ let sum=0,sq=0;
+ for(let y=t;y<t+h;y++)for(let x=l;x<l+w;x++){
+   const v=after[y*n+x];sum+=v;sq+=v*v;
+ }
+ const count=w*h,power=sq-sum*sum/count;
+ if(power<count*100)return false;
+ for(let dy=sy-4;dy<=sy+4;dy++)for(let dx=sx-4;dx<=sx+4;dx++){
+   if(l+dx<0||t+dy<0||l+w+dx>n||t+h+dy>n)continue;
+   let oldSum=0,oldSq=0,dot=0;
+   for(let y=t;y<t+h;y++)for(let x=l;x<l+w;x++){
+     const i=y*n+x,a=before[i+dy*n+dx];
+     oldSum+=a;oldSq+=a*a;dot+=a*after[i];
+   }
+   const oldPower=oldSq-oldSum*oldSum/count;
+   if(oldPower<count*100)continue;
+   const gain=Math.sqrt(power/oldPower);
+   if(gain<.65||gain>1.5)continue;
+   if(dot-sum*oldSum/count<.94*Math.sqrt(power*oldPower))continue;
+   // A good overall match must not hide a small additional chip.
+   let outliers=0;
+   for(let y=t;y<t+h;y++)for(let x=l;x<l+w;x++){
+     const i=y*n+x;
+     const residual=after[i]-sum/count-gain*(before[i+dy*n+dx]-oldSum/count);
+     if(Math.abs(residual)>24)outliers++;
+   }
+   if(outliers<=3)return true;
+ }
+ return false;
+}
+async function photoGrid(url,side=gridSize){
  const img=new Image();img.src=url;await img.decode();
- const canvas=document.createElement('canvas');canvas.width=canvas.height=gridSize;
- const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,gridSize,gridSize);
- const pixels=ctx.getImageData(0,0,gridSize,gridSize).data;
- const values=new Float32Array(gridSize*gridSize);
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=side;
+ const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,side,side);
+ const pixels=ctx.getImageData(0,0,side,side).data;
+ const values=new Float32Array(side*side);
  for(let j=0;j<values.length;j++)values[j]=.299*pixels[j*4]+.587*pixels[j*4+1]+.114*pixels[j*4+2];
  return {values,ratio:img.naturalWidth/img.naturalHeight};
 }
@@ -351,7 +506,13 @@ async function comparePhotos(before,after){
  const aspect=Math.abs(Math.log(a.ratio/b.ratio));
  const retry={kind:'retake',text:'The crops differ. Retake both photos with matching orientation and framing.'};
  if(aspect>.35)return retry;
- return perspectiveCheck(a.values,b.values,aspect>.15?retry:comparePixels(a.values,b.values));
+ const result=perspectiveCheck(a.values,b.values,aspect>.15?retry:comparePixels(a.values,b.values),aspect<.03);
+ if(result.kind!=='check'||result.lighting)return result;
+ // A real new difference stays the main finding. Only when it turns out to be an old detail, look for a thin new line instead.
+ if(!samePatch(a.values,b.values,result))return result;
+ const fine=512,first=await photoGrid(before,fine),last=await photoGrid(after,fine);
+ return lineDetail(first.values,last.values,result,fine)||
+   {kind:'quiet',text:'The same detail appears on both dates. Check the remaining surface.'};
 }
 const localChecks=new Map();
 let comparisonQueue=Promise.resolve();
@@ -385,10 +546,27 @@ function visualCheck(id){
 }
 // One short sentence. The spot itself is outlined on the move-out photo.
 function showDifference(result){
+ if(result.line)return '<p class="notice">The box marks part of a possible new line. Compare both photos at full size.</p>';
  if(result.kind==='retake')return '<p class="notice">'+esc(result.text)+'</p>';
  return '<p class="notice">'+(result.box?'Something looks different in the outlined area.':'No clear change between the photos.')+'</p>';
 }
-function outline(id){
+function markerFor(id){
+ const v=typeof analyses==='undefined'?null:analyses[id];
+ const m=v?.marker;
+ if(['new','unclear','unavailable'].includes(v?.visualStatus)&&Array.isArray(m)&&m.length===4&&
+    m.every(x=>Number.isInteger(x)&&x>=0&&x<=1000)&&m[2]>m[0]&&m[3]>m[1]){
+   // Coordinates refer to the full move-out image, never the aligned crop.
+   const [l,t,r,b]=m.map(x=>x/10),left=Math.max(0,l-1.5),top=Math.max(0,t-1.5);
+   return {box:[left,top,Math.min(100,r+1.5)-left,Math.min(100,b+1.5)-top],dashed:v.visualStatus!=='new'};
+ }
+ // A screening candidate is not a confirmed defect. Remove the marker
+ // when the comparison cannot support it or identifies an old feature.
+ const status=v?.visualStatus;
+ if(['existing','unchanged','unclear','unavailable'].includes(status))return;
  const entry=localChecks.get(id),box=entry?.after===P[id+'a']&&entry.before===P[id+'b']&&entry.result?.box;
- return box?`left:${box[0]}%;top:${box[1]}%;width:${box[2]}%;height:${box[3]}%`:'display:none';
+ if(box)return {box,dashed:false};
+}
+function outline(id){
+ const marker=markerFor(id),box=marker?.box;
+ return box?`border-style:${marker.dashed?'dashed':'solid'};left:${box[0]}%;top:${box[1]}%;width:${box[2]}%;height:${box[3]}%`:'display:none';
 }

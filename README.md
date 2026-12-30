@@ -23,7 +23,7 @@ Lens is our name for Qwen 3.5 4B, which runs on the computer through Ollama. It 
 - When Lens can't tell, the app shows a best guess with low confidence and says what to check. That guess comes from simple rules, not from the model.
 
 ## What doesn't work yet
-- Photo checks can miss damage or flag a shadow. Large changes of angle, blank walls and dark photos often need a retake. We tested them on generated images and a few of our own photos, so we can't give an accuracy for real apartments.
+- Photo checks can miss damage or flag a shadow. Large changes of angle, blank walls and dark photos often need a retake. In our [photo checks](photo-checks.md), 15 pairs with no new damage gave no false alarms in the final version and 3 retake requests, and 4 of 5 real crack pairs were flagged. These were recorded just before a last change to where the outline goes. We used these pairs while building it, so they don't show how accurate it is on new apartments.
 - The model is small and can be wrong. Our tests are small too.
 - Dictation needs Chrome and an internet connection. The AI and the rest of the app work without one.
 - A phone can't run the model itself. It uses the computer on the same Wi-Fi, over a link that is not encrypted.
@@ -108,3 +108,7 @@ Run `node perspective-test.cjs` for synthetic geometry checks. Five transforms o
 
 ## Confidence during review
 Walk through and Review show a reason with each confidence level. High requires either a new change seen in both photos that the note agrees with, or agreement with a strong text match and no uncertainty flags. Medium indicates limited support, such as one missing photo or a weak text match. Low flags conflicts, uncertain comparisons or missing suggestions. These are rule-based review cues, not measured probabilities. Both checks read the same note and can both be wrong. The manager still chooses the label. No additional AI requests are made.
+
+## Field checks and limitations
+
+See [photo checks](photo-checks.md) for the 15 development pairs, sources, two false alerts caught during verification and three retakes. Aligned views can hide a mark near an edge. Compare the original photos and inspect the item before deciding. The additional visual checks apply to local Ollama. A second pass may add time. For synthetic photo evaluation only, photo-eval.cjs uses @napi-rs/canvas. The walkthrough does not require this package.

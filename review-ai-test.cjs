@@ -79,6 +79,13 @@ async function main(){
   assert.match(revise({note:'Tap leaks. Tap is dry.'},{guess:true}),/Revise it/);assert.match(revise({note:'Alarm is gone'},{guess:true}),/maintenance records/);
   assert.match(revise({note:''},{guess:true}),/Add a note/);assert.equal(revise({note:'Tap leaks'},{}),'');
   assert.equal(bestGuess(items[16],'Towel bar is missing'),'Maintenance');assert.equal(bestGuess(items[25],'Small crack, same as at move-in'),'Maintenance');assert.equal(bestGuess(items[16],items[16].sample.note),'Damage');
+  // An outlined mark with an unchanged rating asks for a check instead of saying that no label is needed.
+  const keepD=D[10],keepV=analyses[10];
+  D[10]={a:5,note:''};analyses[10]={label:null,reason:'The rating is the same as at move-in.',observation:'',visualStatus:'unavailable',marker:[400,400,600,600]};
+  assert.equal(combined(items[9],D[10]).check,true);assert.match(hint(items[9]),/Check this rating/);assert.match(hint(items[9]),/possible mark/);assert.doesNotMatch(hint(items[9]),/no label needed/);
+  verify(10);assert.match(hint(items[9]),/no label needed/);
+  D[10]={a:5,note:''};delete analyses[10].marker;assert.match(hint(items[9]),/no label needed/);
+  D[10]=keepD;if(keepV)analyses[10]=keepV;else delete analyses[10];
   const fresh={...pred,visualStatus:'new',uncertain:true};
   assert.equal(level(fresh,'one','two'),'High');
   assert.equal(evidenceConfidence(fresh,{label:null},'Loose hinge','one','two').level,'Medium');

@@ -253,8 +253,8 @@ function hint(i){
  if(t.status==='Worse')return !v?'':`<div class="result"><b>${lens} ${t.label?'suggests: '+t.label:'isn’t sure'}</b>${confidenceBadge(t.confidence)}${revise(d,t)}${why(para(t.why)+(t.guess?'':para(t.confidence?.reason))+para(v.question,'Worth asking:')+seen(v))}</div>`;
  const calm=t.status==='Improved'||t.status==='Same rating',open=t.check&&!d.verified;
  if(calm&&!d.needsRating&&(v||!t.check)){
-  const title=open?(t.why?'Something new was noted':'Check this rating'):t.status==='Improved'?'Got better, no label needed':'Same as at move-in, no label needed';
-  return `<div class="result ${open?'':'good'}"><b>${title}</b>${para(v?.reason||t.why)}${v?why(seen(v)):''}${open?`<button onclick="verify(${i.id})">Keep the ${mark(d.a)} rating</button>`:''}</div>`
+  const title=open?(t.photo?'Check this rating':t.why?'Something new was noted':'Check this rating'):t.status==='Improved'?'Got better, no label needed':'Same as at move-in, no label needed';
+  return `<div class="result ${open?'':'good'}"><b>${title}</b>${para(t.photo&&open?t.why:v?.reason||t.why)}${v?why(seen(v)):''}${open?`<button onclick="verify(${i.id})">Keep the ${mark(d.a)} rating</button>`:''}</div>`
  }
  return !t.why&&!t.check||d?.needsRating?'':`<p class="notice">${esc(t.why)}</p>${t.check&&!d.verified?`<button onclick="verify(${i.id})">Keep the ${mark(d.a)} rating</button>`:''}`
 }

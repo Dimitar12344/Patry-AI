@@ -15,6 +15,8 @@ async function test(){
  for(const legacy of ['qwen3-vl:2b','qwen3-vl:2b-instruct','qwen3-vl:4b']) assert.doesNotThrow(()=>server('',fetch,legacy));
  assert.throws(()=>server('',fetch,'remote-model'));
  let expectedImages=['/9j/AAAA','/9j/BBBB'],verdict='new';
+ let marker=[100,200,300,400];
+ let fixture=false,reviewKind,reviewCount=0;
  let offline=false,truncated=false;
  const send=async(url,args)=>{
   urls.push(url);
@@ -34,12 +36,27 @@ async function test(){
   assert.ok(!args.body.includes('move-out note'));
   if(truncated)return Response.json({done:true,done_reason:'length',message:{content:''}});
   const answer=value=>Response.json({done:true,message:{content:JSON.stringify(value)}});
+  if(body.format.required.includes('box')){
+    assert.deepEqual(images,['/9j/BBBB']);
+    return answer({description:'chip',box:marker});
+  }
   if(body.format.required.includes('condition')){
     assert.equal(images.length,1);
+    if(fixture){
+      assert.match(body.messages[1].content,/dents, cracks/);
+      return answer({condition:'no obvious defect',description:'Intact fixture'});
+    }
     assert.match(body.messages[1].content,/gouges|chips/);
     return answer(images[0]==='/9j/AAAA'
       ?{condition:'no obvious defect',description:'Dark surface'}
       :{condition:'visible defect',description:'Light surface with chip'});
+  }
+  if(body.format.required.includes('evidence')){
+    reviewCount++;
+    assert.deepEqual(images,['/9j/AAAA','/9j/BBBB']);
+    assert.doesNotMatch(body.messages[1].content,/Chip near the edge/);
+    if(body.format.required.includes('verdict'))return answer({verdict:reviewKind,evidence:'Same surface seen from different angles'});
+    return answer({kind:reviewKind,evidence:reviewKind==='transient'?'Rotating blades':'Check the housing'});
   }
   assert.deepEqual(images,expectedImages);
   return answer({comparison:"Edge marks differ",status:verdict,finding:'Chip near the edge'});
@@ -76,6 +93,43 @@ async function test(){
     assert.doesNotMatch(result.observation,/Check in person ·/);
   }
   assert.equal((await inspect({...detail,after:'bad'})).status,400);
+  fixture=true;
+  const fan=(name='Ceiling fan',zone=detail.zone)=>fetch(origin+'/api/analyze',{method:'POST',headers:{origin,'Content-Type':'application/json'},
+    body:JSON.stringify({provider:'ollama',id:8,item:{id:8,name,room:'Bedroom',b:4},
+      dates:{in:'2024-01-01',out:'2025-01-01'},a:4,note:'',before:'data:image/jpeg;base64,/9j/AAAA',after:'data:image/jpeg;base64,/9j/BBBB',comparable:true,detail:{...detail,zone}})});
+  for(const [initial,review,expected] of [['new','transient','unchanged'],['unclear','transient','unchanged'],
+    ['new','unresolved','unclear'],['new','physical','new'],['existing','physical','existing']]){
+    verdict=initial;reviewKind=review;
+    const result=await (await fan()).json();
+    assert.equal(result.visualStatus,expected);
+    assert.equal(result.conflict,expected==='new');
+    assert.equal(result.observation.includes('Check in person ·'),expected==='new');
+  }
+  assert.equal(reviewCount,5);
+  verdict='new';
+  for(const [item,review,expected] of [['Appliance heater','consistent','unchanged'],['Appliance heater','uncertain','unclear'],
+    ['Appliance heater','changed','unclear'],['Washer','transient','unchanged'],['Washer','physical','unclear']]){
+    reviewKind=review;
+    const result=await (await fan(item,'overlap')).json();
+    assert.equal(result.visualStatus,expected);
+    assert.equal(result.conflict,false);
+    assert.match(result.observation,/The aligned view/);
+    assert.doesNotMatch(result.observation,/Check in person ·/);
+  }
+  assert.equal(reviewCount,10);
+  fixture=false;
+  const locate=async()=> (await (await fetch(origin+'/api/analyze',{method:'POST',headers:{origin,'Content-Type':'application/json'},
+    body:JSON.stringify({provider:'ollama',id:8,a:4,note:'',before:'data:image/jpeg;base64,/9j/AAAA',after:'data:image/jpeg;base64,/9j/BBBB',comparable:false,locate:true})})).json());
+  const marked=await locate();
+  assert.deepEqual(marked.marker,marker);
+  assert.equal(marked.visualStatus,'unavailable');
+  assert.equal(marked.conflict,false);
+  assert.equal(marked.label,null);
+  for(marker of [[0,0,1000,1000],[300,20,100,40],[-1,100,200,300],[1,2,3]]){
+    const bad=await locate();
+    assert.equal(bad.marker,undefined);
+    assert.equal(bad.visualStatus,'unavailable');
+  }
   const duplicate=await fetch(origin+'/api/analyze',{method:'POST',headers:{origin,'Content-Type':'application/json'},
     body:JSON.stringify({provider:'ollama',id:8,a:3,note:'',before:'data:image/jpeg;base64,/9j/AAAA',after:'data:image/jpeg;base64,/9j/AAAA',comparable:true})});
   const identical=await duplicate.json();
