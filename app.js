@@ -372,7 +372,7 @@ function itemState(x){
 function floorPlan(all,inReport){
  return `<div class="plan ${rooms.length===7&&rooms.every(r=>planArea[r])?'':'free'}">${rooms.map((r,j)=>{
   const xs=all.filter(x=>x.i.room===r),done=count(group(j));
-  return `<button class="${floor(r)}" style="grid-area:${planArea[r]||'auto'}" onclick="${inReport?`showPart('rooms',${j})`:`go(0,${j})`}"><b>${r}</b><small>${done===xs.length?'All '+xs.length+' checked':done+' of '+xs.length+' checked'}</small><span class="marks">${xs.map(x=>{const [c,t]=itemState(x);return `<i class="${c}" title="${x.i.name}: ${t}"></i>`}).join('')}</span></button>`}).join('')}</div>
+  return `<button class="${floor(r)}" style="grid-area:${planArea[r]||'auto'}" onclick="${inReport?`showPart('rooms',${j})`:`go(0,${j})`}">${roomArt(r)}<b>${r}</b><small>${done===xs.length?'All '+xs.length+' checked':done+' of '+xs.length+' checked'}</small><span class="marks">${xs.map(x=>{const [c,t]=itemState(x);return `<i class="${c}" title="${x.i.name}: ${t}"></i>`}).join('')}</span></button>`}).join('')}</div>
  <p class="legend">${[['p','Not checked'],['s','No change or better'],['q','Needs you'],['wear','Normal wear'],['dmg','Damage'],['mnt','Maintenance'],['x','Can’t compare']].map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</p>`
 }
 function about(){
@@ -430,7 +430,7 @@ function render(){
  const last=room===rooms.length-1,here=group(room);
  // Open the first item that still needs a rating.
  if(!openItems)openItems=[(here.find(i=>!D[i.id]||D[i.id].needsRating)||here[0]).id];
- $('app').innerHTML=`<div class="grid"><div class="rooms" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="roomhead ${floor(rooms[room])}"><h2>${rooms[room]}</h2>${openItems.length>1?'<button class="dictate" onclick="closeAll()">Close all</button>':''}<button class="dictate" onclick="openVoice()">Dictate notes</button></div>
+ $('app').innerHTML=`<div class="grid"><div class="rooms" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="roomhead ${floor(rooms[room])}">${roomArt(rooms[room])}<h2>${rooms[room]}</h2><div class="roomtools">${openItems.length>1?'<button class="dictate" onclick="closeAll()">Close all</button>':''}<button class="dictate" onclick="openVoice()">Dictate notes</button></div></div>
  ${aiState.provider&&!aiState.ready?'<p class="notice">'+esc(aiState.message)+'</p>':''}
  ${group(room).map(editor).join('')}<div class="row steps ${openItems.includes(here.at(-1).id)||!openItems.length?'':'later'}"><button ${room?'':'disabled'} onclick="go(0,${room-1})">Previous</button><button class="primary" onclick="${last?'go(1)':'go(0,'+(room+1)+')'}">${last?'Review changes':'Next: '+rooms[room+1]}</button></div></section>
  ${items.some(i=>i.sample)?`<aside><details class="practice"><summary>Practice mode</summary><p class="muted">Fill untouched items outside this room from the sample Move-out sheet. Your entries stay intact.</p><button class="wide" onclick="example()">Fill other rooms</button><p class="muted">Load illustrative pairs for the countertop, fridge and stove, and dishwasher. Items with photos are skipped.</p><button class="wide" onclick="loadPracticePhotos()">Load kitchen photos</button><details><summary>Photo credits</summary>${practiceCredits()}</details></details></aside>`:''}</div>`;refreshCounts();return
@@ -454,7 +454,7 @@ function render(){
   ${sheet('rooms',`<div class="chips always">${rooms.map((r,j)=>`<button class="${reportRoom===j?'on':''}" onclick="showPart('rooms',${j})">${swatch(r)}${r}</button>`).join('')}</div>
    ${rooms.map((r,j)=>{
     const xs=all.filter(x=>x.i.room===r),plain=xs.filter(x=>!hasPhoto(x)&&(x.status==='Pending'||x.status==='Same rating'&&!x.check)),cards=xs.filter(x=>!plain.includes(x)),k=xs.filter(x=>x.status==='Worse').length;
-    return `<div class="sheetroom ${reportRoom===j?'cur':''}"><div class="roomhead ${floor(r)}"><h2>${r}</h2><small>${k?k+' of '+xs.length+' got worse':'Nothing got worse'}</small></div>${cards.map(reviewCard).join('')}${plain.length?'<div class="panel">'+plain.map(plainRow).join('')+'</div>':''}</div>`}).join('')}${credits}
+    return `<div class="sheetroom ${reportRoom===j?'cur':''}"><div class="roomhead ${floor(r)}">${roomArt(r)}<h2>${r}</h2><small>${k?k+' of '+xs.length+' got worse':'Nothing got worse'}</small></div>${cards.map(reviewCard).join('')}${plain.length?'<div class="panel">'+plain.map(plainRow).join('')+'</div>':''}</div>`}).join('')}${credits}
    <p class="muted">Labels were chosen by the property manager. This report doesn’t decide who pays.</p>`)}</section>`;return
  }
  // Keep the item on screen after a decision, so a reason can still be added.
