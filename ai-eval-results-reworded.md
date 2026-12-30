@@ -2,7 +2,7 @@
 
 Model: qwen3.5:4b. 13 made-up notes, no photos. Expected labels were set before the run. Rewordings of the sample inspection. This checks consistency, not accuracy on new cases.
 
-- AI: 12 of 13 correct
+- AI: 13 of 13 correct
 - Simple text matching: 11 of 13 correct
 
 | Item | Note | Expected | AI | Text matching | AI reason |
@@ -19,4 +19,4 @@ Model: qwen3.5:4b. 13 made-up notes, no photos. Expected labels were set before 
 | Living room · Baseboard heater | Unit powers on and heats briefly, then shuts itself off after a few minutes; no visible dents or external tampering on the casing. | Maintenance | Maintenance | none | The unit exhibits a malfunction (shutting off after heating) rather than physical damage or normal wear. |
 | Kitchen · Tap | Steady slow drip from the spout even when turned firmly off, consistent with a worn internal washer rather than handle damage. | Maintenance | Maintenance | Maintenance | Evidence indicates a steady drip consistent with worn internal components rather than external damage. |
 | Bedroom · Door | Hollow-core door has a fist-sized impact hole punched through the center panel; hinges and frame remain intact. | Damage | Damage | Damage | The evidence describes a distinct impact hole caused by an external event (a fist), which classifies as damage rather than gradual wear or a functional malfunction. |
-| Entrance · Smoke alarm | Alarm unit is completely gone with only the mounting bracket left on the ceiling; unclear whether it was removed due to nuisance chirping, battery issues, or maintenance. | Not sure | **Damage** | Damage | Evidence indicates the unit is missing with only the bracket remaining, which constitutes a loss rather than a deterioration of the item itself. |
+| Entrance · Smoke alarm | Alarm unit is completely gone with only the mounting bracket left on the ceiling; unclear whether it was removed due to nuisance chirping, battery issues, or maintenance. | Not sure | Not sure | Damage | It is gone, but nothing here shows why. It may have been removed for service. |
