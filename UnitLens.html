@@ -1068,6 +1068,11 @@ function evidenceConfidence(v,second,note,before,after){
  if(v.visualStatus==='unclear'||(before&&after&&v.visualStatus==='unavailable'))
    return low('The photos do not establish a reliable comparison. Retake them from the same angle.');
  if(v.visualStatus==='existing')return low('The mark may predate move-out. Check what actually got worse.');
+ // A new mark in both photos is the strongest evidence there is, so it must not count as doubt.
+ if(before&&after&&v.visualStatus==='new'){
+   if(note.trim()&&second.label===v.label)return {level:'High',reason:'The photos show a new change, and the note agrees. Confirm the cause before saving.'};
+   return medium('The photos show a new change. Confirm the cause on site.');
+ }
  if(v.uncertain)return low('The analysis flagged uncertainty. Check the evidence in person.');
  if(before||after){
    if(!before||!after)return medium('Only one date has a photo. Verify the change against the original record.');

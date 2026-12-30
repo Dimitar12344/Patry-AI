@@ -75,6 +75,11 @@ async function main(){
   assert.equal(level({...pred,conflict:true}),'Low');
   assert.equal(level({...pred,uncertain:true}),'Low');
   assert.equal(level({...pred,label:null}),'Low');
+  const fresh={...pred,visualStatus:'new',uncertain:true};
+  assert.equal(level(fresh,'one','two'),'High');
+  assert.equal(evidenceConfidence(fresh,{label:null},'Loose hinge','one','two').level,'Medium');
+  assert.equal(evidenceConfidence(fresh,{label:'Damage'},'Loose hinge','one','two').level,'Low');
+  assert.equal(level({...fresh,label:null},'one','two'),'Low');assert.equal(level({...fresh,conflict:true},'one','two'),'Low');assert.equal(level({...fresh,visualStatus:'unclear'},'one','two'),'Low');
   go(2);assert.doesNotMatch($('app').innerHTML,/High confidence|Low confidence|Medium confidence/);go(1);
   analyses[2].label=null;
   aiState.model='different-model';
