@@ -250,7 +250,7 @@ const seen=v=>(v.observation||'').split('\n').filter(l=>l&&!l.startsWith('Check 
 // The suggestion in one line. Reasons and follow-up questions open on request.
 function hint(i){
  const d=D[i.id],t=combined(i,d),v=analyses[i.id];
- if(t.status==='Worse')return !v?'':`<div class="result"><b>${lens} ${t.label?'suggests: '+t.label:'isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+para(v.question,'Worth asking:')+seen(v))}</div>`;
+ if(t.status==='Worse')return !v?'':`<div class="result"><b>${lens} ${t.label?'suggests: '+t.label:'isn’t sure'}</b>${confidenceBadge(t.confidence)}${revise(d,t.label)}${why(para(t.why)+para(t.confidence?.reason)+para(v.question,'Worth asking:')+seen(v))}</div>`;
  const calm=t.status==='Improved'||t.status==='Same rating',open=t.check&&!d.verified;
  if(calm&&!d.needsRating&&(v||!t.check)){
   const title=open?(t.why?'Something new was noted':'Check this rating'):t.status==='Improved'?'Got better, no label needed':'Same as at move-in, no label needed';
@@ -326,7 +326,7 @@ function reviewCard(x){
  let action='';
  if(status==='Worse')action=report?`<div class="verdict ${tint[d.decision]||''}"><b>Manager label · ${d.decision||'Awaiting review'}</b>${d.why&&d.decision&&d.decision!==label?`<p>${esc(d.why)}</p>`:''}</div>`
  :`${analyses[id]?`<div class="ai"><h4>What ${lens} suggests</h4><b>${label?label:'Not sure'}</b>${confidenceBadge(x.confidence)}
- ${para(reason)}${x.confidence?.level==='Low'&&label?para(x.confidence.reason):''}${why((x.confidence?.level==='Low'&&label?'':para(x.confidence?.reason))+para(x.other?'Second check says '+x.other+'.':'')+para(ask,'Worth asking:'),'More')}</div>`:''}
+ ${revise(d,label)}${para(reason)}${x.confidence?.level==='Low'&&label?para(x.confidence.reason):''}${why((x.confidence?.level==='Low'&&label?'':para(x.confidence?.reason))+para(x.other?'Second check says '+x.other+'.':'')+para(ask,'Worth asking:'),'More')}</div>`:''}
  <div class="pick ${tint[d.decision]||'open'}"><h4>${d.decision?'Your label':'Choose a label'}</h4><div class="choices">${labels.map(l=>`<button class="${tint[l]} ${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
  ${d.decision&&d.decision!==label?`<input class="why" maxlength="200" aria-label="Reason for your label" placeholder="Why? Shown in the report (optional)" value="${esc(d.why)}" oninput="setWhy(${id},this.value)">`:''}</div>`;
  else if(check)action=`<div class="line ${report?'':'pick '+(d.verified?'wear':'open')}">${report?'':`<h4>${d.verified?'Rating confirmed':'Confirm the rating'}</h4>`}<p>${d.verified?'Manager checked this and kept the rating.':esc(reason||analyses[id]?.reason)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;

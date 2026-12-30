@@ -75,6 +75,9 @@ async function main(){
   assert.equal(level({...pred,conflict:true}),'Low');
   assert.equal(level({...pred,uncertain:true}),'Low');
   assert.equal(level({...pred,label:null}),'Low');
+  // No label: say how to fix the note. A missing item gets the records advice instead.
+  assert.match(revise({note:'Tap leaks. Tap is dry.'},null),/Revise it/);
+  assert.equal(revise({note:'Tap leaks'},'Maintenance'),'');assert.equal(revise({note:'Alarm is gone'},null),'');assert.equal(revise({note:''},null),'');
   const fresh={...pred,visualStatus:'new',uncertain:true};
   assert.equal(level(fresh,'one','two'),'High');
   assert.equal(evidenceConfidence(fresh,{label:null},'Loose hinge','one','two').level,'Medium');

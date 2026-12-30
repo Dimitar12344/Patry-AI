@@ -85,6 +85,7 @@ textarea,.why,dialog select{width:100%;padding:11px;font:inherit;color:inherit;b
 .list{overflow-x:hidden}.list .roomrow{padding:0 14px 0 12px;border-left:0;min-height:48px;gap:10px}.roomicon{display:flex;justify-content:center;flex:none;width:42px}.list .roomrow .roomicon{flex:none}.roomicon svg{height:29px;max-width:42px}.roomicon *{animation:none!important}.list .roomrow.here{background:#dfe6f3}.withicon{display:flex;align-items:center;gap:8px}.rooms .roomicon{width:36px}.rooms .roomicon svg{height:24px;max-width:36px}
 @media screen and (min-width:731px){.roomhead{min-height:70px;padding:0 16px;justify-content:flex-start;align-items:center;gap:12px}.roomhead .art{height:56px;bottom:6px}.roomhead .roomtools,.roomhead small{position:relative;left:0;bottom:0}.inbox .roomhead{min-height:64px}.inbox .roomhead .art{height:52px;bottom:5px}.inbox .roomhead h2{font-size:21px}}
 @media(max-width:730px){.roomhead{min-height:92px;padding:9px 11px}.roomhead .roomtools,.roomhead small{left:11px;bottom:9px}.roomhead .art{height:62px}.inbox .roomhead{min-height:80px}.inbox .roomhead h2{font-size:19px}.inbox .roomhead .tag{font-size:13px;padding:3px 7px}.inbox .roomhead .art{height:48px}}
+.revise{margin:8px 0;padding:9px 12px;background:#fff4cf;border-radius:6px;color:#5c4500}
 .lens{color:#dc9f00;font-weight:800;letter-spacing:-.2px}.band .lead .lens{color:var(--q)}.primary .lens{color:#ffd34a}.primary:disabled .lens{color:inherit}
 @media print{.art *{animation:none!important}.roomhead{min-height:0}.roomhead .art{height:34px;bottom:3px;right:150px}.roomhead small{position:static}.where .plan .art{height:42%!important;right:5px;bottom:4px}}
 .inbox .edge{border-left:1px solid var(--line)}.inbox .ai{background:none;border-left:3px solid var(--blue);border-radius:0;padding:2px 0 2px 14px}.inbox .ai .conf.conf{background:none;color:var(--soft);padding:0;font-weight:500}.inbox .ai .conf.low{color:#7d4300}.inbox .compare{height:270px}.split .list{align-self:start;height:auto;min-height:0}@media(max-width:730px){.inbox .top{flex-wrap:wrap;gap:10px}.inbox .top h2{width:100%}.inbox .compare{height:230px}}.inbox .choices button:not(.on):not(:hover){background:#fff;border-color:var(--line);color:var(--ink)}.inbox .top .filter{margin:0}
@@ -1104,6 +1105,8 @@ function checkButton(i){
  const id=i.id,v=analyses[id],hasEvidence=P[id+'a']||D[id]?.note.trim()||D[id]?.a;
  return aiState.ready?`<button class="${v?'again':'wide primary'}" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Checking…':(v?'Check again with ':'Check with ')+lens}</button>${aiState.provider==='openai'&&!v?'<small>Sends this item to OpenAI. Charges may apply.</small>':''}`:''
 }
+// Without a label, tell the manager what to do next. A missing item has its own advice.
+const revise=(d,label)=>!label&&d?.note.trim()&&!unexplainedLoss(d.note)?'<p class="revise"><b>The note may be unclear or may not match the rating.</b> Revise it, then check again.</p>':'';
 const recheck=i=>analyses[i.id]?checkButton(i):'';
 // What the AI saw, in one sentence. The full descriptions open on request.
 function controls(i){
@@ -1878,7 +1881,7 @@ const seen=v=>(v.observation||'').split('\n').filter(l=>l&&!l.startsWith('Check 
 // The suggestion in one line. Reasons and follow-up questions open on request.
 function hint(i){
  const d=D[i.id],t=combined(i,d),v=analyses[i.id];
- if(t.status==='Worse')return !v?'':`<div class="result"><b>${lens} ${t.label?'suggests: '+t.label:'isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+para(v.question,'Worth asking:')+seen(v))}</div>`;
+ if(t.status==='Worse')return !v?'':`<div class="result"><b>${lens} ${t.label?'suggests: '+t.label:'isn’t sure'}</b>${confidenceBadge(t.confidence)}${revise(d,t.label)}${why(para(t.why)+para(t.confidence?.reason)+para(v.question,'Worth asking:')+seen(v))}</div>`;
  const calm=t.status==='Improved'||t.status==='Same rating',open=t.check&&!d.verified;
  if(calm&&!d.needsRating&&(v||!t.check)){
   const title=open?(t.why?'Something new was noted':'Check this rating'):t.status==='Improved'?'Got better, no label needed':'Same as at move-in, no label needed';
@@ -1954,7 +1957,7 @@ function reviewCard(x){
  let action='';
  if(status==='Worse')action=report?`<div class="verdict ${tint[d.decision]||''}"><b>Manager label · ${d.decision||'Awaiting review'}</b>${d.why&&d.decision&&d.decision!==label?`<p>${esc(d.why)}</p>`:''}</div>`
  :`${analyses[id]?`<div class="ai"><h4>What ${lens} suggests</h4><b>${label?label:'Not sure'}</b>${confidenceBadge(x.confidence)}
- ${para(reason)}${x.confidence?.level==='Low'&&label?para(x.confidence.reason):''}${why((x.confidence?.level==='Low'&&label?'':para(x.confidence?.reason))+para(x.other?'Second check says '+x.other+'.':'')+para(ask,'Worth asking:'),'More')}</div>`:''}
+ ${revise(d,label)}${para(reason)}${x.confidence?.level==='Low'&&label?para(x.confidence.reason):''}${why((x.confidence?.level==='Low'&&label?'':para(x.confidence?.reason))+para(x.other?'Second check says '+x.other+'.':'')+para(ask,'Worth asking:'),'More')}</div>`:''}
  <div class="pick ${tint[d.decision]||'open'}"><h4>${d.decision?'Your label':'Choose a label'}</h4><div class="choices">${labels.map(l=>`<button class="${tint[l]} ${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
  ${d.decision&&d.decision!==label?`<input class="why" maxlength="200" aria-label="Reason for your label" placeholder="Why? Shown in the report (optional)" value="${esc(d.why)}" oninput="setWhy(${id},this.value)">`:''}</div>`;
  else if(check)action=`<div class="line ${report?'':'pick '+(d.verified?'wear':'open')}">${report?'':`<h4>${d.verified?'Rating confirmed':'Confirm the rating'}</h4>`}<p>${d.verified?'Manager checked this and kept the rating.':esc(reason||analyses[id]?.reason)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;

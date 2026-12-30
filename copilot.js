@@ -56,6 +56,8 @@ function checkButton(i){
  const id=i.id,v=analyses[id],hasEvidence=P[id+'a']||D[id]?.note.trim()||D[id]?.a;
  return aiState.ready?`<button class="${v?'again':'wide primary'}" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Checking…':(v?'Check again with ':'Check with ')+lens}</button>${aiState.provider==='openai'&&!v?'<small>Sends this item to OpenAI. Charges may apply.</small>':''}`:''
 }
+// Without a label, tell the manager what to do next. A missing item has its own advice.
+const revise=(d,label)=>!label&&d?.note.trim()&&!unexplainedLoss(d.note)?'<p class="revise"><b>The note may be unclear or may not match the rating.</b> Revise it, then check again.</p>':'';
 const recheck=i=>analyses[i.id]?checkButton(i):'';
 // What the AI saw, in one sentence. The full descriptions open on request.
 function controls(i){
