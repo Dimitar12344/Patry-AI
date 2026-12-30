@@ -1,3 +1,4 @@
+// Everyday names for the sample items, in order. Items from another apartment use their own names.
 const spokenNames=[
  'door and lock|front door|door|lock','walls?','smoke (?:alarm|detector)|alarm',
  'laminate(?: flooring)?|flooring|floor','walls?','window and blinds|window|blinds?|slats?',
@@ -26,7 +27,7 @@ function splitInspection(text,allowed){
  for(const i of allowed){
    const name=i.name.replace(/[^a-z0-9 ]/gi,' ').trim().split(/\s+/).join('\\W+');
    if(!name)continue;
-   const re=new RegExp('\\b(?:'+(spokenNames[i.id-1]||name)+')\\b','gi');
+   const re=new RegExp('\\b(?:'+(sampleItems.some(x=>sameItem(x,i))&&spokenNames[i.id-1]||name)+')\\b','gi');
    for(const m of text.matchAll(re))mentions.push({pos:m.index,i});
  }
  mentions.sort((a,b)=>a.pos-b.pos);

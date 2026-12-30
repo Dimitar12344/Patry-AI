@@ -448,14 +448,13 @@ function render(){
   <div class="tabs" id="tabs" role="tablist">${tab('summary','Summary')}${tab('repairs','Repairs ('+jobs+')')}${tab('rooms','Room by room')}</div>
   ${sheet('summary',`<div class="summary"><p class="big">${headline}</p>
    <div class="tally">${labels.map(l=>`<span class="${tint[l]}"><b>${labelled(l)}</b> ${l}</span>`).join('')}</div>
-   ${missing.length?`<p class="tag warn">Before this is final: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}${home().locked?`<p class="muted">Move-in record locked on ${lockedDay(home().locked)}.</p>`:''}</div>
+   ${missing.length?`<p class="tag warn">Before this is final: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}<p class="muted">Labels were chosen by the property manager. This report doesn’t decide who pays.${home().locked?` Move-in record locked on ${lockedDay(home().locked)}.`:''}</p></div>
    <div class="where"><h3>Where the changes are</h3>${floorPlan(all,true)}</div>`)}
   ${sheet('repairs',workList(all,true)||'<p class="muted">No repairs or safety issues.</p>')}
   ${sheet('rooms',`<div class="chips always">${rooms.map((r,j)=>`<button class="${reportRoom===j?'on':''}" onclick="showPart('rooms',${j})">${swatch(r)}${r}</button>`).join('')}</div>
    ${rooms.map((r,j)=>{
     const xs=all.filter(x=>x.i.room===r),plain=xs.filter(x=>!hasPhoto(x)&&(x.status==='Pending'||x.status==='Same rating'&&!x.check)),cards=xs.filter(x=>!plain.includes(x)),k=xs.filter(x=>x.status==='Worse').length;
-    return `<div class="sheetroom ${reportRoom===j?'cur':''}"><div class="roomhead ${floor(r)}">${roomArt(r)}<h2>${r}</h2><small>${k?k+' of '+xs.length+' got worse':'Nothing got worse'}</small></div>${cards.map(reviewCard).join('')}${plain.length?'<div class="panel">'+plain.map(plainRow).join('')+'</div>':''}</div>`}).join('')}${credits}
-   <p class="muted">Labels were chosen by the property manager. This report doesn’t decide who pays.</p>`)}</section>`;return
+    return `<div class="sheetroom ${reportRoom===j?'cur':''}"><div class="roomhead ${floor(r)}">${roomArt(r)}<h2>${r}</h2><small>${k?k+' of '+xs.length+' got worse':'Nothing got worse'}</small></div>${cards.map(reviewCard).join('')}${plain.length?'<div class="panel">'+plain.map(plainRow).join('')+'</div>':''}</div>`}).join('')}${credits}`)}</section>`;return
  }
  // Keep the item on screen after a decision, so a reason can still be added.
  const shown=all.map(x=>flagged.find(f=>f.i.id===x.i.id)||x).filter(x=>only?x.i.id===stay||x.flags:x.status!=='Pending');

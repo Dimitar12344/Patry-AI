@@ -317,6 +317,7 @@ function server(key=process.env.OPENAI_API_KEY,send=fetch,local=process.env.UNIT
      return reply(200,validate(await response.json(),data));
    }catch(error){
      if(local && error.message==='incomplete')return reply(502,{error:'Ollama stopped before completing the assessment. Check the model selection and retry.'});
+     if(local && error.message==='fetch failed')return reply(502,{error:'Ollama isn’t running. Open it, then check again. You can still choose labels yourself.'});
      if(local && error.message==='ollama')return reply(502,{error:'Check Ollama and the installed local model.'});
      return reply(502,{error:'No usable model response. Check connectivity and retry.'});
    }
