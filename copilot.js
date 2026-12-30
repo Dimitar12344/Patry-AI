@@ -76,7 +76,7 @@ function controls(i){
  const context=v.marker&&['unclear','unavailable'].includes(v.visualStatus)?
    'The dashed box shows a possible issue in the move-out photo. Retake from the original angle to compare.':check||(comparison?.kind==='retake'?comparison.text:
    comparison?.lighting?'Lighting varies. Lens compared both full photos.':
-   comparison?.plane?'Perspective aligned. Check edges outside the shared area.':'');
+   comparison?.plane?'Perspective aligned. Check edges outside the shared area.':'')||(v.visualStatus==='new'&&comparison&&!markerFor(id)?'Lens couldn’t mark the exact spot. Compare both photos.':'');
  return `${main?`<p class="found"><b>${lens} saw:</b> ${esc(main)}</p>`:''}${context?`<p class="notice">${esc(context)}</p>` :''}${lines.length>1&&assess(i,D[id]).status!=='Worse'?why(seen(v),'More'):''}${error}`
 }
 async function analyze(id){

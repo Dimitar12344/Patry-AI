@@ -59,3 +59,8 @@ saved[1].visualStatus='existing';
 assert.equal(markerUI.outline(1),'display:none');
 saved[1]={visualStatus:'unclear',marker:[50,10,-1,999]};
 assert.equal(markerUI.outline(1),'display:none');
+
+// A thin-line hint is outlined only when Lens reports something new.
+const hinted=vm.runInNewContext(fs.readFileSync('vision.js','utf8')+";localChecks.set(1,{before:'b',after:'a',result:{kind:'quiet',hint:[10,20,24,24]}});({markerFor,saved:analyses})",{analyses:{},P:{'1b':'b','1a':'a'}});
+assert.equal(hinted.markerFor(1),undefined);
+for(const [status,shown] of [['new',true],['existing',false],['unchanged',false],['unclear',false]]){hinted.saved[1]={visualStatus:status};assert.equal(!!hinted.markerFor(1),shown,status)}

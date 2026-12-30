@@ -507,11 +507,16 @@ async function comparePhotos(before,after){
  const retry={kind:'retake',text:'The crops differ. Retake both photos with matching orientation and framing.'};
  if(aspect>.35)return retry;
  const result=perspectiveCheck(a.values,b.values,aspect>.15?retry:comparePixels(a.values,b.values),aspect<.03);
- if(result.kind!=='check'||result.lighting)return result;
+ if(result.kind==='retake'||result.lighting)return result;
+ const thinLine=async()=>{
+   const fine=512,first=await photoGrid(before,fine),last=await photoGrid(after,fine);
+   return lineDetail(first.values,last.values,result,fine);
+ };
+ // Long cracks can be too thin for the main check. Keep the spot, and outline it only if Lens also reports something new.
+ if(result.kind!=='check'){const line=await thinLine();return line?{...result,hint:line.box}:result}
  // A real new difference stays the main finding. Only when it turns out to be an old detail, look for a thin new line instead.
  if(!samePatch(a.values,b.values,result))return result;
- const fine=512,first=await photoGrid(before,fine),last=await photoGrid(after,fine);
- return lineDetail(first.values,last.values,result,fine)||
+ return await thinLine()||
    {kind:'quiet',text:'The same detail appears on both dates. Check the remaining surface.'};
 }
 const localChecks=new Map();
@@ -563,7 +568,7 @@ function markerFor(id){
  // when the comparison cannot support it or identifies an old feature.
  const status=v?.visualStatus;
  if(['existing','unchanged','unclear','unavailable'].includes(status))return;
- const entry=localChecks.get(id),box=entry?.after===P[id+'a']&&entry.before===P[id+'b']&&entry.result?.box;
+ const entry=localChecks.get(id),found=entry?.after===P[id+'a']&&entry.before===P[id+'b']&&entry.result,box=found&&(found.box||status==='new'&&found.hint);
  if(box)return {box,dashed:false};
 }
 function outline(id){

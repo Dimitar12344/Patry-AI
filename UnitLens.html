@@ -1169,11 +1169,16 @@ async function comparePhotos(before,after){
  const retry={kind:'retake',text:'The crops differ. Retake both photos with matching orientation and framing.'};
  if(aspect>.35)return retry;
  const result=perspectiveCheck(a.values,b.values,aspect>.15?retry:comparePixels(a.values,b.values),aspect<.03);
- if(result.kind!=='check'||result.lighting)return result;
+ if(result.kind==='retake'||result.lighting)return result;
+ const thinLine=async()=>{
+   const fine=512,first=await photoGrid(before,fine),last=await photoGrid(after,fine);
+   return lineDetail(first.values,last.values,result,fine);
+ };
+ // Long cracks can be too thin for the main check. Keep the spot, and outline it only if Lens also reports something new.
+ if(result.kind!=='check'){const line=await thinLine();return line?{...result,hint:line.box}:result}
  // A real new difference stays the main finding. Only when it turns out to be an old detail, look for a thin new line instead.
  if(!samePatch(a.values,b.values,result))return result;
- const fine=512,first=await photoGrid(before,fine),last=await photoGrid(after,fine);
- return lineDetail(first.values,last.values,result,fine)||
+ return await thinLine()||
    {kind:'quiet',text:'The same detail appears on both dates. Check the remaining surface.'};
 }
 const localChecks=new Map();
@@ -1225,7 +1230,7 @@ function markerFor(id){
  // when the comparison cannot support it or identifies an old feature.
  const status=v?.visualStatus;
  if(['existing','unchanged','unclear','unavailable'].includes(status))return;
- const entry=localChecks.get(id),box=entry?.after===P[id+'a']&&entry.before===P[id+'b']&&entry.result?.box;
+ const entry=localChecks.get(id),found=entry?.after===P[id+'a']&&entry.before===P[id+'b']&&entry.result,box=found&&(found.box||status==='new'&&found.hint);
  if(box)return {box,dashed:false};
 }
 function outline(id){
@@ -1312,7 +1317,7 @@ function controls(i){
  const context=v.marker&&['unclear','unavailable'].includes(v.visualStatus)?
    'The dashed box shows a possible issue in the move-out photo. Retake from the original angle to compare.':check||(comparison?.kind==='retake'?comparison.text:
    comparison?.lighting?'Lighting varies. Lens compared both full photos.':
-   comparison?.plane?'Perspective aligned. Check edges outside the shared area.':'');
+   comparison?.plane?'Perspective aligned. Check edges outside the shared area.':'')||(v.visualStatus==='new'&&comparison&&!markerFor(id)?'Lens couldn’t mark the exact spot. Compare both photos.':'');
  return `${main?`<p class="found"><b>${lens} saw:</b> ${esc(main)}</p>`:''}${context?`<p class="notice">${esc(context)}</p>` :''}${lines.length>1&&assess(i,D[id]).status!=='Worse'?why(seen(v),'More'):''}${error}`
 }
 async function analyze(id){
