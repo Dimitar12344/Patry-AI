@@ -6,7 +6,7 @@
  {"id": 21, "a": 2, "note": "Rod bent in the middle and one bracket ripped out of the wall.", "expected": "Damage", "type": "Damage"},
  {"id": 10, "a": 3, "note": "Glass shelf inside the fridge snapped in two.", "expected": "Damage", "type": "Damage"},
  {"id": 24, "a": 3, "note": "Dryer runs a full cycle but the clothes come out damp.", "expected": "Maintenance", "type": "Maintenance"},
- {"id": 23, "a": 3, "note": "Latch is jammed, so the window will not lock.", "expected": "Maintenance", "type": "Maintenance"},
+ {"id": 7, "a": 2, "note": "Gives no heat at all, and the thermostat shows an error code.", "expected": "Maintenance", "type": "Maintenance"},
  {"id": 13, "a": 2, "note": "Edge is lifting because the building's water pipe under the floor is leaking.", "expected": "Maintenance", "type": "Maintenance"},
  {"id": 26, "a": 3, "note": "Small crack by the door, same as at move-in. Nothing new.", "expected": "Not sure", "type": "Pre-existing"},
  {"id": 8, "a": 2, "note": "Light scratches that were already recorded at move-in, no other change.", "expected": "Not sure", "type": "Pre-existing"},
