@@ -50,32 +50,19 @@ async function main(){
  (async()=>{
   assert.match(analysisSummary(),/No lower ratings/);
   for(const i of items)D[i.id]={...i.sample};
-  go(1);assert.ok(!$('app').innerHTML.includes('AI suggests'));
+  go(1);assert.ok(!$('app').innerHTML.includes(' suggests</h4>'));
   aiState.ready=true;aiState.model='test-ai';aiState.provider='ollama';render();
-  assert.ok($('app').innerHTML.includes('Get AI labels for 18 changed items'));
+  assert.ok($('app').innerHTML.includes('Get '+lens+' labels for 18 changed items'));
   await analyzeAll();
   assert.equal(waiting().length,0);assert.equal(Object.keys(analyses).length,18);
   assert.equal(summary().pending.length,18);
   assert.equal(combined(items[3],D[4]).other,null);
   assert.equal(combined(items[1],D[2]).other,'Normal wear');assert.equal(combined(items[1],D[2]).uncertain,true);
   assert.ok($('app').innerHTML.includes('Second check says Normal wear'));
-  assert.ok(!$('app').innerHTML.includes('test-ai'));go(3);assert.ok($('app').innerHTML.includes('AI labels by test-ai'));go(1);
-  // The stub returns Damage for everything. Hold the unexplained absence, but keep explicit breakage.
-  assert.equal(combined(items[2],D[3]).label,null);
-  assert.equal(combined(items[8],D[9]).label,'Damage');
+  assert.ok(!$('app').innerHTML.includes('test-ai'));go(3);assert.ok($('app').innerHTML.includes('It uses test-ai'));go(1);
+  // The stub answers Damage every time, but the missing alarm has no known cause.
+  assert.equal(combined(items[2],D[3]).label,null);assert.equal(combined(items[8],D[9]).label,'Damage');
   assert.match(analyzePanel(),/17 of 18/);
-  answerFollow(3,'loss');
-  assert.equal(analyses[3],undefined);
-  await analyze(3);
-  assert.match(analyzePanel(),/18 of 18/);
-  assert.equal(D[3].decision,undefined);
-  go(2);
-  assert.match($('app').innerHTML,/Generate AI draft/);
-  const draft={isConnected:true,nextElementSibling:{}};
-  await draftBrief(draft);
-  assert.match(draft.nextElementSibling.innerHTML,/Summary ready/);
-  assert.doesNotMatch(draft.nextElementSibling.innerHTML,/<script>/);
-  go(1);
   assert.match(hint(items[1]),/Low confidence/);
   assert.match($('app').innerHTML,/Low confidence/);
   const pred={label:'Maintenance',uncertain:false},same={...pred};
@@ -91,15 +78,20 @@ async function main(){
   go(2);assert.doesNotMatch($('app').innerHTML,/High confidence|Low confidence|Medium confidence/);go(1);
   analyses[2].label=null;
   aiState.model='different-model';
-  assert.match(analyzePanel(),/17 of 18/);
-  assert.match(analyzePanel(),/No clear suggestion for 1/);
+  assert.match(analyzePanel(),/16 of 18/);
+  assert.match(analyzePanel(),/No clear suggestion for 2/);
   assert.doesNotMatch(analyzePanel(),/different-model/);
   update(2,{a:4,note:'Edited after the run'});
   assert.equal(analyses[2],undefined);
-  assert.match(analyzePanel(),/Get AI labels for 1 changed item/);
+  assert.match(analyzePanel(),/labels for 1 changed item/);
  })()`,{assert,document:{getElementById:id=>el[id]??={}},window:{scrollTo(){}},localStorage:{getItem(){},setItem(){}},
-  fetch:async url=>({ok:true,json:async()=>url==='/api/brief'?{summary:'Summary ready <script>',repairs:'Check alarm'}:({...answer,model:'test-ai',observation:'',uncertain:false,conflict:false})})});
+  fetch:async()=>({ok:true,json:async()=>({...answer,model:'test-ai',observation:'',uncertain:false,conflict:false})})});
  assert.ok(report([{item:'x',note:'a|b',expected:'Damage',ai:'Damage',backup:'none',reason:'r'}]).includes('AI: 1 of 1'));
+ // Something that is simply gone gets no label, unless the note explains it.
+ const gone=note=>localAnalysis({id:3,a:1,note},'qwen3.5:4b',async(u,o)=>Response.json({done:true,message:{content:JSON.stringify({label:'Damage',reason:'Loss',question:'q'})}}));
+ const lost=await gone('Alarm is gone, only the bracket is left');assert.equal(lost.label,null);assert.match(lost.reason,/nothing here shows why/);assert.match(lost.question,/maintenance records/);
+ assert.equal((await gone('Alarm smashed, only the bracket is left')).label,'Damage');
+ assert.equal((await gone('Alarm was removed by building staff for replacement')).label,'Damage');
  assert.equal(cases.length,12);
  console.log('Batch labels, second check, retry and accuracy report passed with a simulated model.');
 }

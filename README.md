@@ -54,7 +54,7 @@ The quickest way is to add a row to the Move-in tab and load the file again. To 
 Add an object with a unique positive integer id, room, name, age, move-in rating b (1–5 or null) and move-in note bn to the items array in data.js. The optional sample object contains a and note for practice mode only. Use plain text names. Run node build.cjs and restart the server so both use the new list. New items use their full name for voice matching. Run node item-test.cjs to exercise a temporary 27th item without modifying the provided apartment.
 
 ## Local photo comparison
-Add a move-in and move-out photo to the same item. The browser compares the pair immediately, even before a rating or note is entered. Use a similar viewpoint, distance and light. A yellow outline flags one possible change for inspection. No image leaves the browser for this check. Only the separate Check with AI button can send photos to the configured OpenAI API.
+Add a move-in and move-out photo to the same item. The browser compares the pair immediately, even before a rating or note is entered. Use a similar viewpoint, distance and light. A yellow outline flags one possible change for inspection. No image leaves the browser for this check. Only the separate Check with Lens button can send photos to the configured OpenAI API.
 
 The local algorithm compares brightness patterns, compensates for small camera shifts and screens for mismatched views. It cannot identify the object, determine damage, or rule out defects. Shadows, reflections and camera motion can cause false alarms. Check the edges, fine details and low-contrast areas manually. A fresh photo is recommended for mismatched views. The original images remain unmarked in the report. Run node vision-test.cjs to check synthetic controls. The standalone build embeds the practice photos and their credits.
 
@@ -62,7 +62,7 @@ The local algorithm compares brightness patterns, compensates for small camera s
 Qwen inspects each date separately using an item checklist before seeing notes or scores. When the views match, it compares aligned close-ups around the strongest local difference, the shared area of a perspective-aligned pair, or the full views when no crop is available. The browser prepares close-ups only for Ollama and keeps the original evidence intact. The close-up covers one region and can miss damage elsewhere. Check the entire item before accepting a suggestion. See the [photo evaluation and limitations](photo-eval-results.md).
 
 ## Comparing different camera angles
-Photograph the same flat surface with several distinct details spread across both frames. Keep as much of the area in view as possible. UnitLens automatically estimates a perspective transform from matching patches, checks that it improves the match and compares only the overlapping rectangle. When the comparison says “Perspective aligned”, the yellow outline uses the original move-out coordinates. Check anything outside the overlap in person. After Check with AI, local Qwen still inspects both originals separately before comparing the temporary matched views.
+Photograph the same flat surface with several distinct details spread across both frames. Keep as much of the area in view as possible. UnitLens automatically estimates a perspective transform from matching patches, checks that it improves the match and compares only the overlapping rectangle. When the comparison says “Perspective aligned”, the yellow outline uses the original move-out coordinates. Check anything outside the overlap in person. After Check with Lens, local Qwen still inspects both originals separately before comparing the temporary matched views.
 
 Large rotations, changes in depth, blank walls, repeating patterns and blocked views can defeat alignment. Follow the retake prompt if it appears. This is a screening aid. A missing outline does not establish that a surface is undamaged.
 
@@ -70,11 +70,3 @@ Run `node perspective-test.cjs` for synthetic geometry checks. Five transforms o
 
 ## Confidence during review
 Walk through and Review show a reason with each confidence level. High requires agreement with a strong text match and no uncertainty flags. Medium indicates limited support, such as one missing photo or a weak text match. Low flags conflicts, uncertain comparisons or missing suggestions. These are rule-based review cues, not measured probabilities. Both checks read the same note and can both be wrong. The manager still chooses the label. No additional AI requests are made.
-
-## Follow-up questions and AI drafts
-
-On Walk through or Review, a lower rating opens a question with an optional answer list. Pick only what you can confirm. Changing the answer clears the AI result and keeps the manager label. Select **Check with AI** to reassess it. Changing the note or rating clears the answer. Answers are saved with the item and shared with a linked phone. An unexplained absence, an unknown cause or a confirmed pre-existing condition holds back the suggestion. The manager still reviews the item and any unsafe rating.
-
-With AI connected, open **Report → Summary → What needs attention after this inspection?** and choose **Generate AI draft**. The selected provider receives counts and up to five priority tasks with room, item, action and up to 240 characters of each task note. No photos are included in this request. The draft is temporary, is excluded from printing, and never changes the repair list. Verify all AI wording against the inspection.
-
-Run `node follow-test.cjs` for simulated local and OpenAI checks, then `node review-ai-test.cjs` for batch and review checks.

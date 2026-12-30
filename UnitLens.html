@@ -58,7 +58,7 @@ textarea,.why,dialog select{width:100%;padding:11px;font:inherit;color:inherit;b
 
 .item{padding:0;scroll-margin-top:76px}.itemhead{display:flex;align-items:center;gap:12px;padding:15px 18px;cursor:pointer}.itemhead:hover{background:#f3f6fb}.fold{flex:1;text-align:left;border:0;background:none;padding:0;font-size:18px;font-weight:700;border-radius:3px}.fold:before{content:"";display:inline-block;width:8px;height:8px;border:solid var(--soft);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);margin:0 13px 2px 2px}.open .fold:before{transform:rotate(45deg);margin-bottom:4px}.itembody{padding:2px 18px 18px}.item:not(.open) .itembody{display:none}.item:not(.open){margin-bottom:8px}.item.open{box-shadow:0 6px 22px #1b233324}
 .empty{background:var(--paper);border-radius:8px;padding:44px 28px;text-align:center;max-width:560px;margin:20px auto}.empty p{margin:12px auto 20px;max-width:420px}.more{font-weight:600}.more .link{padding:0;font-size:16px;color:var(--blue)}
-.review.inbox{max-width:none}.inbox .summary{margin-bottom:12px}.filter{flex-wrap:wrap;margin-bottom:16px}.split{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start}.listbutton{display:none}.list{display:block;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:0 0 6px}.list button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;border-left:4px solid transparent;border-radius:0;background:none;padding:9px 14px 9px 12px;align-self:auto;color:var(--ink);line-height:1.2;font-size:15px;font-weight:500}.list button:hover{background:#eef2f8;color:var(--ink)}.list button.on{background:var(--blue-t);border-left-color:var(--blue);color:var(--ink);font-weight:650}.list span{flex:1}.list small{font-size:13px;font-weight:500;color:var(--soft);white-space:nowrap}.list i{width:8px;height:8px;border-radius:50%;flex:none}.list i.todo{background:var(--blue)}.list .roomrow{padding:12px 14px 12px 12px;font-size:16px}.list .roomrow b{flex:1;font-weight:650}.list .roomrow:not(:first-child){border-top:1px solid var(--line)}.list button:not(.roomrow)+.roomrow{margin-top:6px}
+.review.inbox{max-width:none}.inbox .summary{margin-bottom:12px}.filter{flex-wrap:wrap;margin-bottom:16px}.split{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start}.listbutton{display:none}.list{display:block;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:0 0 6px}.list button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;border-left:4px solid transparent;border-radius:0;padding:9px 14px 9px 12px;align-self:auto;color:var(--ink);line-height:1.2;font-size:15px;font-weight:500}.list button{background:none}.list button:not(.here):hover{background:#eef2f8;color:var(--ink)}.list button.on{background:var(--blue-t);border-left-color:var(--blue);color:var(--ink);font-weight:650}.list span{flex:1}.list small{font-size:13px;font-weight:500;color:var(--soft);white-space:nowrap}.list i{width:8px;height:8px;border-radius:50%;flex:none}.list i.todo{background:var(--blue)}.list .roomrow{padding:12px 14px 12px 12px;font-size:16px}.list .roomrow b{flex:1;font-weight:650}.list .roomrow:not(:first-child){border-top:1px solid var(--line)}.list button:not(.roomrow)+.roomrow{margin-top:6px}
 [hidden]{display:none!important}#record{scroll-margin-top:76px}.recordbar .link{margin:0;align-self:center}.recordbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px}.recordbox label{display:block;font-weight:650;margin:12px 0 4px}.recordbox input{width:100%;padding:11px;border:1px solid #aab3c3;border-radius:6px;font:inherit;background:#fff;color:var(--ink)}.recordbox .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.recordbox .flex{margin-top:18px}.plan.free{grid-template:none;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));grid-auto-rows:minmax(96px,auto)}.plan.free button{grid-area:auto!important}
 .n1{--c:#c0342b;--t:#fff}.n2{--c:#ee8434;--t:var(--ink)}.n3{--c:#f6c927;--t:var(--ink)}.n4{--c:#8fce86;--t:var(--ink)}.n5{--c:#237a4b;--t:#fff}
 .scale .f,.scale .gain{background:var(--c)}.scale .lost{background:repeating-linear-gradient(45deg,#8d96a8 0 2px,#fff 2px 4px)}
@@ -67,6 +67,26 @@ textarea,.why,dialog select{width:100%;padding:11px;font:inherit;color:inherit;b
 .rating .on.r1{background:#c0342b;border-color:#c0342b;color:#fff}.rating .on.r2{background:#ee8434;border-color:#ee8434;color:var(--ink)}.rating .on.r3{background:#f6c927;border-color:#d6a800;color:var(--ink)}.rating .on.r4{background:#8fce86;border-color:#5fa655;color:var(--ink)}.rating .on.r5{background:#237a4b;border-color:#237a4b;color:#fff}
 .item.rate1{border-left-color:#c0342b}.item.rate2{border-left-color:#ee8434}.item.rate3{border-left-color:#f6c927}.item.rate4{border-left-color:#8fce86}.item.rate5{border-left-color:#237a4b}
 .sw.f-ent{background:#66748c}.sw.f-lau{background:#f3ab95}.sw.f-bal{background:#74ad60}
+.art{position:absolute;right:12px;bottom:8px;height:min(56%,112px);max-width:calc(100% - 24px);aspect-ratio:var(--w);pointer-events:none;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff)}
+.plan button>:not(.art){position:relative;z-index:1}.plan button .marks{margin-top:4px}.plan button[style*="bal"] .art{height:82%;bottom:7px}.plan button[style*="lau"] .art{height:52%;bottom:5px}.plan.free button .art{height:48%;bottom:5px;right:7px}.plan.free{grid-auto-rows:minmax(132px,auto)}
+.roomhead{position:relative;min-height:112px;align-items:flex-start;padding:14px 16px}.roomhead .art{height:88px;right:20px;bottom:7px}.roomhead h2{position:relative;z-index:1}
+.roomhead .roomtools,.roomhead small{position:absolute;z-index:1;left:16px;bottom:12px;display:flex;gap:6px}
+.art *{transform-box:fill-box}
+@media(max-width:730px){.art{right:6px;bottom:6px;height:min(44%,74px)}.plan button[style*="bal"] .art{height:74%}.plan button[style*="lau"] .art{height:50%}.roomhead{min-height:104px}.roomhead .art{height:74px;right:12px}.roomhead .roomtools,.roomhead small{left:12px;bottom:10px}.roomhead{padding:12px}.plan button[style*="lau"] .art{height:30%}}
+@media(prefers-reduced-motion:no-preference){.sway{animation:sway 4s ease-in-out infinite alternate;transform-origin:50% 100%}.sway.hang{transform-origin:50% 0}.spin{animation:spin 6s linear infinite;transform-origin:center}.bob{animation:bob 2.6s ease-in-out infinite alternate}.rise{animation:rise 3.6s ease-in infinite}.late{animation-delay:1.8s}.glow{animation:glow 3s ease-in-out infinite alternate}}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes bob{to{transform:translateY(3px)}}@keyframes rise{0%{opacity:0;transform:translateY(5px)}40%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}@keyframes glow{from{opacity:.75}to{opacity:1}}
+.inbox article{padding:0 20px 20px;overflow:hidden}.inbox article>.roomhead{margin:0 -20px 16px;border-radius:0}.inbox .roomhead h2{font-size:22px}.inbox .roomhead .tag{background:#fff;font-size:14px}.inbox .roomhead .tag.danger{background:var(--dmg);color:#fff}
+@media(min-width:1000px){.look{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}.look .ai:first-child,.look .pick:first-child{margin-top:0}.look .ai,.look .pick{margin-top:12px}.look .choices{display:flex;flex-direction:column;gap:7px}.look .choices button{width:100%;min-height:46px}}
+.inbox article .line:not(.pick){border:0;border-radius:8px;background:#e8ecf3;padding:14px 16px;margin:14px 0 0}.inbox .line p{margin-bottom:0}.inbox .line .choices{margin-top:12px}@media(min-width:1000px){.look .line:first-child{margin-top:0!important}}
+.inbox h4{font-size:15px;margin:0 0 8px;color:var(--soft)}
+.inbox article .ai{background:var(--blue-t);border:0;border-radius:8px;padding:14px 16px;margin:14px 0 0}.inbox .ai h4{color:var(--blue)}.inbox .ai>b{font-size:19px}
+.inbox article .pick{border:0;border-radius:8px;padding:14px 16px;margin:14px 0 0;background:#fff4cf}.inbox .pick h4{color:#6d5200}.inbox article .pick.wear{background:var(--wear-t)}.inbox .pick.wear h4{color:#155650}.inbox article .pick.dmg{background:var(--dmg-t)}.inbox .pick.dmg h4{color:#97221b}.inbox article .pick.mnt{background:var(--mnt-t)}.inbox .pick.mnt h4{color:#7d4300}
+.inbox .choices button:not(.on):not(:hover){background:#fff}.inbox .choices .wear:not(.on):not(:hover){border-color:var(--wear);color:#155650}.inbox .choices .dmg:not(.on):not(:hover){border-color:var(--dmg);color:#97221b}.inbox .choices .mnt:not(.on):not(:hover){border-color:var(--mnt);color:#7d4300}
+.list{overflow-x:hidden}.list .roomrow{padding:0 14px 0 12px;border-left:0;min-height:48px;gap:10px}.roomicon{display:flex;justify-content:center;flex:none;width:42px}.list .roomrow .roomicon{flex:none}.roomicon svg{height:29px;max-width:42px}.roomicon *{animation:none!important}.list .roomrow.here{background:#dfe6f3}.withicon{display:flex;align-items:center;gap:8px}.rooms .roomicon{width:36px}.rooms .roomicon svg{height:24px;max-width:36px}
+@media screen and (min-width:731px){.roomhead{min-height:70px;padding:0 16px;justify-content:flex-start;align-items:center;gap:12px}.roomhead .art{height:56px;bottom:6px}.roomhead .roomtools,.roomhead small{position:relative;left:0;bottom:0}.inbox .roomhead{min-height:64px}.inbox .roomhead .art{height:52px;bottom:5px}.inbox .roomhead h2{font-size:21px}}
+@media(max-width:730px){.roomhead{min-height:92px;padding:9px 11px}.roomhead .roomtools,.roomhead small{left:11px;bottom:9px}.roomhead .art{height:62px}.inbox .roomhead{min-height:80px}.inbox .roomhead h2{font-size:19px}.inbox .roomhead .tag{font-size:13px;padding:3px 7px}.inbox .roomhead .art{height:48px}}
+.lens{color:#dc9f00;font-weight:800;letter-spacing:-.2px}.band .lead .lens{color:var(--q)}.primary .lens{color:#ffd34a}.primary:disabled .lens{color:inherit}
+@media print{.art *{animation:none!important}.roomhead{min-height:0}.roomhead .art{height:34px;bottom:3px;right:150px}.roomhead small{position:static}.where .plan .art{height:42%!important;right:5px;bottom:4px}}
 .inbox .edge{border-left:1px solid var(--line)}.inbox .ai{background:none;border-left:3px solid var(--blue);border-radius:0;padding:2px 0 2px 14px}.inbox .ai .conf.conf{background:none;color:var(--soft);padding:0;font-weight:500}.inbox .ai .conf.low{color:#7d4300}.inbox .compare{height:270px}.split .list{align-self:start;height:auto;min-height:0}@media(max-width:730px){.inbox .top{flex-wrap:wrap;gap:10px}.inbox .top h2{width:100%}.inbox .compare{height:230px}}.inbox .choices button:not(.on):not(:hover){background:#fff;border-color:var(--line);color:var(--ink)}.inbox .top .filter{margin:0}
 .pane{scroll-margin-top:76px}.pane .steps{margin:4px 0 0}.pane .steps small{white-space:nowrap}
 .tabs{display:flex;gap:4px;border-bottom:3px solid var(--ink);margin-bottom:22px;scroll-margin-top:76px}.tabs button{border:0;border-radius:7px 7px 0 0;background:#c6cfde;padding:12px 20px;font-size:16px}.tabs button:hover{background:#b5c1d5}.tabs .on,.tabs .on:hover{background:var(--ink);color:#fff}.report .where .plan{max-width:none}.chips.always{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:0;overflow:visible}.chips.always .on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -137,13 +157,6 @@ body:has(.viewer[open]){overflow:hidden}
 .viewer small{color:#c6cddd;text-align:center}
 @media(max-height:500px){.viewer[open]{padding:6px;gap:4px}.viewer small{display:none}}
 @media print{.zoomPhoto,.viewer[open]{display:none!important}}
-
-.follow,.brief{margin:12px 0;padding:14px;background:var(--blue-t);border-radius:8px;overflow-wrap:anywhere}
-.follow label,.brief summary{display:block;font-weight:700}
-.follow select{display:block;width:100%;max-width:100%;min-width:0;margin:8px 0;padding:10px 6px;border-radius:6px;background:white;color:var(--ink);border:1px solid #8593af;font:inherit;text-overflow:ellipsis}
-.follow small,.brief small{display:block;margin:6px 0}
-.brief summary{display:list-item;cursor:pointer;color:var(--blue)}
-@media print{.follow,.brief{display:none!important}}
 </style>
 <header><div><div class="brand"><svg aria-hidden="true" width="36" height="36" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none"><g stroke="#f2b705"><path d="M27 27l9 9" stroke-width="6" stroke-linecap="round"/><circle cx="17" cy="17" r="14.5" stroke-width="3.5" fill="#1b2333"/></g><path fill="white" d="M8 16.5 17 9l9 7.5v1.7h-2V25h-5v-6h-4v6h-5v-6.8H8Z"/></svg><span>Unit<span>Lens</span></span></div><nav id="nav" aria-label="Main"></nav><small id="saved">● Local workspace</small></div></header>
 <main><div class="hero"><div id="place"></div><div class="progress" id="progress"></div></div><div id="app"></div><footer class="muted">Saved in this browser. Use fictional data and permitted photos without people.</footer></main>
@@ -624,36 +637,17 @@ function localAdvice(i,n){
  return {label:labels[k],uncertain:scores[k]<.3||k===1,why,question:follow};
 }
 
-// A manager can confirm evidence without deciding responsibility or picking a label.
-function followOptions(i,note){
- const missing=/\b(missing|gone|removed|only (?:the )?(?:bracket|mount|plate))\b/i.test(note)&&
-  !/\b(?:torn off|ripped (?:off|out)|snapped|shattered|smashed|broken off)\b/i.test(note)&&
-  !/\b(?:not|nothing|no) (?:is )?missing\b/i.test(note);
- return {
-  question:missing?'What do the records show about the removal?':'What can you confirm about the change to '+i.name.toLowerCase()+'?',
-  choices:{
-   ...(missing?{service:'Maintenance removed it',loss:'It was present at move-in and its loss is documented'}:
-    {wear:'Gradual change through ordinary use',fault:'An equipment or building fault was confirmed',incident:'A specific incident caused new damage'}),
-   existing:'It was already like this at move-in',unknown:'I’m not sure'
-  },missing
- };
+// Rule from Dimitar12344: when something is simply gone, the note alone cannot show whether it was taken, broken or removed for service.
+// It does not apply when the note explains the loss, or when a surface such as paint has worn away.
+function unexplainedLoss(note){
+ const n=note||'';
+ if(!/\bmissing\b|\bgone\b|\b(?:was|were|been) removed\b|\bonly (?:the )?(?:mounting )?(?:bracket|mount|plate)\b/i.test(n))return false;
+ if(/\b(?:not|nothing|no|isn.t) (?:is )?(?:missing|gone)\b|\b(?:torn|ripped|pulled|snapped|broken|smashed|shattered|punched)\b/i.test(n))return false;
+ if(/\b(?:paint|finish|varnish|sheen|shine|colou?r|grout|caulk\w*|stain|smell|marks?)\b[^.,;]{0,25}\b(?:gone|missing|removed)\b/i.test(n))return false;
+ const unsure=/\b(?:unclear|unknown|unsure|not sure|don.t know|no record)\b/i.test(n);
+ return unsure||!/\b(?:service|servicing|repairs?|replac\w+|maintenance|landlord|building staff|tenant|took|stolen)\b/i.test(n)
 }
-function followEvidence(i,d){
- const {choices}=followOptions(i,d.note);
- if(!d.follow)return '';
- if(!Object.hasOwn(choices,d.follow))throw Error('Invalid follow-up');
- return choices[d.follow];
-}
-function unresolved(i,d,suggestion){
- if(!i.b||!d.a||d.a>=i.b)return '';
- if(d.follow==='service'&&suggestion&&suggestion!=='Maintenance'&&suggestion!=='Unclassified')
-  return 'The suggestion conflicts with the confirmed service record. Review it in person.';
- if(d.follow==='unknown')return 'The cause is unclear. Check the move-in record or ask for more evidence.';
- if(d.follow==='existing')return 'The condition was present at move-in. Verify the lower rating before classifying it.';
- if(!d.follow&&followOptions(i,d.note).missing)
-  return 'A missing item alone does not show why it was removed. Check the maintenance record.';
- return '';
-}
+const lossReason='It is gone, but nothing here shows why. It may have been removed for service.';
 
 </script><script>
 // A local screening aid for near-aligned views. No inference about cause or liability.
@@ -1052,7 +1046,9 @@ function outline(id){
 }
 
 </script><script>
-const aiState={ready:false,busy:null,message:'AI is off. Run Start-UnitLens to get suggested labels. You can still choose labels yourself.'};
+// Lens is the name of our AI on screen, written like the logo.
+const lens='<span class="lens">Lens</span>';
+const aiState={ready:false,busy:null,message:'Lens is off. Run Start-UnitLens to get suggested labels. You can still choose labels yourself.'};
 
 let generation=0;
 function invalidate(id){
@@ -1067,7 +1063,7 @@ function evidenceConfidence(v,second,note,before,after){
  const medium=reason=>({level:'Medium',reason});
  if(v.conflict)return low('The evidence may contradict the rating. Verify the original records.');
  if(!v.label)return low('No clear label. Add evidence or choose a label after inspection.');
- if(second.label&&second.label!==v.label)return low('The AI and the text check disagree. Review the cause.');
+ if(second.label&&second.label!==v.label)return low('Lens and the text check disagree. Review the cause.');
  if(before&&after&&before===after)return low('The same photo was used twice. Take a separate move-out photo.');
  if(v.visualStatus==='unclear'||(before&&after&&v.visualStatus==='unavailable'))
    return low('The photos do not establish a reliable comparison. Retake them from the same angle.');
@@ -1079,7 +1075,7 @@ function evidenceConfidence(v,second,note,before,after){
  }
  if(!note.trim())return medium('Only the images support this suggestion. Confirm the cause on site.');
  if(second.label===v.label&&!second.uncertain)
-   return {level:'High',reason:'The AI and the text check agree on the note. Confirm the label before saving.'};
+   return {level:'High',reason:'Lens and the text check agree on the note. Confirm the label before saving.'};
  return medium('The text check could not strongly support the suggestion. Review the note.');
 }
 function confidenceBadge(value){
@@ -1089,8 +1085,8 @@ function combined(i,d){
  const t=assess(i,d),v=analyses[i.id];
  if(!v||!d||d.needsRating)return t;
  if(t.status==='Worse'){
-  const hold=unresolved(i,d,v.label);
-  if(hold)return {...t,label:null,why:hold,uncertain:true,confidence:{level:'Low',reason:'Verify the evidence before choosing a label.'},check:v.conflict||d.follow==='existing'};
+  // Also covers suggestions saved before this rule existed.
+  if(unexplainedLoss(d.note))return {...t,label:null,why:lossReason,uncertain:true,confidence:{level:'Low',reason:'Check the maintenance records before choosing a label.'},check:v.conflict};
   // Second check: a separate text matcher reads the note. Disagreement asks the manager to look closer.
   const second=localAdvice(i,d.note),match=second.label,other=match&&v.label&&match!==v.label?match:null;
   const confidence=evidenceConfidence(v,second,d.note,P[i.id+'b'],P[i.id+'a']);
@@ -1101,7 +1097,7 @@ function combined(i,d){
 }
 function checkButton(i){
  const id=i.id,v=analyses[id],hasEvidence=P[id+'a']||D[id]?.note.trim()||D[id]?.a;
- return aiState.ready?`<button class="${v?'again':'wide primary'}" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Checking…':v?'Check again with AI':'Check with AI'}</button>${aiState.provider==='openai'&&!v?'<small>Sends this item to OpenAI. Charges may apply.</small>':''}`:''
+ return aiState.ready?`<button class="${v?'again':'wide primary'}" ${aiState.busy||!hasEvidence?'disabled':''} onclick="analyze(${id})">${aiState.busy===id?'Checking…':(v?'Check again with ':'Check with ')+lens}</button>${aiState.provider==='openai'&&!v?'<small>Sends this item to OpenAI. Charges may apply.</small>':''}`:''
 }
 const recheck=i=>analyses[i.id]?checkButton(i):'';
 // What the AI saw, in one sentence. The full descriptions open on request.
@@ -1111,12 +1107,12 @@ function controls(i){
  if(!v)return visual+error+checkButton(i);
  const lines=(v.observation||'').split('\n').filter(Boolean),found=lines.find(l=>l.startsWith('Check in person · '));
  const main=(found?found.slice(18):lines.at(-1)||'').replace(/^(upper |lower |middle )?(left|centre|right) · /,'').replace(/^Move-(in|out) · /,'');
- return `${main?`<p class="found"><b>The AI saw:</b> ${esc(main)}</p>`:''}${lines.length>1&&assess(i,D[id]).status!=='Worse'?why(seen(v),'More'):''}${error}`
+ return `${main?`<p class="found"><b>${lens} saw:</b> ${esc(main)}</p>`:''}${lines.length>1&&assess(i,D[id]).status!=='Worse'?why(seen(v),'More'):''}${error}`
 }
 async function analyze(id){
  if(!aiState.ready||aiState.busy)return;
  const ticket=++generation;
- const record={id,follow:D[id]?.follow,provider:aiState.provider,reuse:!analyses[id],a:D[id]?.a??null,note:D[id]?.note||'',before:P[id+'b'],after:P[id+'a']};
+ const record={id,provider:aiState.provider,reuse:!analyses[id],a:D[id]?.a??null,note:D[id]?.note||'',before:P[id+'b'],after:P[id+'a']};
  // The server only knows the sample, so a loaded apartment sends the item itself.
  if(state.apartment){const {sample,...item}=itemOf(id);record.item=item;record.dates={in:home().moveIn,out:home().moveOut}}
  aiState.busy=id;aiState.errorId=null;render();
@@ -1135,7 +1131,7 @@ async function analyze(id){
    }
    const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json',...auth()},body:JSON.stringify(record)});
    const v=await response.json();
-   if(ticket!==generation||record.follow!==D[id]?.follow)return;
+   if(ticket!==generation)return;
    if(!response.ok)throw Error(v.error||'Analysis unavailable.');
    analyses[id]=v;
    if(D[id]&&v.conflict)D[id].verified=false;
@@ -1160,13 +1156,13 @@ function analysisSummary(){
  if(!worse.length)return '<p class="muted">No lower ratings to analyze.</p>';
  const suggested=worse.filter(x=>labels.includes(x.label)).length;
  const unclear=worse.length-suggested;
- return '<p class="muted">The AI suggested '+suggested+' of '+worse.length+' labels.'+(unclear?' No clear suggestion for '+unclear+'.':'')+'</p>';
+ return '<p class="muted">'+lens+' suggested '+suggested+' of '+worse.length+' labels.'+(unclear?' No clear suggestion for '+unclear+'.':'')+'</p>';
 }
 function analyzePanel(){
  if(!aiState.ready)return (aiState.provider?`<p class="notice">${esc(aiState.message)}</p>`:'');
  const left=waiting().length;
- if(aiState.busy)return `<p><b>The AI is checking ${esc(itemOf(aiState.busy).name.toLowerCase())}…</b> ${left} left</p><button onclick="aiState.stop=true;this.disabled=true;this.textContent='Stopping…'">Stop</button>`;
- return (aiState.errorId?'<p class="danger">'+esc(aiState.error)+'</p>':'')+(left?`<button class="primary" onclick="analyzeAll()">Get AI labels for ${left} changed item${left>1?'s':''}</button>${aiState.provider==='openai'?'<p class="muted">Sends notes and photos to OpenAI. API charges may apply.</p>':''}`:analysisSummary())
+ if(aiState.busy)return `<p><b>${lens} is checking ${esc(itemOf(aiState.busy).name.toLowerCase())}…</b> ${left} left</p><button onclick="aiState.stop=true;this.disabled=true;this.textContent='Stopping…'">Stop</button>`;
+ return (aiState.errorId?'<p class="danger">'+esc(aiState.error)+'</p>':'')+(left?`<button class="primary" onclick="analyzeAll()">Get ${lens} labels for ${left} changed item${left>1?'s':''}</button>${aiState.provider==='openai'?'<p class="muted">Sends notes and photos to OpenAI. API charges may apply.</p>':''}`:analysisSummary())
 }
 async function connect(){
  if(typeof location==='undefined'||location.protocol!=='http:')return;
@@ -1175,7 +1171,7 @@ async function connect(){
    const cfg=await r.json();
    aiState.ready=cfg.ready===true;
    aiState.model=cfg.model;aiState.provider=cfg.provider;
-   aiState.message=aiState.ready?cfg.model+(cfg.provider==='openai'?' · OpenAI':link.phone?' · Free, runs on your computer':' · Free, runs on this computer'):'AI is off. '+(cfg.help||'AI not configured.');
+   aiState.message=aiState.ready?cfg.model+(cfg.provider==='openai'?' · OpenAI':link.phone?' · Free, runs on your computer':' · Free, runs on this computer'):'Lens is off. '+(cfg.help||'Lens isn’t configured.');
    render()
  }catch{}
 }
@@ -1216,61 +1212,6 @@ function workList(all,report){
  <span class="tag ${['danger','warn','soft'][rank]}">${['Urgent','Priority','Routine'][rank]}</span></div>
  <p>${action}</p><small>${source} · ${esc(D[i.id].note||'No note')}</small>
  ${report?'':`<button class="wide" onclick="${jumpTo(i)}">Review item</button>`}</div>`).join('')}</section>`
-}
-
-function followUp(i){
- const d=D[i.id],v=analyses[i.id];
- if(!d||d.needsRating||!d.a||d.a>=i.b)return '';
- const {question,choices,missing}=followOptions(i,d.note);
- const context=!missing&&v?.question&&!d.follow?para(v.question,'AI follow-up'):'';
- return `<div class="follow">${context}<label for="follow${i.id}">${esc(question)}</label>
- <select id="follow${i.id}" onchange="answerFollow(${i.id},this.value)">
- <option value="">Choose an answer (optional)</option>
- ${Object.entries(choices).map(([code,text])=>`<option value="${code}" ${d.follow===code?'selected':''}>${text}</option>`).join('')}</select>
- ${!v?para(unresolved(i,d)):''}
- ${d.follow?'<small>Answer saved separately. Your final label stays yours.</small>':''}
- ${!v&&aiState.ready&&page===1?checkButton(i):''}
- ${v&&page===1&&aiState.ready&&d.follow?checkButton(i):''}</div>`
-}
-function answerFollow(id,answer){
- const d=D[id];
- if(!d||!itemOf(id))return;
- if(answer)followEvidence(itemOf(id),{...d,follow:answer});
- invalidate(id);
- if(answer)d.follow=answer;else delete d.follow;
- save();render();
- $('follow'+id)?.focus?.({preventScroll:true});
-}
-function briefFacts(all){
- const tasks=departurePlan(all,P).tasks;
- const counts=Object.fromEntries(labels.map(label=>[label,all.filter(x=>x.status==='Worse'&&x.d.decision===label).length]));
- return {
-  total:all.length,checked:count(items),pending:all.filter(x=>x.status==='Worse'&&!x.d.decision).length,
-  counts,taskCount:tasks.length,
-  tasks:tasks.slice(0,5).map(({i,action})=>({room:i.room,item:i.name,action,note:(D[i.id]?.note||'').slice(0,240)}))
- };
-}
-function briefPanel(){
- if(!aiState.ready)return '';
- return `<details class="brief"><summary>What needs attention after this inspection?</summary>
- <small>Draft a summary and suggest next steps for up to five priority repairs. Uses counts, manager labels and repair notes. No photos.
- ${aiState.provider==='openai'?'Sends these details to OpenAI. Charges may apply.':'Runs on the linked computer.'}</small>
- <button onclick="draftBrief(this)">Generate AI draft</button><div role="status"></div></details>`
-}
-async function draftBrief(button){
- const output=button.nextElementSibling;
- const facts=briefFacts(summary().all);
- button.disabled=true;output.textContent='Preparing a draft…';
- try{
-  const response=await fetch('/api/brief',{method:'POST',headers:{'Content-Type':'application/json',...auth()},body:JSON.stringify({facts,provider:aiState.provider})});
-  const draft=await response.json();
-  if(!response.ok)throw Error(draft.error||'Draft unavailable.');
-  if(!button.isConnected||JSON.stringify(facts)!==JSON.stringify(briefFacts(summary().all)))return;
-  output.innerHTML='<small>AI draft · Verify before use. Excluded from print.</small>'+para(draft.summary)+
-   (facts.tasks.length?para(draft.repairs,'Suggested next steps'):'');
-  button.textContent='Regenerate AI draft';
- }catch(e){output.textContent=e.message}
- finally{button.disabled=false}
 }
 
 </script><script>
@@ -1650,6 +1591,36 @@ function openZoom(button,id,side){
 }
 
 </script><script>
+// Small drawings of what is found in each room, made for UnitLens. Used on the floor plan and at the top of each room.
+const drawing=(w,h,body)=>`<svg class="art" viewBox="0 0 ${w} ${h}" style="--w:${w/h}" aria-hidden="true" fill="none" stroke="#1b2333" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const plant=(x,y)=>`<g transform="translate(${x} ${y})"><g class="sway"><path fill="#3f9a5b" d="M13-20C13-34 9-44 1-50c-3 12 1 24 12 30Z"/><path fill="#56b06f" d="M13-20c0-14 5-24 13-29 3 13-2 24-13 29Z"/><path fill="#7cc68d" d="M13-20c-1-14 0-26 1-36 6 10 6 26-1 36Z"/></g><path fill="#c8674a" d="M2-20h23l-3 20H5Z"/></g>`;
+const art={
+liv:drawing(204,100,`<path d="M24 97V40M13 97h22"/><path class="glow" fill="#ffd95e" d="M18 14h13l7 27H11Z"/>
+ <path d="M60 90v7M150 90v7"/><rect x="54" y="34" width="102" height="44" rx="11" fill="#3e6aa8"/><rect x="59" y="62" width="92" height="28" rx="5" fill="#6c9ad6"/><path d="M105 62v28"/><rect x="45" y="53" width="19" height="37" rx="8" fill="#4d7cbc"/><rect x="146" y="53" width="19" height="37" rx="8" fill="#4d7cbc"/><rect x="69" y="45" width="20" height="20" rx="4" fill="#f6c927" transform="rotate(-9 79 55)"/>${plant(174,97)}`),
+kit:drawing(128,112,`<rect x="5" y="8" width="47" height="98" rx="6" fill="#eef2f7"/><path d="M5 44h47M13 24v11M13 52v20M12 106v3M45 106v3"/>
+ <rect x="60" y="54" width="62" height="52" rx="4" fill="#c9d2de"/><path d="M60 67h62"/><rect x="69" y="74" width="44" height="24" rx="3" fill="#3b465c"/><circle cx="72" cy="60.500" r="1.600" fill="#1b2333"/><circle cx="82" cy="60.500" r="1.600" fill="#1b2333"/><circle cx="92" cy="60.500" r="1.600" fill="#1b2333"/>
+ <path d="M68 40h-6M106 40h6"/><path fill="#d4513f" d="M68 35h38v13a6 6 0 0 1-6 6H74a6 6 0 0 1-6-6Z"/><path d="M65 35h44M87 35v-5"/><path class="rise" d="M79 24c-4-5 4-8 0-13"/><path class="rise late" d="M95 24c-4-5 4-8 0-13"/>`),
+ent:drawing(112,116,`<rect x="8" y="8" width="56" height="102" rx="3" fill="#c0573e"/><rect x="17" y="18" width="38" height="30" rx="2" fill="#dc7a5e"/><rect x="17" y="60" width="38" height="38" rx="2" fill="#dc7a5e"/><circle cx="56" cy="55" r="3" fill="#f6c927"/>
+ <path d="M72 26h36M90 26v7"/><g class="sway hang"><path fill="#f2b705" d="M90 33c-5 3-11 5-13 9l-4 26 8 2v16h18V70l8-2-4-26c-2-4-8-6-13-9Z"/><path d="M90 36v50M81 70v-16M99 70V54"/></g><path d="M4 111h104"/>`),
+bat:drawing(148,104,`<path d="M124 48V24a9 9 0 0 0-18 0v5"/><path d="M100 30h12"/>
+ <circle class="rise" cx="38" cy="32" r="5" fill="#fff"/><circle class="rise late" cx="54" cy="24" r="3.500" fill="#fff"/><g class="bob"><path fill="#f6c927" d="M66 45c0-7 5-9 9-9a8 8 0 1 1 13 4c6 0 9-2 11-3 1 7-3 11-9 11H73c-4 0-7-1-7-3Z"/><path fill="#ee8434" d="M71 31l-7 2 6 3Z"/><circle cx="77" cy="30" r="1" fill="#1b2333"/></g>
+ <path fill="#fff" d="M12 53h122l-6 31a11 11 0 0 1-11 9H29a11 11 0 0 1-11-9Z"/><rect x="6" y="46" width="134" height="9" rx="4.500" fill="#fff"/><path d="M34 93l-4 8M112 93l4 8"/>`),
+bed:drawing(168,100,`<rect x="12" y="24" width="102" height="66" rx="9" fill="#8a5a3b"/><rect x="20" y="42" width="40" height="24" rx="8" fill="#fff"/><rect x="66" y="42" width="40" height="24" rx="8" fill="#fff"/><path fill="#5d4fa8" d="M7 66c0-4 3-6 7-6h98c4 0 7 2 7 6v24H7Z"/><path d="M7 71h112" stroke="#fff"/><path d="M14 90v7M112 90v7"/>
+ <rect x="128" y="62" width="33" height="32" rx="3" fill="#b67b50"/><path d="M128 77h33M142 70h5M142 85h5M144.500 62v-11"/><path class="glow" fill="#ffd95e" d="M138 32h13l6 19h-25Z"/>`),
+lau:drawing(118,100,`<rect x="6" y="8" width="50" height="86" rx="6" fill="#fff"/><path d="M6 25h50"/><path d="M13 16.500h12"/><circle cx="46" cy="16.500" r="2.500" fill="#f2b705"/><circle cx="31" cy="58" r="19" fill="#d7dfe9"/><g class="spin"><circle cx="31" cy="58" r="13" fill="#5aa9c9"/><path d="M22 60c4-6 7-2 9-4s4-6 9-3M25 66c4-3 8 1 12-3" stroke="#fff"/></g>
+ <rect x="64" y="50" width="48" height="44" rx="5" fill="#f6c927"/><path d="M72 62v22M82 62v22M94 62v22M104 62v22"/><path fill="#6c9ad6" d="M67 50c1-9 9-14 17-10 5-6 16-5 18 2 5 0 8 4 8 8Z"/><path d="M63 50h50"/>`),
+bal:drawing(196,100,`<g class="glow"><circle cx="166" cy="20" r="11" fill="#ffd95e"/></g><path d="M4 46h188M4 92h188"/>${[14,34,54,74,94,114,134,154,174].map(x=>`<path d="M${x} 46v46"/>`).join('')}
+ <path d="M70 97l7-23M118 97l-7-23"/><rect x="72" y="30" width="44" height="36" rx="6" fill="#ee8434"/><path d="M83 38v20M94 38v20M105 38v20"/><rect x="66" y="66" width="56" height="10" rx="4" fill="#d96d1f"/>${plant(26,97)}${plant(140,97)}`)
+};
+// A loaded apartment may use other names, such as Hallway or Bedroom 2.
+const kinds=[['bat',/bath|washroom|toilet|powder/i],['bed',/bed/i],['kit',/kitchen/i],['lau',/laundry/i],['bal',/balcony|patio|terrace|deck/i],['ent',/entr|hall|foyer/i],['liv',/living|family|den\b|lounge/i]];
+const kindOf=r=>planArea[r]||kinds.find(k=>k[1].test(r))?.[0];
+const roomArt=r=>art[kindOf(r)]||'';
+// The main object alone, for small sizes.
+const closeUp={liv:'42 31 126 69',kit:'2 5 124 104',ent:'4 4 64 110',bat:'2 11 142 92',bed:'3 20 120 80',lau:'2 4 58 94',bal:'62 26 64 74'};
+const roomIcon=r=>`<span class="roomicon">${!roomArt(r)?swatch(r):roomArt(r).replace('class="art"','').replace(/viewBox="[^"]*"/,`viewBox="${closeUp[kindOf(r)]}"`).replace(/stroke-width="2.6"/,'stroke-width="3.4"')}</span>`;
+
+</script><script>
 const $=s=>document.getElementById(s),rooms=[...new Set(items.map(i=>i.room))],sampleItems=[...items];
 const pages=[
  [3,'Overview','M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
@@ -1713,7 +1684,7 @@ function pick(id){current=id;stay=null;listOpen=false;render();toStart($('pane')
 function showPart(p,r=reportRoom){part=p;reportRoom=r;render();toStart($('tabs'))}
 function update(id,changes){
  invalidate(id);
- D[id]={a:null,note:'',...D[id],...changes,follow:undefined,needsRating:false,decision:null,verified:false,why:''};
+ D[id]={a:null,note:'',...D[id],...changes,needsRating:false,decision:null,verified:false,why:''};
  save();render()
 }
 function decide(id,v){stay=id;D[id].decision=v||null;save();render()}
@@ -1759,7 +1730,7 @@ function applyRecord(v){
    for(const s of ['a','b']){delete P[i.id+s];if(state.practice)delete state.practice[i.id+s]}
   }else if(now.b!==i.b||now.bn!==i.bn||now.age!==i.age){
    // The baseline changed, so an earlier AI result or label no longer applies.
-   invalidate(i.id);if(D[i.id])Object.assign(D[i.id],{follow:undefined,decision:null,verified:false,why:''});
+   invalidate(i.id);if(D[i.id])Object.assign(D[i.id],{decision:null,verified:false,why:''});
   }
  }
  state.apartment=next;useHome();
@@ -1889,7 +1860,7 @@ function editor(i){
 function writeNote(id,note){
  invalidate(id);
  let d=D[id];if(!d){d=D[id]={a:null,note:'',needsRating:true}}
- Object.assign(d,{note,follow:undefined,verified:false,decision:null});save();
+ Object.assign(d,{note,verified:false,decision:null});save();
  $('ai'+id).innerHTML=controls(itemOf(id));$('hint'+id).innerHTML=hint(itemOf(id));$('again'+id).innerHTML=recheck(itemOf(id));progress();
  const tag=$('i'+id).querySelector('.tag'),result=combined(itemOf(id),d);
  tag.textContent=say(result,d);
@@ -1902,7 +1873,7 @@ const seen=v=>(v.observation||'').split('\n').filter(l=>l&&!l.startsWith('Check 
 // The suggestion in one line. Reasons and follow-up questions open on request.
 function hint(i){
  const d=D[i.id],t=combined(i,d),v=analyses[i.id];
- if(t.status==='Worse')return !v?followUp(i):`<div class="result"><b>${t.label?'AI suggests: '+t.label:'The AI isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+seen(v))}</div>${followUp(i)}`;
+ if(t.status==='Worse')return !v?'':`<div class="result"><b>${lens} ${t.label?'suggests: '+t.label:'isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+para(v.question,'Worth asking:')+seen(v))}</div>`;
  const calm=t.status==='Improved'||t.status==='Same rating',open=t.check&&!d.verified;
  if(calm&&!d.needsRating&&(v||!t.check)){
   const title=open?(t.why?'Something new was noted':'Check this rating'):t.status==='Improved'?'Got better, no label needed':'Same as at move-in, no label needed';
@@ -1919,7 +1890,7 @@ function progress(){
  $('progress').innerHTML=`<div class="row"><span>Items checked</span><b>${count(items)} / ${items.length}</b></div><progress value="${count(items)}" max="${items.length}"></progress>`
 }
 function refreshCounts(){
- $('rooms').innerHTML=rooms.map((r,j)=>`<button class="row ${room===j?'on':''}" onclick="go(0,${j})"><span>${swatch(r)}${r}</span><small>${count(group(j))}/${group(j).length}</small></button>`).join('');
+ $('rooms').innerHTML=rooms.map((r,j)=>`<button class="row ${room===j?'on':''}" onclick="go(0,${j})"><span class="withicon">${roomIcon(r)}${r}</span><small>${count(group(j))}/${group(j).length}</small></button>`).join('');
  const chips=$('mobile');
  chips.innerHTML=rooms.map((r,j)=>`<button class="${room===j?'on':''}" onclick="go(0,${j})">${r} <small>${count(group(j))}/${group(j).length}</small></button>`).join('');
  const on=chips.querySelector?.('.on');if(on)chips.scrollLeft=on.offsetLeft-60
@@ -1974,19 +1945,19 @@ function checkReviewPhotos(all){
  return pending.length;
 }
 function reviewCard(x){
- const {i,d,status,why:reason,label,check}=x,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
+ const {i,d,status,why:reason,label,check}=x,ask=analyses[x.i.id]?.question||x.question,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
  let action='';
  if(status==='Worse')action=report?`<div class="verdict ${tint[d.decision]||''}"><b>Manager label · ${d.decision||'Awaiting review'}</b>${d.why&&d.decision&&d.decision!==label?`<p>${esc(d.why)}</p>`:''}</div>`
- :`${analyses[id]?`<div class="ai"><b>${label?'AI suggests: '+label:'The AI isn’t sure'}</b>${confidenceBadge(x.confidence)}
- ${para(reason)}${x.confidence?.level==='Low'&&label?para(x.confidence.reason):''}${why((x.confidence?.level==='Low'&&label?'':para(x.confidence?.reason))+para(x.other?'Second check says '+x.other+'.':''),'More')}</div>`:''}
- ${followUp(i)}<div class="pick"><div class="ask">${d.decision?'Your label':'Choose a label'}</div><div class="choices">${labels.map(l=>`<button class="${tint[l]} ${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
+ :`${analyses[id]?`<div class="ai"><h4>What ${lens} suggests</h4><b>${label?label:'Not sure'}</b>${confidenceBadge(x.confidence)}
+ ${para(reason)}${x.confidence?.level==='Low'&&label?para(x.confidence.reason):''}${why((x.confidence?.level==='Low'&&label?'':para(x.confidence?.reason))+para(x.other?'Second check says '+x.other+'.':'')+para(ask,'Worth asking:'),'More')}</div>`:''}
+ <div class="pick ${tint[d.decision]||'open'}"><h4>${d.decision?'Your label':'Choose a label'}</h4><div class="choices">${labels.map(l=>`<button class="${tint[l]} ${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
  ${d.decision&&d.decision!==label?`<input class="why" maxlength="200" aria-label="Reason for your label" placeholder="Why? Shown in the report (optional)" value="${esc(d.why)}" oninput="setWhy(${id},this.value)">`:''}</div>`;
- else if(check)action=`<div class="line">${report||d.verified?'':'<div class="ask">Confirm the rating</div>'}<p>${d.verified?'Manager checked this and kept the rating.':esc(reason||analyses[id]?.reason)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
- else if(!report&&analyses[id]?.reason&&status!=='Cannot compare')action=`<div class="ai">${para(analyses[id].reason)}</div>`;
- else if(reason)action=`<div class="line"><p>${esc(reason)}</p></div>`;
- return `<article data-item="${id}" class="edge ${itemState(x)[0]} ${id===current?'cur':''}"><div class="row head"><div><small>${report?swatch(i.room):''}${i.room}</small><h3>${i.name}</h3></div><div class="drop">${report&&i.b&&d?.a?scale(i.b,d.a):''}<span class="tag ${report||x.risk?tone(x):''}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>
+ else if(check)action=`<div class="line ${report?'':'pick '+(d.verified?'wear':'open')}">${report?'':`<h4>${d.verified?'Rating confirmed':'Confirm the rating'}</h4>`}<p>${d.verified?'Manager checked this and kept the rating.':esc(reason||analyses[id]?.reason)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
+ else if(!report&&analyses[id]?.reason&&status!=='Cannot compare')action=`<div class="ai"><h4>What ${lens} says</h4>${para(analyses[id].reason)}</div>`;
+ else if(reason)action=`<div class="line">${report?'':`<h4>${say(x,d)}</h4>`}<p>${esc(reason)}</p></div>`;
+ return `<article data-item="${id}" class="edge ${itemState(x)[0]} ${id===current?'cur':''}">${report?`<div class="row head"><div><small>${swatch(i.room)}${i.room}</small><h3>${i.name}</h3></div><div class="drop">${i.b&&d?.a?scale(i.b,d.a):''}<span class="tag ${tone(x)}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>`:`<div class="roomhead ${floor(i.room)}">${roomArt(i.room)}<h2>${i.name}</h2><div class="roomtools"><span class="tag">${i.room}</span><span class="tag ${x.risk?'danger':''}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>`}
  ${report?'':para(notes(x).join('. '),'To do:')}
- ${sides(x)}${action}${!report&&status==='Worse'&&check&&!d.verified?`<button onclick="verify(${id})">Keep ${mark(d.a)} rating</button>`:''}${report?'':`<button class="link" onclick="${edit}">Edit inspection</button>`}</article>`
+ ${report?'':'<div class="look"><section><h4>What changed</h4>'}${sides(x)}${report?'':'</section><section>'}${action}${!report&&status==='Worse'&&check&&!d.verified?`<button onclick="verify(${id})">Keep ${mark(d.a)} rating</button>`:''}${report?'':`<button class="link" onclick="${edit}">Edit inspection</button>`}${report?'':'</section></div>'}</article>`
 }
 // The card already asks for a label or a rating check, so only the other reasons need words.
 const notes=x=>(x.flags||[]).filter(f=>!['Choose a label','Low confidence','Confirm the rating'].includes(f));
@@ -2024,7 +1995,7 @@ function itemState(x){
 function floorPlan(all,inReport){
  return `<div class="plan ${rooms.length===7&&rooms.every(r=>planArea[r])?'':'free'}">${rooms.map((r,j)=>{
   const xs=all.filter(x=>x.i.room===r),done=count(group(j));
-  return `<button class="${floor(r)}" style="grid-area:${planArea[r]||'auto'}" onclick="${inReport?`showPart('rooms',${j})`:`go(0,${j})`}"><b>${r}</b><small>${done===xs.length?'All '+xs.length+' checked':done+' of '+xs.length+' checked'}</small><span class="marks">${xs.map(x=>{const [c,t]=itemState(x);return `<i class="${c}" title="${x.i.name}: ${t}"></i>`}).join('')}</span></button>`}).join('')}</div>
+  return `<button class="${floor(r)}" style="grid-area:${planArea[r]||'auto'}" onclick="${inReport?`showPart('rooms',${j})`:`go(0,${j})`}">${roomArt(r)}<b>${r}</b><small>${done===xs.length?'All '+xs.length+' checked':done+' of '+xs.length+' checked'}</small><span class="marks">${xs.map(x=>{const [c,t]=itemState(x);return `<i class="${c}" title="${x.i.name}: ${t}"></i>`}).join('')}</span></button>`}).join('')}</div>
  <p class="legend">${[['p','Not checked'],['s','No change or better'],['q','Needs you'],['wear','Normal wear'],['dmg','Damage'],['mnt','Maintenance'],['x','Can’t compare']].map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</p>`
 }
 function about(){
@@ -2033,7 +2004,7 @@ function about(){
  <div class="band"><div class="lead">
  <h1>What is UnitLens?</h1>
  <p>UnitLens helps property managers compare move-in and move-out inspections. See what changed in each room without sorting through separate notes and photos.</p>
- <p>AI can suggest normal wear, damage or maintenance. You decide what goes in the report.</p>
+ <p>${lens}, our AI, can suggest normal wear, damage or maintenance. You decide what goes in the report.</p>
  <div class="flex wrap"><button class="primary big" onclick="tryDemo()">Try a Demo</button>
  <button class="big" onclick="${next?jumpTo(next):'go(0,0)'}">${Object.keys(D).length?'Resume Inspection':'Start Inspection'}</button></div>
  </div>
@@ -2041,18 +2012,18 @@ function about(){
  <small>Sample inspection · Kitchen</small><h2 id="caseTitle">Countertop</h2>
  <div class="observation"><b>Move-in</b><strong>5 / 5</strong><p>Clean surface with no visible marks.</p></div>
  <div class="observation"><b>Move-out</b><strong>3 / 5</strong><p>Round burn mark beside the stove.</p></div>
- <div class="exampleAI"><b>Example AI suggestion · Damage</b><p>The move-in record shows no marks. A single burn suggests a specific incident.</p></div>
+ <div class="exampleAI"><b>Example of what ${lens} suggests · Damage</b><p>The move-in record shows no marks. A single burn suggests a specific incident.</p></div>
  <div id="choices" hidden><h3>What would you report?</h3>
  <div class="flex wrap">${Object.keys(tint).map(t=>`<button aria-pressed="false" onclick="demoChoice(this)">${t}</button>`).join('')}</div>
  <p id="preview" role="status">Your choice only affects this demo.</p></div>
  </article></div>
  <div class="guide"><h2>How an inspection works</h2><ol>
  <li><h3>Walk through each room</h3><p>Use the sample or import a move-in record from Excel on Overview. Rate each item and add notes or photos.</p></li>
- <li><h3>Review changes</h3><p>Compare photos side by side. Ask for an AI suggestion, check its reasoning and choose your own label.</p></li>
+ <li><h3>Review changes</h3><p>Compare photos side by side. Ask ${lens} for a suggestion, check its reasoning and choose your own label.</p></li>
  <li><h3>Prepare the report</h3><p>Resolve missing ratings and open decisions, then print the report with your final labels.</p></li>
  </ol><h2>Where does the data go?</h2>
- <p>UnitLens saves the inspection in this browser. With local AI, Ollama processes notes and photos on the computer running UnitLens. A linked phone shares inspection data with that computer.</p>
- <p>If you enable the optional OpenAI provider, requests for AI labels send notes and photos to OpenAI. You can also complete an inspection without AI.</p></div></section>`
+ <p>UnitLens saves the inspection in this browser. ${lens} is our AI. By default it runs on this computer through Ollama, which processes the notes and photos there. A linked phone shares inspection data with that computer.</p>
+ <p>If you enable the optional OpenAI provider, requests to ${lens} send notes and photos to OpenAI. You can also complete an inspection without ${lens}.</p></div></section>`
 }
 function tryDemo(){
  $('choices').hidden=false;
@@ -2067,11 +2038,11 @@ function overview(){
  const {all,pending}=summary(),n=count(items),next=all.find(x=>x.status==='Pending');
  const [label,action]=!n?['Start in the '+rooms[0].toLowerCase(),'go(0,0)']:next?['Continue in the '+next.i.room.toLowerCase(),jumpTo(next.i)]:pending.length?['Review '+pending.length+' changes','go(1)']:['Open the report','go(2)'];
  return `<section class="home"><div class="band"><div class="lead"><h2>What changed in this apartment?</h2>
- <p>Walk through each room and rate what you see. UnitLens compares it with the move-in record, and the AI suggests whether each change is normal wear, damage or maintenance. You make the final call.</p>
+ <p>Walk through each room and rate what you see. UnitLens compares it with the move-in record, and ${lens}, our AI, suggests whether each change is normal wear, damage or maintenance. You make the final call.</p>
  <div class="flex wrap"><button class="primary big" onclick="${action}">${label}</button>${typeof location!=='undefined'&&location.protocol==='http:'&&!link.phone?'<button class="big" onclick="usePhone()">Use your phone</button>':''}</div></div>
  <div class="planwrap">${floorPlan(all)}</div></div>
  <div class="record" id="record"><h2>Move-in record</h2><p class="muted">${items.length} items in ${rooms.length} rooms, inspected ${day(home().moveIn)}${home().file?'. Loaded from '+home().file:''}</p>${recordBar()}<div class="cols">
- ${rooms.map((r,j)=>`<div class="room"><h3 class="${floor(r)}"><span>${r}</span></h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div>${aiState.ready?`<p class="muted">AI labels by ${esc(aiState.model)}, ${aiState.provider==='openai'?'through OpenAI':'running on '+(link.phone?'your':'this')+' computer'}. Your notes and photos ${aiState.provider==='openai'?'are sent to OpenAI when you ask for a label':'stay with you'}.</p>`:''}</div></section>`
+ ${rooms.map((r,j)=>`<div class="room"><h3 class="${floor(r)}"><span>${r}</span></h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div>${aiState.ready?`<p class="muted">${lens} is our AI. It uses ${esc(aiState.model)}, ${aiState.provider==='openai'?'through OpenAI':'running on '+(link.phone?'your':'this')+' computer'}. Your notes and photos ${aiState.provider==='openai'?'are sent to OpenAI when you ask for a label':'stay with you'}.</p>`:''}</div></section>`
 }
 function render(){
  progress();$('place').innerHTML=`<h1>${esc(home().name)}</h1><div class="muted">Move-in ${day(home().moveIn)}. Move-out ${day(home().moveOut)}.</div>`;document.title=home().name;
@@ -2082,7 +2053,7 @@ function render(){
  const last=room===rooms.length-1,here=group(room);
  // Open the first item that still needs a rating.
  if(!openItems)openItems=[(here.find(i=>!D[i.id]||D[i.id].needsRating)||here[0]).id];
- $('app').innerHTML=`<div class="grid"><div class="rooms" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="roomhead ${floor(rooms[room])}"><h2>${rooms[room]}</h2>${openItems.length>1?'<button class="dictate" onclick="closeAll()">Close all</button>':''}<button class="dictate" onclick="openVoice()">Dictate notes</button></div>
+ $('app').innerHTML=`<div class="grid"><div class="rooms" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="roomhead ${floor(rooms[room])}">${roomArt(rooms[room])}<h2>${rooms[room]}</h2><div class="roomtools">${openItems.length>1?'<button class="dictate" onclick="closeAll()">Close all</button>':''}<button class="dictate" onclick="openVoice()">Dictate notes</button></div></div>
  ${aiState.provider&&!aiState.ready?'<p class="notice">'+esc(aiState.message)+'</p>':''}
  ${group(room).map(editor).join('')}<div class="row steps ${openItems.includes(here.at(-1).id)||!openItems.length?'':'later'}"><button ${room?'':'disabled'} onclick="go(0,${room-1})">Previous</button><button class="primary" onclick="${last?'go(1)':'go(0,'+(room+1)+')'}">${last?'Review changes':'Next: '+rooms[room+1]}</button></div></section>
  ${items.some(i=>i.sample)?`<aside><details class="practice"><summary>Practice mode</summary><p class="muted">Fill untouched items outside this room from the sample Move-out sheet. Your entries stay intact.</p><button class="wide" onclick="example()">Fill other rooms</button><p class="muted">Load illustrative pairs for the countertop, fridge and stove, and dishwasher. Items with photos are skipped.</p><button class="wide" onclick="loadPracticePhotos()">Load kitchen photos</button><details><summary>Photo credits</summary>${practiceCredits()}</details></details></aside>`:''}</div>`;refreshCounts();return
@@ -2101,12 +2072,12 @@ function render(){
   ${sheet('summary',`<div class="summary"><p class="big">${headline}</p>
    <div class="tally">${labels.map(l=>`<span class="${tint[l]}"><b>${labelled(l)}</b> ${l}</span>`).join('')}</div>
    ${missing.length?`<p class="tag warn">Before this is final: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}${home().locked?`<p class="muted">Move-in record locked on ${lockedDay(home().locked)}.</p>`:''}</div>
-   ${briefPanel()}<div class="where"><h3>Where the changes are</h3>${floorPlan(all,true)}</div>`)}
+   <div class="where"><h3>Where the changes are</h3>${floorPlan(all,true)}</div>`)}
   ${sheet('repairs',workList(all,true)||'<p class="muted">No repairs or safety issues.</p>')}
   ${sheet('rooms',`<div class="chips always">${rooms.map((r,j)=>`<button class="${reportRoom===j?'on':''}" onclick="showPart('rooms',${j})">${swatch(r)}${r}</button>`).join('')}</div>
    ${rooms.map((r,j)=>{
     const xs=all.filter(x=>x.i.room===r),plain=xs.filter(x=>!hasPhoto(x)&&(x.status==='Pending'||x.status==='Same rating'&&!x.check)),cards=xs.filter(x=>!plain.includes(x)),k=xs.filter(x=>x.status==='Worse').length;
-    return `<div class="sheetroom ${reportRoom===j?'cur':''}"><div class="roomhead ${floor(r)}"><h2>${r}</h2><small>${k?k+' of '+xs.length+' got worse':'Nothing got worse'}</small></div>${cards.map(reviewCard).join('')}${plain.length?'<div class="panel">'+plain.map(plainRow).join('')+'</div>':''}</div>`}).join('')}${credits}
+    return `<div class="sheetroom ${reportRoom===j?'cur':''}"><div class="roomhead ${floor(r)}">${roomArt(r)}<h2>${r}</h2><small>${k?k+' of '+xs.length+' got worse':'Nothing got worse'}</small></div>${cards.map(reviewCard).join('')}${plain.length?'<div class="panel">'+plain.map(plainRow).join('')+'</div>':''}</div>`}).join('')}${credits}
    <p class="muted">Labels were chosen by the property manager. This report doesn’t decide who pays.</p>`)}</section>`;return
  }
  // Keep the item on screen after a decision, so a reason can still be added.
@@ -2117,7 +2088,7 @@ function render(){
  const at=order.findIndex(x=>x.i.id===current),now=order[at],before=order[at-1],next=order[at+1];
  const start=all.find(x=>x.status==='Pending'),resume=start?jumpTo(start.i):'';
  if(!count(items)&&!order.length&&!flagged.length){
-  $('app').innerHTML=`<section class="review"><div class="empty"><h2>Nothing to review yet</h2><p>Rate the rooms first. Everything that got worse will appear here, with a label suggested by the AI for you to accept or change.</p>
+  $('app').innerHTML=`<section class="review"><div class="empty"><h2>Nothing to review yet</h2><p>Rate the rooms first. Everything that got worse will appear here, with a label suggested by ${lens} for you to accept or change.</p>
   <button class="primary big" onclick="${resume}">Start in the ${start.i.room.toLowerCase()}</button></div></section>`;return
  }
  $('app').innerHTML=`<section class="review inbox"><div class="row top"><h2>Review changes</h2><div class="filter"><button aria-pressed="${!only}" class="${only?'':'on'}" onclick="only=false;render()">All</button><button aria-pressed="${only}" class="${only?'on':''}" onclick="only=true;stay=null;render()">Needs attention (${flagged.length})</button></div></div>
@@ -2127,7 +2098,7 @@ function render(){
  ${now?`<div class="split"><button class="listbutton" aria-expanded="${listOpen}" onclick="listOpen=!listOpen;render()">Item ${at+1} of ${order.length}: ${now.i.name}, ${now.i.room.toLowerCase()} <small>${listOpen?'Hide list':'Show list'}</small></button>
  <nav class="list ${listOpen?'open':''}" aria-label="Items to review">${list.map(([r,xs])=>{
   const todo=xs.filter(x=>x.flags).length,here=xs.some(x=>x.i.id===current);
-  return `<button class="roomrow ${here?'here':''}" aria-expanded="${here}" onclick="pickRoom(${(xs.find(x=>x.flags)||xs[0]).i.id})"><b>${r}</b><small>${todo?todo+' to do':'Done'}</small></button>${here?xs.map(x=>`<button class="${x.i.id===current?'on':''}" ${x.i.id===current?'aria-current="true"':''} onclick="pick(${x.i.id})"><i class="${x.flags?'todo':''}"></i><span>${x.i.name}</span><small>${short(x)}</small></button>`).join(''):''}`}).join('')}</nav>
+  return `<button class="roomrow ${here?'here':''}" aria-expanded="${here}" onclick="pickRoom(${(xs.find(x=>x.flags)||xs[0]).i.id})">${roomIcon(r)}<b>${r}</b><small>${todo?todo+' to do':'Done'}</small></button>${here?xs.map(x=>`<button class="${x.i.id===current?'on':''}" ${x.i.id===current?'aria-current="true"':''} onclick="pick(${x.i.id})"><i class="${x.flags?'todo':''}"></i><span>${x.i.name}</span><small>${short(x)}</small></button>`).join(''):''}`}).join('')}</nav>
  <div class="pane" id="pane">${order.map(reviewCard).join('')}
  <div class="row steps"><button ${before?`onclick="pick(${before.i.id})"`:'disabled'}>Previous</button><small>${at+1} of ${order.length}</small><button class="primary" onclick="${next?'pick('+next.i.id+')':'go(2)'}">${next?'Next: '+next.i.name:'View report'}</button></div></div></div>`:''}
  ${credits}</section>`

@@ -61,7 +61,7 @@ function pick(id){current=id;stay=null;listOpen=false;render();toStart($('pane')
 function showPart(p,r=reportRoom){part=p;reportRoom=r;render();toStart($('tabs'))}
 function update(id,changes){
  invalidate(id);
- D[id]={a:null,note:'',...D[id],...changes,follow:undefined,needsRating:false,decision:null,verified:false,why:''};
+ D[id]={a:null,note:'',...D[id],...changes,needsRating:false,decision:null,verified:false,why:''};
  save();render()
 }
 function decide(id,v){stay=id;D[id].decision=v||null;save();render()}
@@ -107,7 +107,7 @@ function applyRecord(v){
    for(const s of ['a','b']){delete P[i.id+s];if(state.practice)delete state.practice[i.id+s]}
   }else if(now.b!==i.b||now.bn!==i.bn||now.age!==i.age){
    // The baseline changed, so an earlier AI result or label no longer applies.
-   invalidate(i.id);if(D[i.id])Object.assign(D[i.id],{follow:undefined,decision:null,verified:false,why:''});
+   invalidate(i.id);if(D[i.id])Object.assign(D[i.id],{decision:null,verified:false,why:''});
   }
  }
  state.apartment=next;useHome();
@@ -237,7 +237,7 @@ function editor(i){
 function writeNote(id,note){
  invalidate(id);
  let d=D[id];if(!d){d=D[id]={a:null,note:'',needsRating:true}}
- Object.assign(d,{note,follow:undefined,verified:false,decision:null});save();
+ Object.assign(d,{note,verified:false,decision:null});save();
  $('ai'+id).innerHTML=controls(itemOf(id));$('hint'+id).innerHTML=hint(itemOf(id));$('again'+id).innerHTML=recheck(itemOf(id));progress();
  const tag=$('i'+id).querySelector('.tag'),result=combined(itemOf(id),d);
  tag.textContent=say(result,d);
@@ -250,7 +250,7 @@ const seen=v=>(v.observation||'').split('\n').filter(l=>l&&!l.startsWith('Check 
 // The suggestion in one line. Reasons and follow-up questions open on request.
 function hint(i){
  const d=D[i.id],t=combined(i,d),v=analyses[i.id];
- if(t.status==='Worse')return !v?followUp(i):`<div class="result"><b>${t.label?'AI suggests: '+t.label:'The AI isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+seen(v))}</div>${followUp(i)}`;
+ if(t.status==='Worse')return !v?'':`<div class="result"><b>${lens} ${t.label?'suggests: '+t.label:'isn’t sure'}</b>${confidenceBadge(t.confidence)}${why(para(t.why)+para(t.confidence?.reason)+para(v.question,'Worth asking:')+seen(v))}</div>`;
  const calm=t.status==='Improved'||t.status==='Same rating',open=t.check&&!d.verified;
  if(calm&&!d.needsRating&&(v||!t.check)){
   const title=open?(t.why?'Something new was noted':'Check this rating'):t.status==='Improved'?'Got better, no label needed':'Same as at move-in, no label needed';
@@ -267,7 +267,7 @@ function progress(){
  $('progress').innerHTML=`<div class="row"><span>Items checked</span><b>${count(items)} / ${items.length}</b></div><progress value="${count(items)}" max="${items.length}"></progress>`
 }
 function refreshCounts(){
- $('rooms').innerHTML=rooms.map((r,j)=>`<button class="row ${room===j?'on':''}" onclick="go(0,${j})"><span>${swatch(r)}${r}</span><small>${count(group(j))}/${group(j).length}</small></button>`).join('');
+ $('rooms').innerHTML=rooms.map((r,j)=>`<button class="row ${room===j?'on':''}" onclick="go(0,${j})"><span class="withicon">${roomIcon(r)}${r}</span><small>${count(group(j))}/${group(j).length}</small></button>`).join('');
  const chips=$('mobile');
  chips.innerHTML=rooms.map((r,j)=>`<button class="${room===j?'on':''}" onclick="go(0,${j})">${r} <small>${count(group(j))}/${group(j).length}</small></button>`).join('');
  const on=chips.querySelector?.('.on');if(on)chips.scrollLeft=on.offsetLeft-60
@@ -322,19 +322,19 @@ function checkReviewPhotos(all){
  return pending.length;
 }
 function reviewCard(x){
- const {i,d,status,why:reason,label,check}=x,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
+ const {i,d,status,why:reason,label,check}=x,ask=analyses[x.i.id]?.question||x.question,id=i.id,report=page===2,edit=`go(0,${rooms.indexOf(i.room)},${id})`;
  let action='';
  if(status==='Worse')action=report?`<div class="verdict ${tint[d.decision]||''}"><b>Manager label · ${d.decision||'Awaiting review'}</b>${d.why&&d.decision&&d.decision!==label?`<p>${esc(d.why)}</p>`:''}</div>`
- :`${analyses[id]?`<div class="ai"><b>${label?'AI suggests: '+label:'The AI isn’t sure'}</b>${confidenceBadge(x.confidence)}
- ${para(reason)}${x.confidence?.level==='Low'&&label?para(x.confidence.reason):''}${why((x.confidence?.level==='Low'&&label?'':para(x.confidence?.reason))+para(x.other?'Second check says '+x.other+'.':''),'More')}</div>`:''}
- ${followUp(i)}<div class="pick"><div class="ask">${d.decision?'Your label':'Choose a label'}</div><div class="choices">${labels.map(l=>`<button class="${tint[l]} ${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
+ :`${analyses[id]?`<div class="ai"><h4>What ${lens} suggests</h4><b>${label?label:'Not sure'}</b>${confidenceBadge(x.confidence)}
+ ${para(reason)}${x.confidence?.level==='Low'&&label?para(x.confidence.reason):''}${why((x.confidence?.level==='Low'&&label?'':para(x.confidence?.reason))+para(x.other?'Second check says '+x.other+'.':'')+para(ask,'Worth asking:'),'More')}</div>`:''}
+ <div class="pick ${tint[d.decision]||'open'}"><h4>${d.decision?'Your label':'Choose a label'}</h4><div class="choices">${labels.map(l=>`<button class="${tint[l]} ${d.decision===l?'on':''}" aria-pressed="${d.decision===l}" onclick="decide(${id},'${d.decision===l?'':l}')">${l}${l===label?'<small>Suggested</small>':''}</button>`).join('')}</div>
  ${d.decision&&d.decision!==label?`<input class="why" maxlength="200" aria-label="Reason for your label" placeholder="Why? Shown in the report (optional)" value="${esc(d.why)}" oninput="setWhy(${id},this.value)">`:''}</div>`;
- else if(check)action=`<div class="line">${report||d.verified?'':'<div class="ask">Confirm the rating</div>'}<p>${d.verified?'Manager checked this and kept the rating.':esc(reason||analyses[id]?.reason)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
- else if(!report&&analyses[id]?.reason&&status!=='Cannot compare')action=`<div class="ai">${para(analyses[id].reason)}</div>`;
- else if(reason)action=`<div class="line"><p>${esc(reason)}</p></div>`;
- return `<article data-item="${id}" class="edge ${itemState(x)[0]} ${id===current?'cur':''}"><div class="row head"><div><small>${report?swatch(i.room):''}${i.room}</small><h3>${i.name}</h3></div><div class="drop">${report&&i.b&&d?.a?scale(i.b,d.a):''}<span class="tag ${report||x.risk?tone(x):''}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>
+ else if(check)action=`<div class="line ${report?'':'pick '+(d.verified?'wear':'open')}">${report?'':`<h4>${d.verified?'Rating confirmed':'Confirm the rating'}</h4>`}<p>${d.verified?'Manager checked this and kept the rating.':esc(reason||analyses[id]?.reason)||'The evidence may not match the rating.'}</p>${report||d.verified?'':`<div class="choices"><button onclick="verify(${id})">Keep ${mark(d.a)}</button><button onclick="${edit}">Change rating</button></div>`}</div>`;
+ else if(!report&&analyses[id]?.reason&&status!=='Cannot compare')action=`<div class="ai"><h4>What ${lens} says</h4>${para(analyses[id].reason)}</div>`;
+ else if(reason)action=`<div class="line">${report?'':`<h4>${say(x,d)}</h4>`}<p>${esc(reason)}</p></div>`;
+ return `<article data-item="${id}" class="edge ${itemState(x)[0]} ${id===current?'cur':''}">${report?`<div class="row head"><div><small>${swatch(i.room)}${i.room}</small><h3>${i.name}</h3></div><div class="drop">${i.b&&d?.a?scale(i.b,d.a):''}<span class="tag ${tone(x)}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>`:`<div class="roomhead ${floor(i.room)}">${roomArt(i.room)}<h2>${i.name}</h2><div class="roomtools"><span class="tag">${i.room}</span><span class="tag ${x.risk?'danger':''}">${x.risk?'Unsafe · ':''}${say(x,d)}</span></div></div>`}
  ${report?'':para(notes(x).join('. '),'To do:')}
- ${sides(x)}${action}${!report&&status==='Worse'&&check&&!d.verified?`<button onclick="verify(${id})">Keep ${mark(d.a)} rating</button>`:''}${report?'':`<button class="link" onclick="${edit}">Edit inspection</button>`}</article>`
+ ${report?'':'<div class="look"><section><h4>What changed</h4>'}${sides(x)}${report?'':'</section><section>'}${action}${!report&&status==='Worse'&&check&&!d.verified?`<button onclick="verify(${id})">Keep ${mark(d.a)} rating</button>`:''}${report?'':`<button class="link" onclick="${edit}">Edit inspection</button>`}${report?'':'</section></div>'}</article>`
 }
 // The card already asks for a label or a rating check, so only the other reasons need words.
 const notes=x=>(x.flags||[]).filter(f=>!['Choose a label','Low confidence','Confirm the rating'].includes(f));
@@ -372,7 +372,7 @@ function itemState(x){
 function floorPlan(all,inReport){
  return `<div class="plan ${rooms.length===7&&rooms.every(r=>planArea[r])?'':'free'}">${rooms.map((r,j)=>{
   const xs=all.filter(x=>x.i.room===r),done=count(group(j));
-  return `<button class="${floor(r)}" style="grid-area:${planArea[r]||'auto'}" onclick="${inReport?`showPart('rooms',${j})`:`go(0,${j})`}"><b>${r}</b><small>${done===xs.length?'All '+xs.length+' checked':done+' of '+xs.length+' checked'}</small><span class="marks">${xs.map(x=>{const [c,t]=itemState(x);return `<i class="${c}" title="${x.i.name}: ${t}"></i>`}).join('')}</span></button>`}).join('')}</div>
+  return `<button class="${floor(r)}" style="grid-area:${planArea[r]||'auto'}" onclick="${inReport?`showPart('rooms',${j})`:`go(0,${j})`}">${roomArt(r)}<b>${r}</b><small>${done===xs.length?'All '+xs.length+' checked':done+' of '+xs.length+' checked'}</small><span class="marks">${xs.map(x=>{const [c,t]=itemState(x);return `<i class="${c}" title="${x.i.name}: ${t}"></i>`}).join('')}</span></button>`}).join('')}</div>
  <p class="legend">${[['p','Not checked'],['s','No change or better'],['q','Needs you'],['wear','Normal wear'],['dmg','Damage'],['mnt','Maintenance'],['x','Can’t compare']].map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</p>`
 }
 function about(){
@@ -381,7 +381,7 @@ function about(){
  <div class="band"><div class="lead">
  <h1>What is UnitLens?</h1>
  <p>UnitLens helps property managers compare move-in and move-out inspections. See what changed in each room without sorting through separate notes and photos.</p>
- <p>AI can suggest normal wear, damage or maintenance. You decide what goes in the report.</p>
+ <p>${lens}, our AI, can suggest normal wear, damage or maintenance. You decide what goes in the report.</p>
  <div class="flex wrap"><button class="primary big" onclick="tryDemo()">Try a Demo</button>
  <button class="big" onclick="${next?jumpTo(next):'go(0,0)'}">${Object.keys(D).length?'Resume Inspection':'Start Inspection'}</button></div>
  </div>
@@ -389,18 +389,18 @@ function about(){
  <small>Sample inspection · Kitchen</small><h2 id="caseTitle">Countertop</h2>
  <div class="observation"><b>Move-in</b><strong>5 / 5</strong><p>Clean surface with no visible marks.</p></div>
  <div class="observation"><b>Move-out</b><strong>3 / 5</strong><p>Round burn mark beside the stove.</p></div>
- <div class="exampleAI"><b>Example AI suggestion · Damage</b><p>The move-in record shows no marks. A single burn suggests a specific incident.</p></div>
+ <div class="exampleAI"><b>Example of what ${lens} suggests · Damage</b><p>The move-in record shows no marks. A single burn suggests a specific incident.</p></div>
  <div id="choices" hidden><h3>What would you report?</h3>
  <div class="flex wrap">${Object.keys(tint).map(t=>`<button aria-pressed="false" onclick="demoChoice(this)">${t}</button>`).join('')}</div>
  <p id="preview" role="status">Your choice only affects this demo.</p></div>
  </article></div>
  <div class="guide"><h2>How an inspection works</h2><ol>
  <li><h3>Walk through each room</h3><p>Use the sample or import a move-in record from Excel on Overview. Rate each item and add notes or photos.</p></li>
- <li><h3>Review changes</h3><p>Compare photos side by side. Ask for an AI suggestion, check its reasoning and choose your own label.</p></li>
+ <li><h3>Review changes</h3><p>Compare photos side by side. Ask ${lens} for a suggestion, check its reasoning and choose your own label.</p></li>
  <li><h3>Prepare the report</h3><p>Resolve missing ratings and open decisions, then print the report with your final labels.</p></li>
  </ol><h2>Where does the data go?</h2>
- <p>UnitLens saves the inspection in this browser. With local AI, Ollama processes notes and photos on the computer running UnitLens. A linked phone shares inspection data with that computer.</p>
- <p>If you enable the optional OpenAI provider, requests for AI labels send notes and photos to OpenAI. You can also complete an inspection without AI.</p></div></section>`
+ <p>UnitLens saves the inspection in this browser. ${lens} is our AI. By default it runs on this computer through Ollama, which processes the notes and photos there. A linked phone shares inspection data with that computer.</p>
+ <p>If you enable the optional OpenAI provider, requests to ${lens} send notes and photos to OpenAI. You can also complete an inspection without ${lens}.</p></div></section>`
 }
 function tryDemo(){
  $('choices').hidden=false;
@@ -415,11 +415,11 @@ function overview(){
  const {all,pending}=summary(),n=count(items),next=all.find(x=>x.status==='Pending');
  const [label,action]=!n?['Start in the '+rooms[0].toLowerCase(),'go(0,0)']:next?['Continue in the '+next.i.room.toLowerCase(),jumpTo(next.i)]:pending.length?['Review '+pending.length+' changes','go(1)']:['Open the report','go(2)'];
  return `<section class="home"><div class="band"><div class="lead"><h2>What changed in this apartment?</h2>
- <p>Walk through each room and rate what you see. UnitLens compares it with the move-in record, and the AI suggests whether each change is normal wear, damage or maintenance. You make the final call.</p>
+ <p>Walk through each room and rate what you see. UnitLens compares it with the move-in record, and ${lens}, our AI, suggests whether each change is normal wear, damage or maintenance. You make the final call.</p>
  <div class="flex wrap"><button class="primary big" onclick="${action}">${label}</button>${typeof location!=='undefined'&&location.protocol==='http:'&&!link.phone?'<button class="big" onclick="usePhone()">Use your phone</button>':''}</div></div>
  <div class="planwrap">${floorPlan(all)}</div></div>
  <div class="record" id="record"><h2>Move-in record</h2><p class="muted">${items.length} items in ${rooms.length} rooms, inspected ${day(home().moveIn)}${home().file?'. Loaded from '+home().file:''}</p>${recordBar()}<div class="cols">
- ${rooms.map((r,j)=>`<div class="room"><h3 class="${floor(r)}"><span>${r}</span></h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div>${aiState.ready?`<p class="muted">AI labels by ${esc(aiState.model)}, ${aiState.provider==='openai'?'through OpenAI':'running on '+(link.phone?'your':'this')+' computer'}. Your notes and photos ${aiState.provider==='openai'?'are sent to OpenAI when you ask for a label':'stay with you'}.</p>`:''}</div></section>`
+ ${rooms.map((r,j)=>`<div class="room"><h3 class="${floor(r)}"><span>${r}</span></h3>${group(j).map(i=>`<div class="entry"><span>${i.name}${i.bn?`<small>${i.bn}</small>`:''}</span>${scale(i.b)}<b>${i.b||'–'}</b></div>`).join('')}</div>`).join('')}</div>${aiState.ready?`<p class="muted">${lens} is our AI. It uses ${esc(aiState.model)}, ${aiState.provider==='openai'?'through OpenAI':'running on '+(link.phone?'your':'this')+' computer'}. Your notes and photos ${aiState.provider==='openai'?'are sent to OpenAI when you ask for a label':'stay with you'}.</p>`:''}</div></section>`
 }
 function render(){
  progress();$('place').innerHTML=`<h1>${esc(home().name)}</h1><div class="muted">Move-in ${day(home().moveIn)}. Move-out ${day(home().moveOut)}.</div>`;document.title=home().name;
@@ -430,7 +430,7 @@ function render(){
  const last=room===rooms.length-1,here=group(room);
  // Open the first item that still needs a rating.
  if(!openItems)openItems=[(here.find(i=>!D[i.id]||D[i.id].needsRating)||here[0]).id];
- $('app').innerHTML=`<div class="grid"><div class="rooms" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="roomhead ${floor(rooms[room])}"><h2>${rooms[room]}</h2>${openItems.length>1?'<button class="dictate" onclick="closeAll()">Close all</button>':''}<button class="dictate" onclick="openVoice()">Dictate notes</button></div>
+ $('app').innerHTML=`<div class="grid"><div class="rooms" id="rooms"></div><section><div class="chips" id="mobile" aria-label="Rooms"></div><div class="roomhead ${floor(rooms[room])}">${roomArt(rooms[room])}<h2>${rooms[room]}</h2><div class="roomtools">${openItems.length>1?'<button class="dictate" onclick="closeAll()">Close all</button>':''}<button class="dictate" onclick="openVoice()">Dictate notes</button></div></div>
  ${aiState.provider&&!aiState.ready?'<p class="notice">'+esc(aiState.message)+'</p>':''}
  ${group(room).map(editor).join('')}<div class="row steps ${openItems.includes(here.at(-1).id)||!openItems.length?'':'later'}"><button ${room?'':'disabled'} onclick="go(0,${room-1})">Previous</button><button class="primary" onclick="${last?'go(1)':'go(0,'+(room+1)+')'}">${last?'Review changes':'Next: '+rooms[room+1]}</button></div></section>
  ${items.some(i=>i.sample)?`<aside><details class="practice"><summary>Practice mode</summary><p class="muted">Fill untouched items outside this room from the sample Move-out sheet. Your entries stay intact.</p><button class="wide" onclick="example()">Fill other rooms</button><p class="muted">Load illustrative pairs for the countertop, fridge and stove, and dishwasher. Items with photos are skipped.</p><button class="wide" onclick="loadPracticePhotos()">Load kitchen photos</button><details><summary>Photo credits</summary>${practiceCredits()}</details></details></aside>`:''}</div>`;refreshCounts();return
@@ -449,12 +449,12 @@ function render(){
   ${sheet('summary',`<div class="summary"><p class="big">${headline}</p>
    <div class="tally">${labels.map(l=>`<span class="${tint[l]}"><b>${labelled(l)}</b> ${l}</span>`).join('')}</div>
    ${missing.length?`<p class="tag warn">Before this is final: ${missing.join(', ')}</p>`:'<p class="ok">✓ Every item is reviewed</p>'}${home().locked?`<p class="muted">Move-in record locked on ${lockedDay(home().locked)}.</p>`:''}</div>
-   ${briefPanel()}<div class="where"><h3>Where the changes are</h3>${floorPlan(all,true)}</div>`)}
+   <div class="where"><h3>Where the changes are</h3>${floorPlan(all,true)}</div>`)}
   ${sheet('repairs',workList(all,true)||'<p class="muted">No repairs or safety issues.</p>')}
   ${sheet('rooms',`<div class="chips always">${rooms.map((r,j)=>`<button class="${reportRoom===j?'on':''}" onclick="showPart('rooms',${j})">${swatch(r)}${r}</button>`).join('')}</div>
    ${rooms.map((r,j)=>{
     const xs=all.filter(x=>x.i.room===r),plain=xs.filter(x=>!hasPhoto(x)&&(x.status==='Pending'||x.status==='Same rating'&&!x.check)),cards=xs.filter(x=>!plain.includes(x)),k=xs.filter(x=>x.status==='Worse').length;
-    return `<div class="sheetroom ${reportRoom===j?'cur':''}"><div class="roomhead ${floor(r)}"><h2>${r}</h2><small>${k?k+' of '+xs.length+' got worse':'Nothing got worse'}</small></div>${cards.map(reviewCard).join('')}${plain.length?'<div class="panel">'+plain.map(plainRow).join('')+'</div>':''}</div>`}).join('')}${credits}
+    return `<div class="sheetroom ${reportRoom===j?'cur':''}"><div class="roomhead ${floor(r)}">${roomArt(r)}<h2>${r}</h2><small>${k?k+' of '+xs.length+' got worse':'Nothing got worse'}</small></div>${cards.map(reviewCard).join('')}${plain.length?'<div class="panel">'+plain.map(plainRow).join('')+'</div>':''}</div>`}).join('')}${credits}
    <p class="muted">Labels were chosen by the property manager. This report doesn’t decide who pays.</p>`)}</section>`;return
  }
  // Keep the item on screen after a decision, so a reason can still be added.
@@ -465,7 +465,7 @@ function render(){
  const at=order.findIndex(x=>x.i.id===current),now=order[at],before=order[at-1],next=order[at+1];
  const start=all.find(x=>x.status==='Pending'),resume=start?jumpTo(start.i):'';
  if(!count(items)&&!order.length&&!flagged.length){
-  $('app').innerHTML=`<section class="review"><div class="empty"><h2>Nothing to review yet</h2><p>Rate the rooms first. Everything that got worse will appear here, with a label suggested by the AI for you to accept or change.</p>
+  $('app').innerHTML=`<section class="review"><div class="empty"><h2>Nothing to review yet</h2><p>Rate the rooms first. Everything that got worse will appear here, with a label suggested by ${lens} for you to accept or change.</p>
   <button class="primary big" onclick="${resume}">Start in the ${start.i.room.toLowerCase()}</button></div></section>`;return
  }
  $('app').innerHTML=`<section class="review inbox"><div class="row top"><h2>Review changes</h2><div class="filter"><button aria-pressed="${!only}" class="${only?'':'on'}" onclick="only=false;render()">All</button><button aria-pressed="${only}" class="${only?'on':''}" onclick="only=true;stay=null;render()">Needs attention (${flagged.length})</button></div></div>
@@ -475,7 +475,7 @@ function render(){
  ${now?`<div class="split"><button class="listbutton" aria-expanded="${listOpen}" onclick="listOpen=!listOpen;render()">Item ${at+1} of ${order.length}: ${now.i.name}, ${now.i.room.toLowerCase()} <small>${listOpen?'Hide list':'Show list'}</small></button>
  <nav class="list ${listOpen?'open':''}" aria-label="Items to review">${list.map(([r,xs])=>{
   const todo=xs.filter(x=>x.flags).length,here=xs.some(x=>x.i.id===current);
-  return `<button class="roomrow ${here?'here':''}" aria-expanded="${here}" onclick="pickRoom(${(xs.find(x=>x.flags)||xs[0]).i.id})"><b>${r}</b><small>${todo?todo+' to do':'Done'}</small></button>${here?xs.map(x=>`<button class="${x.i.id===current?'on':''}" ${x.i.id===current?'aria-current="true"':''} onclick="pick(${x.i.id})"><i class="${x.flags?'todo':''}"></i><span>${x.i.name}</span><small>${short(x)}</small></button>`).join(''):''}`}).join('')}</nav>
+  return `<button class="roomrow ${here?'here':''}" aria-expanded="${here}" onclick="pickRoom(${(xs.find(x=>x.flags)||xs[0]).i.id})">${roomIcon(r)}<b>${r}</b><small>${todo?todo+' to do':'Done'}</small></button>${here?xs.map(x=>`<button class="${x.i.id===current?'on':''}" ${x.i.id===current?'aria-current="true"':''} onclick="pick(${x.i.id})"><i class="${x.flags?'todo':''}"></i><span>${x.i.name}</span><small>${short(x)}</small></button>`).join(''):''}`}).join('')}</nav>
  <div class="pane" id="pane">${order.map(reviewCard).join('')}
  <div class="row steps"><button ${before?`onclick="pick(${before.i.id})"`:'disabled'}>Previous</button><small>${at+1} of ${order.length}</small><button class="primary" onclick="${next?'pick('+next.i.id+')':'go(2)'}">${next?'Next: '+next.i.name:'View report'}</button></div></div></div>`:''}
  ${credits}</section>`

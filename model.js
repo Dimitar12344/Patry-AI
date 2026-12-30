@@ -62,33 +62,14 @@ function localAdvice(i,n){
  return {label:labels[k],uncertain:scores[k]<.3||k===1,why,question:follow};
 }
 
-// A manager can confirm evidence without deciding responsibility or picking a label.
-function followOptions(i,note){
- const missing=/\b(missing|gone|removed|only (?:the )?(?:bracket|mount|plate))\b/i.test(note)&&
-  !/\b(?:torn off|ripped (?:off|out)|snapped|shattered|smashed|broken off)\b/i.test(note)&&
-  !/\b(?:not|nothing|no) (?:is )?missing\b/i.test(note);
- return {
-  question:missing?'What do the records show about the removal?':'What can you confirm about the change to '+i.name.toLowerCase()+'?',
-  choices:{
-   ...(missing?{service:'Maintenance removed it',loss:'It was present at move-in and its loss is documented'}:
-    {wear:'Gradual change through ordinary use',fault:'An equipment or building fault was confirmed',incident:'A specific incident caused new damage'}),
-   existing:'It was already like this at move-in',unknown:'I’m not sure'
-  },missing
- };
+// Rule from Dimitar12344: when something is simply gone, the note alone cannot show whether it was taken, broken or removed for service.
+// It does not apply when the note explains the loss, or when a surface such as paint has worn away.
+function unexplainedLoss(note){
+ const n=note||'';
+ if(!/\bmissing\b|\bgone\b|\b(?:was|were|been) removed\b|\bonly (?:the )?(?:mounting )?(?:bracket|mount|plate)\b/i.test(n))return false;
+ if(/\b(?:not|nothing|no|isn.t) (?:is )?(?:missing|gone)\b|\b(?:torn|ripped|pulled|snapped|broken|smashed|shattered|punched)\b/i.test(n))return false;
+ if(/\b(?:paint|finish|varnish|sheen|shine|colou?r|grout|caulk\w*|stain|smell|marks?)\b[^.,;]{0,25}\b(?:gone|missing|removed)\b/i.test(n))return false;
+ const unsure=/\b(?:unclear|unknown|unsure|not sure|don.t know|no record)\b/i.test(n);
+ return unsure||!/\b(?:service|servicing|repairs?|replac\w+|maintenance|landlord|building staff|tenant|took|stolen)\b/i.test(n)
 }
-function followEvidence(i,d){
- const {choices}=followOptions(i,d.note);
- if(!d.follow)return '';
- if(!Object.hasOwn(choices,d.follow))throw Error('Invalid follow-up');
- return choices[d.follow];
-}
-function unresolved(i,d,suggestion){
- if(!i.b||!d.a||d.a>=i.b)return '';
- if(d.follow==='service'&&suggestion&&suggestion!=='Maintenance'&&suggestion!=='Unclassified')
-  return 'The suggestion conflicts with the confirmed service record. Review it in person.';
- if(d.follow==='unknown')return 'The cause is unclear. Check the move-in record or ask for more evidence.';
- if(d.follow==='existing')return 'The condition was present at move-in. Verify the lower rating before classifying it.';
- if(!d.follow&&followOptions(i,d.note).missing)
-  return 'A missing item alone does not show why it was removed. Check the maintenance record.';
- return '';
-}
+const lossReason='It is gone, but nothing here shows why. It may have been removed for service.';

@@ -113,17 +113,7 @@ const tests=async function(){
    check(!x.label,'suggestion before analysis');
    win.decide(x.i.id,'Normal wear');
  }
- win.pick(3);
- const follow=find('#follow3');
- check(follow&&follow.querySelector('option[value="service"]'),'removal choices');
- follow.value='unknown';follow.dispatchEvent(new win.Event('change'));
- check(find('#follow3').value==='unknown'&&find('[data-item="3"] .follow').textContent.includes('unclear'),'uncertainty');
- const recorded=JSON.parse(win.localStorage.getItem(storageKey)).records[3];
- check(recorded.follow==='unknown'&&recorded.decision==='Normal wear','answer separate from decision');
- check(doc.documentElement.scrollWidth<=390,'dropdown fits');
- results.push('Follow-up evidence and manager control');
- win.pick(2);
- const select=find('article select:not(.follow select)');
+ const select=find('article select');
  if(select){select.value='Maintenance';select.dispatchEvent(new win.Event('change'))}
  else{
   const button=[...doc.querySelectorAll('[data-item="2"] .choices button')].find(b=>b.textContent.startsWith('Maintenance'));
