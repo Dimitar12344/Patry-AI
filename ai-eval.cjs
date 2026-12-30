@@ -27,16 +27,22 @@ function report(rows){
  rows.map(r=>'| '+[r.item,r.note,r.expected,r.ai===r.expected?r.ai:'**'+r.ai+'**',r.backup,r.reason].map(cell).join(' | ')+' |').join('\n')+'\n';
 }
 module.exports={run,report,cases};
-// Compares suggested ratings with the ones in the sample file. The AI is never shown the sample rating.
+// Compares suggested ratings with the ones a person gave, on the sample notes and on the notes in eval-cases.json.
+// The AI is never shown the person's rating. "Always 2" is what a tool that answers 2 every time would score.
 async function ratings(){
- const rows=[];
- for(const i of items.filter(i=>i.sample?.a&&i.sample.note)){
-  const r=(await localAnalysis({id:i.id,a:null,note:i.sample.note},localModel,fetch)).rating;
-  rows.push({r,a:i.sample.a});
-  console.log(i.room+' · '+i.name+' | manager '+i.sample.a+' | AI '+(r||'unclear'));
+ const all=[];
+ for(const [name,list] of [['Sample notes',items.filter(i=>i.sample?.a&&i.sample.note).map(i=>({id:i.id,a:i.sample.a,note:i.sample.note}))],['Other notes',cases]]){
+  const rows=[];
+  for(const c of list){
+   const i=items.find(x=>x.id===c.id);let r=null;
+   try{r=(await localAnalysis({id:c.id,a:null,note:c.note},localModel,fetch)).rating}catch{}
+   rows.push({r,a:c.a});
+   console.log((r===c.a?'OK   ':'MISS ')+i.room+' · '+i.name+' | person '+c.a+' | AI '+(r||'none'));
+  }
+  const near=(n,f)=>rows.filter(x=>f(x)&&Math.abs(f(x)-x.a)<=n).length,of=' of '+rows.length;
+  all.push(name+': same '+near(0,x=>x.r)+of+', within one point '+near(1,x=>x.r)+of+'. Always 2: same '+near(0,()=>2)+of+', within one point '+near(1,()=>2)+of+'.');
  }
- const near=n=>rows.filter(x=>x.r&&Math.abs(x.r-x.a)<=n).length;
- console.log('Same rating: '+near(0)+' of '+rows.length+'. Within one point: '+near(1)+' of '+rows.length+'.');
+ console.log(all.join('\n'));
 }
 if(require.main===module)(async()=>{
  try{
