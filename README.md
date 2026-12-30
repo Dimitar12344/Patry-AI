@@ -1,4 +1,42 @@
 # UnitLens
+UnitLens compares an apartment at move-in and move-out. Doing this by hand is slow, and ordinary wear is easy to mistake for damage. It is made for a property manager who walks through the apartment with a phone and finishes the report on a computer.
+
+1. **Load** the move-in record from Excel, by room, and lock it.
+2. **Walk through** each room on a phone or a phone-sized screen: rate each item, add notes by typing or speaking, and take photos.
+3. **Review** what changed. Lens, the AI in the app, suggests normal wear, damage or maintenance and says why. The manager accepts or changes every label.
+4. **Report**: a summary, a repair list with safety first, and every room with photos from both dates. Print it or save it as a PDF. It shows the labels a person chose and never says who pays.
+
+Items that got better need no label. If a rating is missing, the app says the item can't be compared.
+
+## What the AI does, and how we checked it
+Lens is our name for Qwen 3.5 4B, which runs on the computer through Ollama. It describes the photos, reads the notes and suggests a label. A person makes every final decision.
+
+| Test on the real model | Lens | Simple word matching |
+|---|---|---|
+| [15 new notes](ai-eval-results-final.md), expected answers written first, run once | **14 of 15** | 7 of 15 |
+| [12 notes](ai-eval-results.md) used while building | 12 of 12 | 1 of 12 |
+| [13 reworded sample notes](ai-eval-results-reworded.md) | 13 of 13 | 11 of 13 |
+
+- The miss in the first test came from one of our own rules, not the model: "has gone dull" was read as a missing item. We fixed the rule afterwards and kept the original score.
+- The reworded notes measure consistency only. We added the rule for missing items after the smoke alarm failed in that set.
+- The app also checks the AI: answers must fit a fixed format, a second check reads the same note, every suggestion shows a confidence level with a reason, and a rating that doesn't fit its note is flagged.
+- When Lens can't tell, the app shows a best guess with low confidence and says what to check. That guess comes from simple rules, not from the model.
+
+## What doesn't work yet
+- Photo checks can miss damage or flag a shadow. Large changes of angle, blank walls and dark photos often need a retake. We tested them on generated images and a few of our own photos, so we can't give an accuracy for real apartments.
+- The model is small and can be wrong. Our tests are small too.
+- Dictation needs Chrome and an internet connection. The AI and the rest of the app work without one.
+- A phone can't run the model itself. It uses the computer on the same Wi-Fi, over a link that is not encrypted.
+- One apartment is kept at a time, in one browser. There is no sign-in and no cloud backup.
+- The lock on the move-in record prevents accidental changes. It is not a digital signature.
+
+## What is made up
+- The apartment, tenant, dates and ratings come from the sample file provided for the hackathon. All other test data is made up.
+- The marks in some of our inspection photos were staged.
+- The floor plan is an illustration, not the real layout.
+- The demo on the About page is a fixed example, labelled as one. It doesn't use the AI.
+- Automated tests use a simulated model. The scores above come from the real one.
+
 ## Start with the free AI
 1. Install [Node.js](https://nodejs.org) 22 or newer and [Ollama](https://ollama.com).
 2. Download the model once: `ollama pull qwen3.5:4b` (about 4 GB).
@@ -6,7 +44,7 @@
 
 The model runs on this computer, so there is no API key, no cost, and notes and photos stay local. For a weaker computer, run `ollama pull qwen3.5:2b`, then `node local.cjs 2b`. A paid OpenAI option also exists: set OPENAI_API_KEY and run `node server.cjs` (OPENAI_MODEL picks the model). It sends notes and photos to OpenAI.
 
-**How it checks the AI.** The model first describes the photos without seeing the notes or ratings. If the browser finds the two views too different, the photos cannot be used as proof of new damage. Then it reads the notes and suggests a label. On Review, choose Get AI labels to do every changed item. The answer must fit a fixed format, labels are only accepted for items whose rating dropped, and a separate text matcher labels the same note. If the two disagree, the item is marked for a closer look. The manager always makes the final choice, and only that choice appears in the report. Editing a note, rating or photo clears the old suggestion.
+**How it checks the AI.** The model first describes the photos without seeing the notes or ratings. If the browser finds the two views too different, the photos cannot be used as proof of new damage. Then it reads the notes and suggests a label. On Review, choose Get Lens labels to do every changed item. The answer must fit a fixed format, labels are only accepted for items whose rating dropped, and a separate text matcher reads the same note. If the two disagree, the item is marked for a closer look. If the model gives no label, the app shows a low-confidence best guess instead. The manager always makes the final choice, and only that choice appears in the report. Editing a note, rating or photo clears the old suggestion.
 
 **Measure it.** `node ai-eval.cjs` runs the AI on the made-up notes in eval-cases.json, compares it with the expected labels and the text matcher (add a model name to test another one), and writes ai-eval-results.md.
 
@@ -23,10 +61,10 @@ In Bathroom, check the new chip against the unchanged rating. Confirm the rating
 
 ## Development
 Edit index.html, app.js, model.js or data.js. Run node build.cjs then node test.cjs and node ai-test.cjs (mock provider, no live API cost). Tests use simulated storage and image references. No package installation.
-The text matcher uses hand-written examples and compares word overlap. It never sets a label. It only double-checks the AI. Suggestions need human review.
+The text matcher uses hand-written examples and compares word overlap. It double-checks the AI and supplies the low-confidence best guess when the AI gives no label. Suggestions need human review.
 Built with ChatGPT, Codex and Claude assistance. The typeface is [Archivo](https://github.com/Omnibus-Type/Archivo) by Omnibus-Type (SIL Open Font License 1.1, see fonts/ARCHIVO-FONT-LICENSE.txt, which covers only the font). The floor plan layout is illustrative. The scan code uses [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT License, full notice in vendor/QRCODE-GENERATOR-NOTICE.txt, which covers only that file). Attribute photo sources separately when preparing the submission.
 ## Room dictation
-In Inspect, select Bathroom and choose **Dictate or paste room notes**. Try saying or pasting the following.
+In Walk through, select Bathroom and choose **Dictate notes**. Try saying or pasting the following.
 
 > Ceiling has a water stain, two out of five. Exhaust fan barely turns, rating two. Towel bar pulled out with two large holes, two out of five.
 
@@ -69,4 +107,4 @@ Large rotations, changes in depth, blank walls, repeating patterns and blocked v
 Run `node perspective-test.cjs` for synthetic geometry checks. Five transforms on two generated textured surfaces give ten unchanged pairs and ten with an added mark. These exercise alignment and mark location independently of Qwen. They do not measure inspection accuracy on real apartments.
 
 ## Confidence during review
-Walk through and Review show a reason with each confidence level. High requires agreement with a strong text match and no uncertainty flags. Medium indicates limited support, such as one missing photo or a weak text match. Low flags conflicts, uncertain comparisons or missing suggestions. These are rule-based review cues, not measured probabilities. Both checks read the same note and can both be wrong. The manager still chooses the label. No additional AI requests are made.
+Walk through and Review show a reason with each confidence level. High requires either a new change seen in both photos that the note agrees with, or agreement with a strong text match and no uncertainty flags. Medium indicates limited support, such as one missing photo or a weak text match. Low flags conflicts, uncertain comparisons or missing suggestions. These are rule-based review cues, not measured probabilities. Both checks read the same note and can both be wrong. The manager still chooses the label. No additional AI requests are made.
